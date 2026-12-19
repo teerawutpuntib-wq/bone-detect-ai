@@ -1,0 +1,2048 @@
+from __future__ import annotations
+
+import ast
+import asyncio
+import base64
+import hmac
+import io
+import json
+import logging
+import os
+import secrets
+import sqlite3
+import urllib.request
+from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+import cv2
+import numpy as np
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from PIL import Image, ImageOps, UnidentifiedImageError
+from pydantic import BaseModel, Field
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("yolo26-api")
+
+BASE_DIR = Path(__file__).resolve().parent
+DEFAULT_MODEL_CANDIDATES = ("best.onnx", "best (1).onnx", "best.pt", "best (1).pt")
+DEFAULT_CLASS_NAMES: dict[int, str] = {
+    0: "elbow positive",
+    1: "fingers positive",
+    2: "forearm fracture",
+    3: "humerus fracture",
+    4: "humerus",
+    5: "shoulder fracture",
+    6: "wrist positive",
+}
+
+
+def resolve_db_path() -> Path:
+    """Resolve writable SQLite database path (env DB_PATH, /app/data, or /tmp fallback)."""
+    env_db = os.getenv("DB_PATH")
+    if env_db:
+        path = Path(env_db)
+        return path if path.is_absolute() else BASE_DIR / path
+
+    default_path = BASE_DIR / "data" / "bone_detect.db"
+    try:
+        default_path.parent.mkdir(parents=True, exist_ok=True)
+        test_file = default_path.parent / ".write_test"
+        test_file.touch(exist_ok=True)
+        test_file.unlink(missing_ok=True)
+        return default_path
+    except OSError:
+        fallback = Path("/tmp/bone_detect.db")
+        logger.warning("Data directory not writable; falling back to %s", fallback)
+        return fallback
+
+
+DB_PATH = resolve_db_path()
+
+ADMIN_USERNAME = "Dream516"
+ADMIN_PASSWORD = "dream516"
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def resolve_model_path() -> Path:
+    """Resolve the YOLO model weights path from env var, local directory, or MODEL_URL."""
+    env_path = os.getenv("MODEL_PATH")
+    if env_path:
+        path = Path(env_path)
+        return path if path.is_absolute() else BASE_DIR / path
+
+    for filename in DEFAULT_MODEL_CANDIDATES:
+        candidate = BASE_DIR / filename
+        if candidate.is_file():
+            return candidate
+
+    model_url = os.getenv("MODEL_URL", "").strip()
+    if model_url:
+        target = BASE_DIR / ("best.onnx" if model_url.lower().endswith(".onnx") else "best.pt")
+        logger.info("Downloading YOLO model from %s -> %s", model_url, target)
+        urllib.request.urlretrieve(model_url, target)
+        return target
+
+    return BASE_DIR / "best.onnx"
+
+
+class OnnxYoloDetector:
+    """Ultra-low-RAM ONNX Runtime YOLO detector (no PyTorch/Ultralytics needed in cloud)."""
+
+    def __init__(self, model_path: Path) -> None:
+        import onnxruntime as ort
+
+        opts = ort.SessionOptions()
+        env_threads = os.getenv("ORT_INTRA_THREADS", "").strip()
+        opts.intra_op_num_threads = int(env_threads) if env_threads.isdigit() and int(env_threads) > 0 else 1
+        opts.inter_op_num_threads = 1
+        opts.enable_mem_pattern = False
+        opts.enable_cpu_mem_arena = False
+        opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
+
+        self.session = ort.InferenceSession(
+            str(model_path),
+            sess_options=opts,
+            providers=["CPUExecutionProvider"],
+        )
+        inp = self.session.get_inputs()[0]
+        self.input_name = inp.name
+        shape = inp.shape
+        self.imgsz = int(shape[2]) if len(shape) >= 4 and isinstance(shape[2], int) else 640
+        self.names = self._load_class_names()
+
+    def _load_class_names(self) -> dict[int, str]:
+        meta = self.session.get_modelmeta().custom_metadata_map or {}
+        raw = meta.get("names")
+        if raw:
+            try:
+                parsed = ast.literal_eval(raw)
+                if isinstance(parsed, dict):
+                    return {int(k): str(v) for k, v in parsed.items()}
+                if isinstance(parsed, list):
+                    return {i: str(v) for i, v in enumerate(parsed)}
+            except Exception:
+                pass
+        return dict(DEFAULT_CLASS_NAMES)
+
+    def _letterbox(self, rgb: np.ndarray) -> tuple[np.ndarray, float, int, int]:
+        orig_h, orig_w = rgb.shape[:2]
+        scale = min(self.imgsz / orig_h, self.imgsz / orig_w)
+        new_w = int(round(orig_w * scale))
+        new_h = int(round(orig_h * scale))
+        dw = (self.imgsz - new_w) / 2.0
+        dh = (self.imgsz - new_h) / 2.0
+
+        resized = cv2.resize(rgb, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+        top = int(round(dh - 0.1))
+        bottom = int(round(dh + 0.1))
+        left = int(round(dw - 0.1))
+        right = int(round(dw + 0.1))
+        padded = cv2.copyMakeBorder(
+            resized,
+            top,
+            bottom,
+            left,
+            right,
+            cv2.BORDER_CONSTANT,
+            value=(114, 114, 114),
+        )
+        tensor = padded.astype(np.float32) * (1.0 / 255.0)
+        tensor = np.transpose(tensor, (2, 0, 1))[np.newaxis, ...]
+        return np.ascontiguousarray(tensor), scale, left, top
+
+    def detect(self, image: Image.Image, conf: float, iou: float) -> list[Detection]:
+        rgb = np.asarray(image, dtype=np.uint8)
+        orig_h, orig_w = rgb.shape[:2]
+        tensor, scale, pad_left, pad_top = self._letterbox(rgb)
+
+        raw_out = self.session.run(None, {self.input_name: tensor})[0]
+        arr = np.squeeze(raw_out, axis=0)
+
+        detections: list[Detection] = []
+        if arr.ndim == 2 and arr.shape[1] == 6:
+            mask = arr[:, 4] >= conf
+            for row in arr[mask]:
+                x1 = max(0.0, min(orig_w, (float(row[0]) - pad_left) / scale))
+                y1 = max(0.0, min(orig_h, (float(row[1]) - pad_top) / scale))
+                x2 = max(0.0, min(orig_w, (float(row[2]) - pad_left) / scale))
+                y2 = max(0.0, min(orig_h, (float(row[3]) - pad_top) / scale))
+                cls_id = int(row[5])
+                detections.append(
+                    Detection(
+                        class_id=cls_id,
+                        class_name=self.names.get(cls_id, str(cls_id)),
+                        confidence=round(float(row[4]), 4),
+                        bbox=[round(x1, 2), round(y1, 2), round(x2, 2), round(y2, 2)],
+                    )
+                )
+            detections.sort(key=lambda d: d.confidence, reverse=True)
+            return detections
+
+        if arr.ndim == 2 and arr.shape[0] < arr.shape[1]:
+            arr = arr.T
+
+        if arr.ndim != 2 or arr.shape[1] < 5:
+            return detections
+
+        class_scores = arr[:, 4:]
+        cls_ids = np.argmax(class_scores, axis=1)
+        scores = class_scores[np.arange(len(cls_ids)), cls_ids]
+        keep = scores >= conf
+        if not np.any(keep):
+            return detections
+
+        kept_boxes = arr[keep, :4]
+        kept_scores = scores[keep]
+        kept_cls = cls_ids[keep]
+
+        half_w = kept_boxes[:, 2] * 0.5
+        half_h = kept_boxes[:, 3] * 0.5
+        x1 = np.clip((kept_boxes[:, 0] - half_w - pad_left) / scale, 0.0, float(orig_w))
+        y1 = np.clip((kept_boxes[:, 1] - half_h - pad_top) / scale, 0.0, float(orig_h))
+        x2 = np.clip((kept_boxes[:, 0] + half_w - pad_left) / scale, 0.0, float(orig_w))
+        y2 = np.clip((kept_boxes[:, 1] + half_h - pad_top) / scale, 0.0, float(orig_h))
+
+        max_wh = 7680.0
+        nms_boxes = [
+            [
+                float(x1[i] + kept_cls[i] * max_wh),
+                float(y1[i] + kept_cls[i] * max_wh),
+                float(max(0.0, x2[i] - x1[i])),
+                float(max(0.0, y2[i] - y1[i])),
+            ]
+            for i in range(len(kept_scores))
+        ]
+        indices = cv2.dnn.NMSBoxes(
+            nms_boxes,
+            [float(s) for s in kept_scores],
+            score_threshold=float(conf),
+            nms_threshold=float(iou),
+        )
+        if len(indices) == 0:
+            return detections
+
+        flat_indices = np.asarray(indices).reshape(-1).tolist()
+        for idx in flat_indices:
+            cls_id = int(kept_cls[idx])
+            detections.append(
+                Detection(
+                    class_id=cls_id,
+                    class_name=self.names.get(cls_id, str(cls_id)),
+                    confidence=round(float(kept_scores[idx]), 4),
+                    bbox=[
+                        round(float(x1[idx]), 2),
+                        round(float(y1[idx]), 2),
+                        round(float(x2[idx]), 2),
+                        round(float(y2[idx]), 2),
+                    ],
+                )
+            )
+        detections.sort(key=lambda d: d.confidence, reverse=True)
+        return detections
+
+
+def _draw_detections_bgr(image: Image.Image, detections: list[Detection]) -> np.ndarray:
+    """Draw clean medical bounding boxes and labels directly via OpenCV."""
+    bgr = cv2.cvtColor(np.asarray(image, dtype=np.uint8), cv2.COLOR_RGB2BGR)
+    h, w = bgr.shape[:2]
+    thickness = max(2, int(round(min(h, w) / 260)))
+    font_scale = max(0.5, min(1.0, min(h, w) / 700.0))
+
+    for det in detections:
+        x1, y1, x2, y2 = [int(round(v)) for v in det.bbox]
+        color = (68, 68, 239) if det.confidence >= 0.5 else (11, 158, 245)
+        cv2.rectangle(bgr, (x1, y1), (x2, y2), color, thickness, lineType=cv2.LINE_AA)
+
+        label = f"{det.class_name} {det.confidence:.2f}"
+        (tw, th), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, max(1, thickness - 1))
+        label_y = max(th + 8, y1)
+        cv2.rectangle(
+            bgr,
+            (x1, label_y - th - 8),
+            (min(w - 1, x1 + tw + 10), label_y),
+            color,
+            -1,
+        )
+        cv2.putText(
+            bgr,
+            label,
+            (x1 + 5, label_y - 4),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            font_scale,
+            (255, 255, 255),
+            max(1, thickness - 1),
+            lineType=cv2.LINE_AA,
+        )
+    return bgr
+
+
+def get_db_connection() -> sqlite3.Connection:
+    """Open a SQLite connection with row_factory enabled."""
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(DB_PATH, check_same_thread=False)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
+    return conn
+
+
+def init_database() -> None:
+    """Initialize SQLite tables, default settings, and seeded admin account."""
+    with get_db_connection() as conn:
+        conn.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE NOT NULL,
+                password TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user',
+                is_active INTEGER NOT NULL DEFAULT 1,
+                created_at TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS sessions (
+                token TEXT PRIMARY KEY,
+                user_id INTEGER NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS system_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS scan_records (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                filename TEXT,
+                image_width INTEGER NOT NULL,
+                image_height INTEGER NOT NULL,
+                conf_used REAL NOT NULL,
+                detection_count INTEGER NOT NULL,
+                max_confidence REAL NOT NULL,
+                predictions_json TEXT NOT NULL,
+                original_image_b64 TEXT NOT NULL,
+                annotated_image_b64 TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS friendships (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                requester_id INTEGER NOT NULL,
+                addressee_id INTEGER NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                UNIQUE(requester_id, addressee_id),
+                FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (addressee_id) REFERENCES users(id) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS messages (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sender_id INTEGER NOT NULL,
+                receiver_id INTEGER NOT NULL,
+                content TEXT NOT NULL DEFAULT '',
+                shared_record_id INTEGER,
+                is_read INTEGER NOT NULL DEFAULT 0,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE,
+                FOREIGN KEY (shared_record_id) REFERENCES scan_records(id) ON DELETE SET NULL
+            );
+
+            CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_id, receiver_id, id);
+            CREATE INDEX IF NOT EXISTS idx_messages_receiver_unread ON messages(receiver_id, is_read);
+            """
+        )
+
+        conn.execute(
+            "INSERT OR IGNORE INTO system_settings (key, value) VALUES ('default_conf', '0.30')"
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO system_settings (key, value) VALUES ('allow_registration', '1')"
+        )
+
+        # Safe non-destructive migration for user profile & account ID columns
+        existing_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()
+        }
+        profile_columns = (
+            ("account_code", "TEXT NOT NULL DEFAULT ''"),
+            ("full_name", "TEXT NOT NULL DEFAULT ''"),
+            ("gender", "TEXT NOT NULL DEFAULT ''"),
+            ("birth_date", "TEXT NOT NULL DEFAULT ''"),
+            ("phone", "TEXT NOT NULL DEFAULT ''"),
+            ("email", "TEXT NOT NULL DEFAULT ''"),
+            ("organization", "TEXT NOT NULL DEFAULT ''"),
+            ("position", "TEXT NOT NULL DEFAULT ''"),
+            ("bio", "TEXT NOT NULL DEFAULT ''"),
+            ("avatar_data_url", "TEXT NOT NULL DEFAULT ''"),
+        )
+        for col_name, col_def in profile_columns:
+            if col_name not in existing_cols:
+                conn.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
+
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_account_code ON users(account_code) WHERE account_code != ''"
+        )
+
+        existing_admin = conn.execute(
+            "SELECT id FROM users WHERE LOWER(username) = LOWER(?)",
+            (ADMIN_USERNAME,),
+        ).fetchone()
+        if existing_admin is None:
+            conn.execute(
+                """
+                INSERT INTO users (username, password, role, is_active, created_at)
+                VALUES (?, ?, 'admin', 1, ?)
+                """,
+                (ADMIN_USERNAME, ADMIN_PASSWORD, _utc_now_iso()),
+            )
+        else:
+            conn.execute(
+                "UPDATE users SET username = ?, password = ?, role = 'admin', is_active = 1 WHERE id = ?",
+                (ADMIN_USERNAME, ADMIN_PASSWORD, existing_admin["id"]),
+            )
+
+        # Ensure every account has a unique human-friendly Account ID (BD-XXXXXX)
+        missing_code_rows = conn.execute(
+            "SELECT id FROM users WHERE account_code IS NULL OR account_code = ''"
+        ).fetchall()
+        for row in missing_code_rows:
+            code = _generate_unique_account_code(conn)
+            conn.execute("UPDATE users SET account_code = ? WHERE id = ?", (code, row["id"]))
+
+        conn.commit()
+
+
+def _generate_unique_account_code(conn: sqlite3.Connection) -> str:
+    """Generate a unique readable 6-digit account ID such as BD-482910."""
+    for _ in range(200):
+        candidate = f"BD-{secrets.randbelow(900000) + 100000}"
+        exists = conn.execute(
+            "SELECT 1 FROM users WHERE account_code = ?",
+            (candidate,),
+        ).fetchone()
+        if exists is None:
+            return candidate
+    return f"BD-{secrets.token_hex(4).upper()}"
+
+
+def get_system_settings(conn: sqlite3.Connection) -> dict[str, Any]:
+    rows = conn.execute("SELECT key, value FROM system_settings").fetchall()
+    raw = {row["key"]: row["value"] for row in rows}
+    return {
+        "default_conf": float(raw.get("default_conf", "0.30")),
+        "allow_registration": raw.get("allow_registration", "1") == "1",
+    }
+
+
+def _extract_bearer_token(authorization: str | None) -> str | None:
+    if not authorization:
+        return None
+    parts = authorization.strip().split(" ", 1)
+    if len(parts) == 2 and parts[0].lower() == "bearer" and parts[1].strip():
+        return parts[1].strip()
+    return None
+
+
+USER_SELECT_COLS = """
+    u.id, u.account_code, u.username, u.role, u.is_active, u.created_at,
+    u.full_name, u.gender, u.birth_date, u.phone, u.email,
+    u.organization, u.position, u.bio, u.avatar_data_url
+"""
+
+
+def _row_to_user_public(row: sqlite3.Row | dict[str, Any]) -> UserPublic:
+    return UserPublic(
+        id=row["id"],
+        account_code=row["account_code"] or "",
+        username=row["username"],
+        role=row["role"],
+        is_active=bool(row["is_active"]),
+        created_at=row["created_at"],
+        full_name=row["full_name"] or "",
+        gender=row["gender"] or "",
+        birth_date=row["birth_date"] or "",
+        phone=row["phone"] or "",
+        email=row["email"] or "",
+        organization=row["organization"] or "",
+        position=row["position"] or "",
+        bio=row["bio"] or "",
+        avatar_data_url=row["avatar_data_url"] or "",
+    )
+
+
+def get_optional_user(authorization: str | None = Header(default=None)) -> dict[str, Any] | None:
+    """Resolve the current user from a Bearer token if provided and valid."""
+    token = _extract_bearer_token(authorization)
+    if not token:
+        return None
+    with get_db_connection() as conn:
+        row = conn.execute(
+            f"""
+            SELECT {USER_SELECT_COLS}
+            FROM sessions s
+            JOIN users u ON u.id = s.user_id
+            WHERE s.token = ?
+            """,
+            (token,),
+        ).fetchone()
+    if row is None or not bool(row["is_active"]):
+        return None
+    return dict(row)
+
+
+def require_user(authorization: str | None = Header(default=None)) -> dict[str, Any]:
+    """Require a valid, active authenticated user."""
+    user = get_optional_user(authorization)
+    if user is None:
+        raise HTTPException(status_code=401, detail="กรุณาเข้าสู่ระบบก่อนใช้งาน")
+    return user
+
+
+def require_admin(user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+    """Require an authenticated admin account."""
+    if user.get("role") != "admin":
+        raise HTTPException(status_code=403, detail="เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่เข้าถึงส่วนนี้ได้")
+    return user
+
+
+# ==================== PYDANTIC SCHEMAS ====================
+class Detection(BaseModel):
+    class_id: int
+    class_name: str
+    confidence: float = Field(..., ge=0.0, le=1.0)
+    bbox: list[float] = Field(
+        ...,
+        min_length=4,
+        max_length=4,
+        description="Bounding box coordinates [x1, y1, x2, y2]",
+    )
+
+
+class ImageSize(BaseModel):
+    width: int
+    height: int
+
+
+class PredictionResponse(BaseModel):
+    filename: str | None = None
+    image_size: ImageSize
+    count: int
+    predictions: list[Detection]
+    image_base64: str = Field(..., description="Base64-encoded JPEG image with drawn bounding boxes")
+    image_data_url: str = Field(..., description="Data URL ready for HTML <img src>")
+    record_id: int | None = None
+
+
+class AuthRequest(BaseModel):
+    username: str = Field(..., min_length=3, max_length=64)
+    password: str = Field(..., min_length=4, max_length=128)
+
+
+class UserPublic(BaseModel):
+    id: int
+    account_code: str = ""
+    username: str
+    role: str
+    is_active: bool
+    created_at: str
+    full_name: str = ""
+    gender: str = ""
+    birth_date: str = ""
+    phone: str = ""
+    email: str = ""
+    organization: str = ""
+    position: str = ""
+    bio: str = ""
+    avatar_data_url: str = ""
+
+
+class ProfileUpdate(BaseModel):
+    full_name: str = Field(default="", max_length=120)
+    gender: str = Field(default="", max_length=32)
+    birth_date: str = Field(default="", max_length=32)
+    phone: str = Field(default="", max_length=40)
+    email: str = Field(default="", max_length=120)
+    organization: str = Field(default="", max_length=160)
+    position: str = Field(default="", max_length=120)
+    bio: str = Field(default="", max_length=500)
+
+
+class PasswordChangeRequest(BaseModel):
+    current_password: str = Field(..., min_length=1, max_length=128)
+    new_password: str = Field(..., min_length=4, max_length=128)
+
+
+class AvatarPresetRequest(BaseModel):
+    avatar_id: str = Field(..., min_length=1, max_length=64)
+
+
+class FriendRequestCreate(BaseModel):
+    target_user_id: int | None = None
+    account_code: str | None = Field(default=None, max_length=32)
+
+
+class FriendRespondRequest(BaseModel):
+    action: str = Field(..., pattern="^(accept|decline)$")
+
+
+class SendMessageRequest(BaseModel):
+    content: str = Field(default="", max_length=2000)
+    shared_record_id: int | None = None
+
+
+class AuthResponse(BaseModel):
+    token: str
+    user: UserPublic
+
+
+class AdminUserUpdate(BaseModel):
+    is_active: bool | None = None
+    password: str | None = Field(default=None, min_length=4, max_length=128)
+
+
+class SystemSettingsUpdate(BaseModel):
+    default_conf: float | None = Field(default=None, ge=0.10, le=0.95)
+    allow_registration: bool | None = None
+
+
+model_state: dict[str, Any] = {"model": None, "model_path": None}
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_database()
+    model_path = resolve_model_path()
+    if not model_path.is_file():
+        raise FileNotFoundError(
+            f"YOLO model file not found at '{model_path}'. "
+            "Place best.onnx or best.pt in the project directory or set MODEL_PATH / MODEL_URL."
+        )
+
+    logger.info("Loading YOLO26 model from %s", model_path)
+    if model_path.suffix.lower() == ".onnx":
+        model_state["model"] = OnnxYoloDetector(model_path)
+        model_state["engine"] = "onnxruntime"
+    else:
+        from ultralytics import YOLO
+
+        model_state["model"] = YOLO(str(model_path))
+        model_state["engine"] = "ultralytics"
+    model_state["model_path"] = str(model_path)
+    logger.info(
+        "Model loaded successfully (%s). Classes: %s",
+        model_state["engine"],
+        model_state["model"].names,
+    )
+    yield
+    model_state["model"] = None
+
+
+app = FastAPI(
+    title="X-Ray Bone Fracture Detection API",
+    description="FastAPI backend for bone fracture detection from X-ray images using YOLO (best.pt)",
+    version="1.1.0",
+    lifespan=lifespan,
+)
+
+cors_origins_env = os.getenv("CORS_ORIGINS", "*")
+allow_origins = [origin.strip() for origin in cors_origins_env.split(",") if origin.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allow_origins,
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+def _encode_original_jpeg_b64(image: Image.Image) -> str:
+    buf = io.BytesIO()
+    image.save(buf, format="JPEG", quality=85)
+    return base64.b64encode(buf.getvalue()).decode("utf-8")
+
+
+def _run_inference(
+    model: Any,
+    image: Image.Image,
+    conf: float,
+    iou: float,
+) -> tuple[list[Detection], str, str]:
+    if isinstance(model, OnnxYoloDetector):
+        detections = model.detect(image=image, conf=conf, iou=iou)
+        annotated_bgr = _draw_detections_bgr(image, detections)
+    else:
+        results = model.predict(source=image, conf=conf, iou=iou, verbose=False)
+        result = results[0]
+
+        detections = []
+        if result.boxes is not None and len(result.boxes) > 0:
+            names = result.names
+            for box in result.boxes:
+                cls_id = int(box.cls[0].item())
+                conf_score = round(float(box.conf[0].item()), 4)
+                xyxy = [round(float(coord), 2) for coord in box.xyxy[0].tolist()]
+                detections.append(
+                    Detection(
+                        class_id=cls_id,
+                        class_name=str(names.get(cls_id, cls_id)),
+                        confidence=conf_score,
+                        bbox=xyxy,
+                    )
+                )
+
+        annotated_bgr = result.plot()
+
+    success, encoded_img = cv2.imencode(".jpg", annotated_bgr, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+    if not success:
+        raise RuntimeError("Failed to encode annotated image.")
+
+    annotated_b64 = base64.b64encode(encoded_img.tobytes()).decode("utf-8")
+    original_b64 = _encode_original_jpeg_b64(image)
+    return detections, annotated_b64, original_b64
+
+
+def _serialize_record(row: sqlite3.Row) -> dict[str, Any]:
+    preds = json.loads(row["predictions_json"])
+    return {
+        "id": row["id"],
+        "user_id": row["user_id"],
+        "filename": row["filename"],
+        "image_size": {
+            "width": row["image_width"],
+            "height": row["image_height"],
+        },
+        "conf_used": row["conf_used"],
+        "count": row["detection_count"],
+        "max_confidence": row["max_confidence"],
+        "predictions": preds,
+        "original_data_url": f"data:image/jpeg;base64,{row['original_image_b64']}",
+        "annotated_data_url": f"data:image/jpeg;base64,{row['annotated_image_b64']}",
+        "created_at": row["created_at"],
+    }
+
+
+# ==================== FRONTEND, HEALTH & PREDICT ENDPOINTS ====================
+@app.get("/", include_in_schema=False)
+@app.get("/index.html", include_in_schema=False)
+async def serve_frontend() -> FileResponse:
+    index_path = BASE_DIR / "index.html"
+    if not index_path.is_file():
+        raise HTTPException(status_code=404, detail="index.html not found.")
+    return FileResponse(index_path)
+
+
+@app.get("/health")
+async def health_check() -> dict[str, Any]:
+    model: Any = model_state.get("model")
+    with get_db_connection() as conn:
+        settings = get_system_settings(conn)
+    return {
+        "status": "ok" if model is not None else "unavailable",
+        "engine": model_state.get("engine"),
+        "model_path": model_state.get("model_path"),
+        "classes": model.names if model is not None else {},
+        "default_conf": settings["default_conf"],
+        "allow_registration": settings["allow_registration"],
+    }
+
+
+@app.post("/predict", response_model=PredictionResponse)
+async def predict(
+    file: UploadFile = File(..., description="X-ray image file"),
+    conf: float | None = Query(None, ge=0.0, le=1.0, description="Confidence threshold (defaults to system setting 0.30)"),
+    iou: float = Query(0.45, ge=0.0, le=1.0, description="IoU threshold for NMS"),
+    current_user: dict[str, Any] | None = Depends(get_optional_user),
+) -> PredictionResponse:
+    model: Any = model_state.get("model")
+    if model is None:
+        raise HTTPException(status_code=503, detail="Model is not loaded.")
+
+    if file.content_type and not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Uploaded file must be an image.")
+
+    raw_bytes = await file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="Uploaded file is empty.")
+
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            image = ImageOps.exif_transpose(img).convert("RGB")
+    except UnidentifiedImageError as exc:
+        raise HTTPException(status_code=400, detail="Invalid or corrupted image file.") from exc
+
+    if conf is None:
+        with get_db_connection() as conn:
+            effective_conf = get_system_settings(conn)["default_conf"]
+    else:
+        effective_conf = conf
+
+    width, height = image.size
+    detections, annotated_b64, original_b64 = await asyncio.to_thread(
+        _run_inference, model, image, effective_conf, iou
+    )
+
+    record_id: int | None = None
+    if current_user is not None:
+        max_conf = max((d.confidence for d in detections), default=0.0)
+        preds_json = json.dumps([d.model_dump() for d in detections], ensure_ascii=False)
+        with get_db_connection() as conn:
+            cur = conn.execute(
+                """
+                INSERT INTO scan_records (
+                    user_id, filename, image_width, image_height,
+                    conf_used, detection_count, max_confidence,
+                    predictions_json, original_image_b64, annotated_image_b64, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    current_user["id"],
+                    file.filename,
+                    width,
+                    height,
+                    effective_conf,
+                    len(detections),
+                    max_conf,
+                    preds_json,
+                    original_b64,
+                    annotated_b64,
+                    _utc_now_iso(),
+                ),
+            )
+            conn.commit()
+            record_id = int(cur.lastrowid)
+
+    return PredictionResponse(
+        filename=file.filename,
+        image_size=ImageSize(width=width, height=height),
+        count=len(detections),
+        predictions=detections,
+        image_base64=annotated_b64,
+        image_data_url=f"data:image/jpeg;base64,{annotated_b64}",
+        record_id=record_id,
+    )
+
+
+# ==================== AUTHENTICATION ENDPOINTS ====================
+@app.post("/auth/register", response_model=AuthResponse)
+async def register(payload: AuthRequest) -> AuthResponse:
+    username = payload.username.strip()
+    if len(username) < 3 or any(ch.isspace() for ch in username):
+        raise HTTPException(status_code=400, detail="ชื่อผู้ใช้งานต้องมีอย่างน้อย 3 ตัวอักษรและไม่มีช่องว่าง")
+
+    with get_db_connection() as conn:
+        settings = get_system_settings(conn)
+        if not settings["allow_registration"]:
+            raise HTTPException(status_code=403, detail="ขณะนี้ผู้ดูแลระบบปิดการลงทะเบียนสมาชิกใหม่ชั่วคราว")
+
+        existing = conn.execute(
+            "SELECT id FROM users WHERE LOWER(username) = LOWER(?)",
+            (username,),
+        ).fetchone()
+        if existing is not None:
+            raise HTTPException(status_code=409, detail=f"ชื่อผู้ใช้งาน '{username}' ถูกใช้งานแล้ว")
+
+        now = _utc_now_iso()
+        account_code = _generate_unique_account_code(conn)
+        cur = conn.execute(
+            """
+            INSERT INTO users (account_code, username, password, role, is_active, created_at)
+            VALUES (?, ?, ?, 'user', 1, ?)
+            """,
+            (account_code, username, payload.password, now),
+        )
+        user_id = int(cur.lastrowid)
+        token = secrets.token_urlsafe(32)
+        conn.execute(
+            "INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)",
+            (token, user_id, now),
+        )
+        conn.commit()
+
+    return AuthResponse(
+        token=token,
+        user=UserPublic(
+            id=user_id,
+            account_code=account_code,
+            username=username,
+            role="user",
+            is_active=True,
+            created_at=now,
+        ),
+    )
+
+
+@app.post("/auth/login", response_model=AuthResponse)
+async def login(payload: AuthRequest) -> AuthResponse:
+    username = payload.username.strip()
+    with get_db_connection() as conn:
+        row = conn.execute(
+            f"SELECT {USER_SELECT_COLS}, u.password FROM users u WHERE LOWER(u.username) = LOWER(?)",
+            (username,),
+        ).fetchone()
+        if row is None or not hmac.compare_digest(row["password"], payload.password):
+            raise HTTPException(status_code=401, detail="ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง")
+
+        if not bool(row["is_active"]):
+            raise HTTPException(status_code=403, detail="บัญชีนี้ถูกระงับการใช้งานโดยผู้ดูแลระบบ")
+
+        token = secrets.token_urlsafe(32)
+        conn.execute(
+            "INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)",
+            (token, row["id"], _utc_now_iso()),
+        )
+        conn.commit()
+
+    return AuthResponse(token=token, user=_row_to_user_public(row))
+
+
+@app.post("/auth/logout")
+async def logout(authorization: str | None = Header(default=None)) -> dict[str, str]:
+    token = _extract_bearer_token(authorization)
+    if token:
+        with get_db_connection() as conn:
+            conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
+            conn.commit()
+    return {"status": "logged_out"}
+
+
+@app.get("/auth/me", response_model=UserPublic)
+async def auth_me(current_user: dict[str, Any] = Depends(require_user)) -> UserPublic:
+    return _row_to_user_public(current_user)
+
+
+# ==================== CARTOON AVATAR PRESETS ====================
+_CARTOON_AVATAR_SPECS: tuple[tuple[str, str, str], ...] = (
+    (
+        "doctor-male",
+        "คุณหมอชาย",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <path d="M18 122 C20 93 37 84 60 84 C83 84 100 93 102 122 Z" fill="#ffffff"/>
+  <path d="M47 84 L60 105 L73 84 Z" fill="#0284c7"/>
+  <path d="M57 93 L63 93 L64 111 L60 116 L56 111 Z" fill="#1e3a8a"/>
+  <path d="M42 86 C35 96 36 108 43 114" fill="none" stroke="#334155" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M78 86 C85 96 84 108 77 113" fill="none" stroke="#334155" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="77" cy="113" r="5" fill="#94a3b8" stroke="#334155" stroke-width="2"/>
+  <rect x="52" y="73" width="16" height="15" rx="6" fill="#f7c8a4"/>
+  <circle cx="34" cy="57" r="6" fill="#f7c8a4"/>
+  <circle cx="86" cy="57" r="6" fill="#f7c8a4"/>
+  <circle cx="60" cy="55" r="25" fill="#fde0c6"/>
+  <path d="M34 53 C33 31 46 21 61 21 C78 21 88 33 86 53 C82 41 74 36 63 37 C51 38 41 36 34 53 Z" fill="#2b2d42"/>
+  <circle cx="49" cy="56" r="8" fill="#ffffff" fill-opacity="0.32" stroke="#334155" stroke-width="2.2"/>
+  <circle cx="71" cy="56" r="8" fill="#ffffff" fill-opacity="0.32" stroke="#334155" stroke-width="2.2"/>
+  <line x1="57" y1="56" x2="63" y2="56" stroke="#334155" stroke-width="2.2"/>
+  <circle cx="49" cy="56" r="3.2" fill="#1e293b"/>
+  <circle cx="71" cy="56" r="3.2" fill="#1e293b"/>
+  <circle cx="50.3" cy="54.7" r="1.2" fill="#ffffff"/>
+  <circle cx="72.3" cy="54.7" r="1.2" fill="#ffffff"/>
+  <ellipse cx="41" cy="64" rx="4" ry="2.2" fill="#fb7185" fill-opacity="0.35"/>
+  <ellipse cx="79" cy="64" rx="4" ry="2.2" fill="#fb7185" fill-opacity="0.35"/>
+  <path d="M53 67 Q60 73 67 67" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "doctor-female",
+        "คุณหมอหญิง",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ccfbf1"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <path d="M28 57 C26 29 42 19 60 19 C78 19 94 29 92 57 L93 80 C93 87 86 90 79 88 L41 88 C34 90 27 87 27 80 Z" fill="#4a2c2a"/>
+  <path d="M20 122 C22 93 39 84 60 84 C81 84 98 93 100 122 Z" fill="#ffffff"/>
+  <path d="M48 84 L60 103 L72 84 Z" fill="#0d9488"/>
+  <path d="M43 87 C37 97 38 108 44 113" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+  <path d="M77 87 C83 97 82 108 76 113" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="44" cy="113" r="4.8" fill="#14b8a6" stroke="#334155" stroke-width="1.8"/>
+  <rect x="53" y="74" width="14" height="14" rx="6" fill="#f7c8a4"/>
+  <circle cx="60" cy="56" r="23.5" fill="#ffe2cc"/>
+  <path d="M36 53 C38 35 50 28 63 29 C76 30 84 39 84 53 C77 45 70 40 60 40 C51 40 43 44 36 53 Z" fill="#4a2c2a"/>
+  <circle cx="50" cy="57" r="3.5" fill="#1e293b"/>
+  <circle cx="70" cy="57" r="3.5" fill="#1e293b"/>
+  <circle cx="51.3" cy="55.6" r="1.3" fill="#ffffff"/>
+  <circle cx="71.3" cy="55.6" r="1.3" fill="#ffffff"/>
+  <path d="M45 54 L47 55.5 M75 54 L73 55.5" stroke="#1e293b" stroke-width="1.5" stroke-linecap="round"/>
+  <ellipse cx="42" cy="64" rx="4.2" ry="2.4" fill="#fb7185" fill-opacity="0.4"/>
+  <ellipse cx="78" cy="64" rx="4.2" ry="2.4" fill="#fb7185" fill-opacity="0.4"/>
+  <path d="M54 67 Q60 72.5 66 67" fill="none" stroke="#be123c" stroke-width="2.3" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "nurse",
+        "พยาบาลใจดี",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffe4e6"/><stop offset="100%" stop-color="#fbcfe8"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="60" cy="28" r="14" fill="#6b3e26"/>
+  <path d="M31 58 C30 33 44 25 60 25 C76 25 90 33 89 58 C89 72 82 81 74 83 L46 83 C38 81 31 72 31 58 Z" fill="#6b3e26"/>
+  <path d="M41 31 L47 16 Q60 12 73 16 L79 31 Q60 27 41 31 Z" fill="#ffffff" stroke="#fda4af" stroke-width="1.6"/>
+  <rect x="58" y="18" width="4" height="10" rx="1" fill="#e11d48"/>
+  <rect x="55" y="21" width="10" height="4" rx="1" fill="#e11d48"/>
+  <path d="M21 122 C23 93 39 85 60 85 C81 85 97 93 99 122 Z" fill="#ffffff"/>
+  <path d="M46 85 L60 100 L74 85" fill="none" stroke="#f43f5e" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="53" y="75" width="14" height="14" rx="6" fill="#f7c8a4"/>
+  <circle cx="60" cy="57" r="22.5" fill="#ffe3ce"/>
+  <path d="M37 54 C39 38 49 32 60 32 C72 32 82 39 83 54 C76 46 68 43 60 44 C51 45 43 47 37 54 Z" fill="#6b3e26"/>
+  <circle cx="50" cy="58" r="3.4" fill="#1e293b"/>
+  <circle cx="70" cy="58" r="3.4" fill="#1e293b"/>
+  <circle cx="51.2" cy="56.7" r="1.2" fill="#ffffff"/>
+  <circle cx="71.2" cy="56.7" r="1.2" fill="#ffffff"/>
+  <ellipse cx="42" cy="64.5" rx="4.2" ry="2.4" fill="#fb7185" fill-opacity="0.45"/>
+  <ellipse cx="78" cy="64.5" rx="4.2" ry="2.4" fill="#fb7185" fill-opacity="0.45"/>
+  <path d="M54 67.5 Q60 73 66 67.5" fill="none" stroke="#e11d48" stroke-width="2.3" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "scientist",
+        "นักวิจัย AI",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0e7ff"/><stop offset="100%" stop-color="#a5b4fc"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <path d="M94 20 L96 26 L102 28 L96 30 L94 36 L92 30 L86 28 L92 26 Z" fill="#ffffff" fill-opacity="0.9"/>
+  <path d="M19 122 C21 93 38 84 60 84 C82 84 99 93 101 122 Z" fill="#ffffff"/>
+  <path d="M47 84 L60 107 L73 84 Z" fill="#4f46e5"/>
+  <rect x="68" y="99" width="14" height="9" rx="2.5" fill="#38bdf8"/>
+  <rect x="52" y="74" width="16" height="14" rx="6" fill="#f5c6a5"/>
+  <circle cx="35" cy="58" r="5.5" fill="#f5c6a5"/>
+  <circle cx="85" cy="58" r="5.5" fill="#f5c6a5"/>
+  <circle cx="60" cy="56" r="24" fill="#fde2cc"/>
+  <path d="M33 54 C30 33 44 20 62 21 C80 22 90 34 87 54 C84 44 76 38 66 39 C58 39 54 34 48 39 C42 43 38 45 33 54 Z" fill="#1e1b4b"/>
+  <rect x="40" y="50" width="17" height="12" rx="4.5" fill="#38bdf8" fill-opacity="0.22" stroke="#1e293b" stroke-width="2.2"/>
+  <rect x="63" y="50" width="17" height="12" rx="4.5" fill="#38bdf8" fill-opacity="0.22" stroke="#1e293b" stroke-width="2.2"/>
+  <line x1="57" y1="56" x2="63" y2="56" stroke="#1e293b" stroke-width="2.2"/>
+  <circle cx="48.5" cy="56" r="3" fill="#1e293b"/>
+  <circle cx="71.5" cy="56" r="3" fill="#1e293b"/>
+  <circle cx="49.7" cy="54.8" r="1.1" fill="#ffffff"/>
+  <circle cx="72.7" cy="54.8" r="1.1" fill="#ffffff"/>
+  <ellipse cx="42" cy="65" rx="3.8" ry="2.1" fill="#fb7185" fill-opacity="0.35"/>
+  <ellipse cx="78" cy="65" rx="3.8" ry="2.1" fill="#fb7185" fill-opacity="0.35"/>
+  <path d="M53 68 Q60 73 67 68" fill="none" stroke="#9a3412" stroke-width="2.3" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "cat",
+        "น้องแมวส้ม",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffedd5"/><stop offset="100%" stop-color="#fdba74"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <path d="M26 122 C30 96 44 89 60 89 C76 89 90 96 94 122 Z" fill="#fb923c"/>
+  <path d="M46 122 C48 103 54 97 60 97 C66 97 72 103 74 122 Z" fill="#fff7ed"/>
+  <polygon points="31,55 27,24 53,39" fill="#fb923c" stroke="#fb923c" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="89,55 93,24 67,39" fill="#fb923c" stroke="#fb923c" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="34,50 32,31 47,41" fill="#fda4af"/>
+  <polygon points="86,50 88,31 73,41" fill="#fda4af"/>
+  <ellipse cx="60" cy="64" rx="31" ry="26" fill="#fb923c"/>
+  <rect x="57.5" y="39" width="5" height="11" rx="2.5" fill="#ea580c"/>
+  <rect x="49.5" y="41" width="4.5" height="9" rx="2.2" transform="rotate(-12 51 45)" fill="#ea580c"/>
+  <rect x="66" y="41" width="4.5" height="9" rx="2.2" transform="rotate(12 68 45)" fill="#ea580c"/>
+  <ellipse cx="53.5" cy="72" rx="9" ry="7" fill="#fff7ed"/>
+  <ellipse cx="66.5" cy="72" rx="9" ry="7" fill="#fff7ed"/>
+  <circle cx="47" cy="61" r="4.5" fill="#1e293b"/>
+  <circle cx="73" cy="61" r="4.5" fill="#1e293b"/>
+  <circle cx="48.5" cy="59.4" r="1.7" fill="#ffffff"/>
+  <circle cx="74.5" cy="59.4" r="1.7" fill="#ffffff"/>
+  <ellipse cx="38" cy="68" rx="4.5" ry="2.6" fill="#fb7185" fill-opacity="0.48"/>
+  <ellipse cx="82" cy="68" rx="4.5" ry="2.6" fill="#fb7185" fill-opacity="0.48"/>
+  <polygon points="56.5,66 63.5,66 60,70.5" fill="#f43f5e"/>
+  <path d="M53.5 72 Q56.8 76 60 72 Q63.2 76 66.5 72" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M24 66 L36 68 M24 72 L36 72 M96 66 L84 68 M96 72 L84 72" stroke="#9a3412" stroke-width="1.7" stroke-linecap="round" opacity="0.65"/>
+</svg>""",
+    ),
+    (
+        "dog",
+        "น้องหมาคอร์กี้",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#fcd34d"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <path d="M26 122 C30 96 44 89 60 89 C76 89 90 96 94 122 Z" fill="#f59e0b"/>
+  <path d="M44 122 C46 101 52 94 60 94 C68 94 74 101 76 122 Z" fill="#ffffff"/>
+  <path d="M40 93 Q60 100 80 93" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="60" cy="99" r="4.5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+  <polygon points="31,54 22,22 50,38" fill="#f59e0b" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="89,54 98,22 70,38" fill="#f59e0b" stroke="#f59e0b" stroke-width="5" stroke-linejoin="round"/>
+  <polygon points="33,48 27,29 45,40" fill="#fde68a"/>
+  <polygon points="87,48 93,29 75,40" fill="#fde68a"/>
+  <ellipse cx="60" cy="63" rx="30" ry="26" fill="#f59e0b"/>
+  <path d="M60 40 C56 54 45 58 35 65 C37 82 48 89 60 89 C72 89 83 82 85 65 C75 58 64 54 60 40 Z" fill="#ffffff"/>
+  <circle cx="46.5" cy="59" r="4.3" fill="#1e293b"/>
+  <circle cx="73.5" cy="59" r="4.3" fill="#1e293b"/>
+  <circle cx="48" cy="57.4" r="1.6" fill="#ffffff"/>
+  <circle cx="75" cy="57.4" r="1.6" fill="#ffffff"/>
+  <ellipse cx="39" cy="67" rx="4.2" ry="2.4" fill="#fb7185" fill-opacity="0.42"/>
+  <ellipse cx="81" cy="67" rx="4.2" ry="2.4" fill="#fb7185" fill-opacity="0.42"/>
+  <ellipse cx="60" cy="67" rx="5.2" ry="3.8" fill="#292524"/>
+  <path d="M56 75 Q60 84 64 75 Z" fill="#fb7185"/>
+  <path d="M52.5 73 Q56.3 77 60 73 Q63.7 77 67.5 73" fill="none" stroke="#292524" stroke-width="2.2" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "panda",
+        "น้องแพนด้า",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#dcfce7"/><stop offset="100%" stop-color="#86efac"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <path d="M25 122 C29 96 44 89 60 89 C76 89 91 96 95 122 Z" fill="#1e293b"/>
+  <path d="M45 122 C47 102 53 96 60 96 C67 96 73 102 75 122 Z" fill="#ffffff"/>
+  <circle cx="34" cy="37" r="12" fill="#1e293b"/>
+  <circle cx="86" cy="37" r="12" fill="#1e293b"/>
+  <ellipse cx="60" cy="63" rx="31" ry="26.5" fill="#ffffff"/>
+  <ellipse cx="46" cy="61" rx="9" ry="11" transform="rotate(-18 46 61)" fill="#1e293b"/>
+  <ellipse cx="74" cy="61" rx="9" ry="11" transform="rotate(18 74 61)" fill="#1e293b"/>
+  <circle cx="47.5" cy="59.5" r="3" fill="#ffffff"/>
+  <circle cx="72.5" cy="59.5" r="3" fill="#ffffff"/>
+  <circle cx="48.5" cy="60.5" r="1.4" fill="#0f172a"/>
+  <circle cx="71.5" cy="60.5" r="1.4" fill="#0f172a"/>
+  <ellipse cx="38" cy="70" rx="4.5" ry="2.6" fill="#fb7185" fill-opacity="0.45"/>
+  <ellipse cx="82" cy="70" rx="4.5" ry="2.6" fill="#fb7185" fill-opacity="0.45"/>
+  <ellipse cx="60" cy="68.5" rx="4.8" ry="3.2" fill="#1e293b"/>
+  <path d="M54 73.5 Q57 77.5 60 73.5 Q63 77.5 66 73.5" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "bear",
+        "น้องหมี",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ede9fe"/><stop offset="100%" stop-color="#c4b5fd"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <path d="M26 122 C30 96 44 89 60 89 C76 89 90 96 94 122 Z" fill="#b45309"/>
+  <path d="M38 92 Q60 101 82 92 L85 103 Q60 112 35 103 Z" fill="#0ea5e9"/>
+  <rect x="66" y="100" width="11" height="20" rx="4" fill="#0284c7"/>
+  <circle cx="34" cy="38" r="12" fill="#b45309"/>
+  <circle cx="86" cy="38" r="12" fill="#b45309"/>
+  <circle cx="34" cy="38" r="6.5" fill="#fde68a"/>
+  <circle cx="86" cy="38" r="6.5" fill="#fde68a"/>
+  <circle cx="60" cy="62" r="28" fill="#b45309"/>
+  <ellipse cx="60" cy="70" rx="13.5" ry="10.5" fill="#fde68a"/>
+  <circle cx="48" cy="57" r="4" fill="#1e293b"/>
+  <circle cx="72" cy="57" r="4" fill="#1e293b"/>
+  <circle cx="49.3" cy="55.6" r="1.5" fill="#ffffff"/>
+  <circle cx="73.3" cy="55.6" r="1.5" fill="#ffffff"/>
+  <ellipse cx="40" cy="65" rx="4.2" ry="2.4" fill="#fb7185" fill-opacity="0.4"/>
+  <ellipse cx="80" cy="65" rx="4.2" ry="2.4" fill="#fb7185" fill-opacity="0.4"/>
+  <ellipse cx="60" cy="66" rx="4.8" ry="3.4" fill="#451a03"/>
+  <path d="M54 72.5 Q60 77.5 66 72.5" fill="none" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "bunny",
+        "น้องกระต่าย",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fce7f3"/><stop offset="100%" stop-color="#e9d5ff"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <ellipse cx="46" cy="34" rx="9" ry="23" transform="rotate(-9 46 34)" fill="#ffffff"/>
+  <ellipse cx="74" cy="34" rx="9" ry="23" transform="rotate(9 74 34)" fill="#ffffff"/>
+  <ellipse cx="46.5" cy="35" rx="4.8" ry="15.5" transform="rotate(-9 46.5 35)" fill="#f9a8d4"/>
+  <ellipse cx="73.5" cy="35" rx="4.8" ry="15.5" transform="rotate(9 73.5 35)" fill="#f9a8d4"/>
+  <path d="M29 122 C33 98 46 92 60 92 C74 92 87 98 91 122 Z" fill="#ffffff"/>
+  <path d="M52 96 L60 101 L52 106 Z M68 96 L60 101 L68 106 Z" fill="#ec4899"/>
+  <circle cx="60" cy="101" r="3.2" fill="#f472b6"/>
+  <ellipse cx="60" cy="69" rx="28" ry="23.5" fill="#ffffff"/>
+  <circle cx="49" cy="66" r="4.2" fill="#1e293b"/>
+  <circle cx="71" cy="66" r="4.2" fill="#1e293b"/>
+  <circle cx="50.4" cy="64.5" r="1.6" fill="#ffffff"/>
+  <circle cx="72.4" cy="64.5" r="1.6" fill="#ffffff"/>
+  <ellipse cx="40" cy="72" rx="4.8" ry="2.8" fill="#f472b6" fill-opacity="0.45"/>
+  <ellipse cx="80" cy="72" rx="4.8" ry="2.8" fill="#f472b6" fill-opacity="0.45"/>
+  <polygon points="57,70 63,70 60,73.8" fill="#f43f5e"/>
+  <path d="M54.5 75.5 Q57.3 79 60 75.5 Q62.7 79 65.5 75.5" fill="none" stroke="#9d174d" stroke-width="2" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "fox",
+        "น้องจิ้งจอก",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#a7f3d0"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <path d="M26 122 C30 96 44 89 60 89 C76 89 90 96 94 122 Z" fill="#ea580c"/>
+  <path d="M45 122 C47 102 53 96 60 96 C67 96 73 102 75 122 Z" fill="#fff7ed"/>
+  <polygon points="31,55 24,22 53,39" fill="#ea580c" stroke="#ea580c" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="89,55 96,22 67,39" fill="#ea580c" stroke="#ea580c" stroke-width="4" stroke-linejoin="round"/>
+  <polygon points="24,22 33,27 27,36" fill="#292524"/>
+  <polygon points="96,22 87,27 93,36" fill="#292524"/>
+  <polygon points="34,49 30,31 47,41" fill="#ffedd5"/>
+  <polygon points="86,49 90,31 73,41" fill="#ffedd5"/>
+  <path d="M28 63 C28 45 42 36 60 36 C78 36 92 45 92 63 C92 78 76 89 60 89 C44 89 28 78 28 63 Z" fill="#f97316"/>
+  <path d="M28 64 C39 62 49 69 60 89 C44 89 28 78 28 64 Z" fill="#fff7ed"/>
+  <path d="M92 64 C81 62 71 69 60 89 C76 89 92 78 92 64 Z" fill="#fff7ed"/>
+  <circle cx="47" cy="60" r="4.2" fill="#1e293b"/>
+  <circle cx="73" cy="60" r="4.2" fill="#1e293b"/>
+  <circle cx="48.3" cy="58.5" r="1.5" fill="#ffffff"/>
+  <circle cx="74.3" cy="58.5" r="1.5" fill="#ffffff"/>
+  <ellipse cx="60" cy="72" rx="4.6" ry="3.3" fill="#1e293b"/>
+  <path d="M54 77.5 Q60 82 66 77.5" fill="none" stroke="#7c2d12" stroke-width="2.1" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "robot",
+        "หุ่นยนต์ AI",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#cffafe"/><stop offset="100%" stop-color="#7dd3fc"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <line x1="60" y1="34" x2="60" y2="20" stroke="#0284c7" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="60" cy="17" r="5.5" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+  <path d="M27 122 C30 96 44 89 60 89 C76 89 90 96 93 122 Z" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+  <rect x="57.5" y="99" width="5" height="14" rx="1.5" fill="#0ea5e9"/>
+  <rect x="53" y="103.5" width="14" height="5" rx="1.5" fill="#0ea5e9"/>
+  <rect x="53" y="81" width="14" height="10" rx="3" fill="#94a3b8"/>
+  <rect x="23" y="51" width="8" height="18" rx="4" fill="#0284c7"/>
+  <rect x="89" y="51" width="8" height="18" rx="4" fill="#0284c7"/>
+  <rect x="30" y="34" width="60" height="48" rx="20" fill="#ffffff" stroke="#0284c7" stroke-width="2.8"/>
+  <rect x="37" y="43" width="46" height="29" rx="12" fill="#0f172a"/>
+  <path d="M45 57 Q49.5 50.5 54 57" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M66 57 Q70.5 50.5 75 57" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="44" cy="63" r="2.2" fill="#f472b6" fill-opacity="0.75"/>
+  <circle cx="76" cy="63" r="2.2" fill="#f472b6" fill-opacity="0.75"/>
+  <path d="M54.5 64 Q60 68.5 65.5 64" fill="none" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
+</svg>""",
+    ),
+    (
+        "astronaut",
+        "นักบินอวกาศ",
+        """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1d4ed8"/></linearGradient></defs>
+  <rect width="120" height="120" fill="url(#bg)"/>
+  <circle cx="20" cy="22" r="2" fill="#fef08a"/>
+  <circle cx="96" cy="26" r="2.4" fill="#ffffff"/>
+  <circle cx="102" cy="62" r="1.6" fill="#bae6fd"/>
+  <circle cx="18" cy="70" r="1.5" fill="#ffffff" fill-opacity="0.8"/>
+  <path d="M22 122 C24 94 40 86 60 86 C80 86 96 94 98 122 Z" fill="#f8fafc"/>
+  <rect x="44" y="98" width="32" height="14" rx="4" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+  <circle cx="52" cy="105" r="3" fill="#0ea5e9"/>
+  <circle cx="62" cy="105" r="3" fill="#f43f5e"/>
+  <rect x="68" y="102" width="5" height="6" rx="1.5" fill="#22c55e"/>
+  <rect x="26" y="48" width="8" height="20" rx="4" fill="#0ea5e9"/>
+  <rect x="86" y="48" width="8" height="20" rx="4" fill="#0ea5e9"/>
+  <circle cx="60" cy="57" r="29" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <ellipse cx="60" cy="58" rx="22" ry="18.5" fill="#1e293b"/>
+  <circle cx="60" cy="60" r="15" fill="#fde0c6"/>
+  <path d="M45 57 C46 47 54 44 61 44 C69 44 74 49 75 57 C71 52 65 50 58 51 C52 51 48 53 45 57 Z" fill="#334155"/>
+  <circle cx="54" cy="60" r="2.6" fill="#1e293b"/>
+  <circle cx="66" cy="60" r="2.6" fill="#1e293b"/>
+  <circle cx="55" cy="59" r="1" fill="#ffffff"/>
+  <circle cx="67" cy="59" r="1" fill="#ffffff"/>
+  <ellipse cx="49" cy="64.5" rx="3" ry="1.8" fill="#fb7185" fill-opacity="0.45"/>
+  <ellipse cx="71" cy="64.5" rx="3" ry="1.8" fill="#fb7185" fill-opacity="0.45"/>
+  <path d="M55.5 66.5 Q60 70.5 64.5 66.5" fill="none" stroke="#9a3412" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="60" cy="58" rx="22" ry="18.5" fill="#38bdf8" fill-opacity="0.16" stroke="#0ea5e9" stroke-width="2"/>
+  <path d="M44 48 Q51 41 62 43" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity="0.7"/>
+</svg>""",
+    ),
+)
+
+CARTOON_AVATARS: list[dict[str, str]] = [
+    {
+        "id": avatar_id,
+        "name": label,
+        "data_url": "data:image/svg+xml;base64," + base64.b64encode(svg.strip().encode("utf-8")).decode("ascii"),
+    }
+    for avatar_id, label, svg in _CARTOON_AVATAR_SPECS
+]
+CARTOON_AVATAR_MAP: dict[str, dict[str, str]] = {item["id"]: item for item in CARTOON_AVATARS}
+
+
+# ==================== USER PROFILE ENDPOINTS ====================
+@app.get("/profile/avatars")
+async def list_cartoon_avatars() -> dict[str, Any]:
+    return {"avatars": CARTOON_AVATARS}
+
+
+@app.put("/profile/avatar/preset", response_model=UserPublic)
+async def select_preset_avatar(
+    payload: AvatarPresetRequest,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> UserPublic:
+    preset = CARTOON_AVATAR_MAP.get(payload.avatar_id.strip())
+    if preset is None:
+        raise HTTPException(status_code=400, detail="ไม่พบรูปอวตาร์ที่เลือก")
+
+    with get_db_connection() as conn:
+        conn.execute(
+            "UPDATE users SET avatar_data_url = ? WHERE id = ?",
+            (preset["data_url"], current_user["id"]),
+        )
+        conn.commit()
+        updated = conn.execute(
+            f"SELECT {USER_SELECT_COLS} FROM users u WHERE u.id = ?",
+            (current_user["id"],),
+        ).fetchone()
+    return _row_to_user_public(updated)
+
+
+@app.get("/profile", response_model=UserPublic)
+async def get_my_profile(current_user: dict[str, Any] = Depends(require_user)) -> UserPublic:
+    return _row_to_user_public(current_user)
+
+
+@app.put("/profile", response_model=UserPublic)
+async def update_my_profile(
+    payload: ProfileUpdate,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> UserPublic:
+    allowed_genders = {"", "male", "female", "other", "unspecified"}
+    gender_val = payload.gender.strip().lower()
+    if gender_val not in allowed_genders:
+        raise HTTPException(status_code=400, detail="ค่าเพศไม่ถูกต้อง")
+
+    with get_db_connection() as conn:
+        conn.execute(
+            """
+            UPDATE users
+            SET full_name = ?, gender = ?, birth_date = ?, phone = ?,
+                email = ?, organization = ?, position = ?, bio = ?
+            WHERE id = ?
+            """,
+            (
+                payload.full_name.strip(),
+                gender_val,
+                payload.birth_date.strip(),
+                payload.phone.strip(),
+                payload.email.strip(),
+                payload.organization.strip(),
+                payload.position.strip(),
+                payload.bio.strip(),
+                current_user["id"],
+            ),
+        )
+        conn.commit()
+        updated = conn.execute(
+            f"SELECT {USER_SELECT_COLS} FROM users u WHERE u.id = ?",
+            (current_user["id"],),
+        ).fetchone()
+    return _row_to_user_public(updated)
+
+
+@app.post("/profile/avatar", response_model=UserPublic)
+async def upload_my_avatar(
+    file: UploadFile = File(..., description="Profile image file"),
+    current_user: dict[str, Any] = Depends(require_user),
+) -> UserPublic:
+    if file.content_type and not file.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="กรุณาอัปโหลดไฟล์รูปภาพเท่านั้น")
+
+    raw_bytes = await file.read()
+    if not raw_bytes:
+        raise HTTPException(status_code=400, detail="ไฟล์รูปภาพว่างเปล่า")
+    if len(raw_bytes) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="ขนาดไฟล์รูปโปรไฟล์ต้องไม่เกิน 10 MB")
+
+    try:
+        with Image.open(io.BytesIO(raw_bytes)) as img:
+            normalized = ImageOps.exif_transpose(img).convert("RGB")
+            square = ImageOps.fit(normalized, (256, 256), method=Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            square.save(buf, format="JPEG", quality=85)
+            avatar_data_url = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
+    except UnidentifiedImageError as exc:
+        raise HTTPException(status_code=400, detail="ไฟล์รูปภาพไม่ถูกต้องหรือเสียหาย") from exc
+
+    with get_db_connection() as conn:
+        conn.execute(
+            "UPDATE users SET avatar_data_url = ? WHERE id = ?",
+            (avatar_data_url, current_user["id"]),
+        )
+        conn.commit()
+        updated = conn.execute(
+            f"SELECT {USER_SELECT_COLS} FROM users u WHERE u.id = ?",
+            (current_user["id"],),
+        ).fetchone()
+    return _row_to_user_public(updated)
+
+
+@app.delete("/profile/avatar", response_model=UserPublic)
+async def delete_my_avatar(current_user: dict[str, Any] = Depends(require_user)) -> UserPublic:
+    with get_db_connection() as conn:
+        conn.execute("UPDATE users SET avatar_data_url = '' WHERE id = ?", (current_user["id"],))
+        conn.commit()
+        updated = conn.execute(
+            f"SELECT {USER_SELECT_COLS} FROM users u WHERE u.id = ?",
+            (current_user["id"],),
+        ).fetchone()
+    return _row_to_user_public(updated)
+
+
+@app.post("/profile/password")
+async def change_my_password(
+    payload: PasswordChangeRequest,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, str]:
+    with get_db_connection() as conn:
+        row = conn.execute(
+            "SELECT password FROM users WHERE id = ?",
+            (current_user["id"],),
+        ).fetchone()
+        if row is None or not hmac.compare_digest(row["password"], payload.current_password):
+            raise HTTPException(status_code=400, detail="รหัสผ่านปัจจุบันไม่ถูกต้อง")
+        conn.execute(
+            "UPDATE users SET password = ? WHERE id = ?",
+            (payload.new_password, current_user["id"]),
+        )
+        conn.commit()
+    return {"status": "password_updated"}
+
+
+# ==================== USER HISTORY ENDPOINT ====================
+@app.get("/history")
+async def get_my_history(current_user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+    with get_db_connection() as conn:
+        rows = conn.execute(
+            "SELECT * FROM scan_records WHERE user_id = ? ORDER BY id DESC LIMIT 50",
+            (current_user["id"],),
+        ).fetchall()
+    return {"records": [_serialize_record(r) for r in rows]}
+
+
+# ==================== FRIENDS, CHAT & SCAN SHARING ENDPOINTS ====================
+def _serialize_public_peer(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "account_code": row["account_code"] or "",
+        "username": row["username"],
+        "full_name": row["full_name"] or "",
+        "role": row["role"],
+        "position": row["position"] or "",
+        "organization": row["organization"] or "",
+        "avatar_data_url": row["avatar_data_url"] or "",
+    }
+
+
+def _get_friendship_between(
+    conn: sqlite3.Connection, uid1: int, uid2: int
+) -> sqlite3.Row | None:
+    return conn.execute(
+        """
+        SELECT * FROM friendships
+        WHERE (requester_id = ? AND addressee_id = ?)
+           OR (requester_id = ? AND addressee_id = ?)
+        LIMIT 1
+        """,
+        (uid1, uid2, uid2, uid1),
+    ).fetchone()
+
+
+def _serialize_message_row(
+    conn: sqlite3.Connection, row: sqlite3.Row, current_user_id: int
+) -> dict[str, Any]:
+    shared_record: dict[str, Any] | None = None
+    if row["shared_record_id"] is not None:
+        rec = conn.execute(
+            """
+            SELECT sr.*, u.username AS owner_username, u.full_name AS owner_full_name
+            FROM scan_records sr
+            LEFT JOIN users u ON u.id = sr.user_id
+            WHERE sr.id = ?
+            """,
+            (row["shared_record_id"],),
+        ).fetchone()
+        if rec is not None:
+            serialized = _serialize_record(rec)
+            serialized["owner_username"] = rec["owner_username"] or ""
+            serialized["owner_full_name"] = rec["owner_full_name"] or ""
+            shared_record = serialized
+
+    return {
+        "id": row["id"],
+        "sender_id": row["sender_id"],
+        "receiver_id": row["receiver_id"],
+        "is_mine": row["sender_id"] == current_user_id,
+        "content": row["content"] or "",
+        "shared_record_id": row["shared_record_id"],
+        "shared_record": shared_record,
+        "is_read": bool(row["is_read"]),
+        "created_at": row["created_at"],
+    }
+
+
+@app.get("/friends/search")
+async def search_friends(
+    q: str = Query(default="", max_length=120),
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, Any]:
+    me_id = current_user["id"]
+    query = q.strip()
+
+    with get_db_connection() as conn:
+        if query:
+            like = f"%{query.lower()}%"
+            rows = conn.execute(
+                """
+                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url
+                FROM users
+                WHERE id != ? AND is_active = 1
+                  AND (
+                    LOWER(account_code) LIKE ?
+                    OR LOWER(username) LIKE ?
+                    OR LOWER(full_name) LIKE ?
+                    OR LOWER(organization) LIKE ?
+                  )
+                ORDER BY
+                    CASE WHEN LOWER(account_code) = ? THEN 0
+                         WHEN LOWER(username) = ? THEN 1
+                         ELSE 2 END,
+                    id DESC
+                LIMIT 20
+                """,
+                (me_id, like, like, like, like, query.lower(), query.lower()),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url
+                FROM users
+                WHERE id != ? AND is_active = 1
+                ORDER BY id DESC
+                LIMIT 12
+                """,
+                (me_id,),
+            ).fetchall()
+
+        results: list[dict[str, Any]] = []
+        for row in rows:
+            rel = _get_friendship_between(conn, me_id, row["id"])
+            if rel is None:
+                rel_status = "none"
+                friendship_id = None
+            elif rel["status"] == "accepted":
+                rel_status = "accepted"
+                friendship_id = rel["id"]
+            elif rel["requester_id"] == me_id:
+                rel_status = "pending_sent"
+                friendship_id = rel["id"]
+            else:
+                rel_status = "pending_received"
+                friendship_id = rel["id"]
+
+            peer = _serialize_public_peer(row)
+            peer["friendship_status"] = rel_status
+            peer["friendship_id"] = friendship_id
+            results.append(peer)
+
+    return {"results": results}
+
+
+@app.get("/friends")
+async def list_friends(current_user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+    me_id = current_user["id"]
+    with get_db_connection() as conn:
+        rel_rows = conn.execute(
+            """
+            SELECT * FROM friendships
+            WHERE requester_id = ? OR addressee_id = ?
+            ORDER BY updated_at DESC, id DESC
+            """,
+            (me_id, me_id),
+        ).fetchall()
+
+        friends: list[dict[str, Any]] = []
+        incoming_requests: list[dict[str, Any]] = []
+        outgoing_requests: list[dict[str, Any]] = []
+        total_unread_messages = 0
+
+        for rel in rel_rows:
+            other_id = rel["addressee_id"] if rel["requester_id"] == me_id else rel["requester_id"]
+            peer_row = conn.execute(
+                """
+                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url
+                FROM users WHERE id = ? AND is_active = 1
+                """,
+                (other_id,),
+            ).fetchone()
+            if peer_row is None:
+                continue
+
+            peer = _serialize_public_peer(peer_row)
+            peer["friendship_id"] = rel["id"]
+            peer["friendship_created_at"] = rel["created_at"]
+
+            if rel["status"] == "accepted":
+                unread_row = conn.execute(
+                    """
+                    SELECT COUNT(*) AS cnt FROM messages
+                    WHERE sender_id = ? AND receiver_id = ? AND is_read = 0
+                    """,
+                    (other_id, me_id),
+                ).fetchone()
+                unread_cnt = int(unread_row["cnt"]) if unread_row else 0
+                total_unread_messages += unread_cnt
+
+                last_msg = conn.execute(
+                    """
+                    SELECT content, shared_record_id, sender_id, created_at
+                    FROM messages
+                    WHERE (sender_id = ? AND receiver_id = ?)
+                       OR (sender_id = ? AND receiver_id = ?)
+                    ORDER BY id DESC LIMIT 1
+                    """,
+                    (me_id, other_id, other_id, me_id),
+                ).fetchone()
+
+                if last_msg is not None:
+                    preview = (last_msg["content"] or "").strip()
+                    if not preview and last_msg["shared_record_id"] is not None:
+                        preview = "แชร์ผลการตรวจภาพ X-ray"
+                    elif preview and last_msg["shared_record_id"] is not None:
+                        preview = f"[ผลตรวจ X-ray] {preview}"
+                    peer["last_message_preview"] = preview
+                    peer["last_message_at"] = last_msg["created_at"]
+                    peer["last_message_mine"] = last_msg["sender_id"] == me_id
+                else:
+                    peer["last_message_preview"] = ""
+                    peer["last_message_at"] = rel["updated_at"]
+                    peer["last_message_mine"] = False
+
+                peer["unread_count"] = unread_cnt
+                friends.append(peer)
+            elif rel["addressee_id"] == me_id:
+                incoming_requests.append(peer)
+            else:
+                outgoing_requests.append(peer)
+
+        friends.sort(key=lambda f: f.get("last_message_at") or "", reverse=True)
+
+    return {
+        "my_account_code": current_user.get("account_code") or "",
+        "friends": friends,
+        "incoming_requests": incoming_requests,
+        "outgoing_requests": outgoing_requests,
+        "total_unread_messages": total_unread_messages,
+        "total_badge_count": total_unread_messages + len(incoming_requests),
+    }
+
+
+@app.post("/friends/request")
+async def send_friend_request(
+    payload: FriendRequestCreate,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, Any]:
+    me_id = current_user["id"]
+
+    with get_db_connection() as conn:
+        target = None
+        if payload.target_user_id is not None:
+            target = conn.execute(
+                "SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url, is_active FROM users WHERE id = ?",
+                (payload.target_user_id,),
+            ).fetchone()
+        elif payload.account_code and payload.account_code.strip():
+            code = payload.account_code.strip().upper()
+            target = conn.execute(
+                "SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url, is_active FROM users WHERE UPPER(account_code) = ? OR LOWER(username) = LOWER(?)",
+                (code, payload.account_code.strip()),
+            ).fetchone()
+        else:
+            raise HTTPException(status_code=400, detail="กรุณาระบุผู้ใช้หรือ Account ID ที่ต้องการเพิ่มเพื่อน")
+
+        if target is None or not bool(target["is_active"]):
+            raise HTTPException(status_code=404, detail="ไม่พบบัญชีผู้ใช้งานที่ระบุ")
+        if target["id"] == me_id:
+            raise HTTPException(status_code=400, detail="ไม่สามารถเพิ่มบัญชีของตัวเองเป็นเพื่อนได้")
+
+        now = _utc_now_iso()
+        existing = _get_friendship_between(conn, me_id, target["id"])
+        if existing is not None:
+            if existing["status"] == "accepted":
+                return {"status": "already_friends", "friendship_id": existing["id"]}
+            if existing["requester_id"] == target["id"]:
+                conn.execute(
+                    "UPDATE friendships SET status = 'accepted', updated_at = ? WHERE id = ?",
+                    (now, existing["id"]),
+                )
+                conn.commit()
+                return {"status": "accepted", "friendship_id": existing["id"]}
+            return {"status": "already_pending", "friendship_id": existing["id"]}
+
+        cur = conn.execute(
+            """
+            INSERT INTO friendships (requester_id, addressee_id, status, created_at, updated_at)
+            VALUES (?, ?, 'pending', ?, ?)
+            """,
+            (me_id, target["id"], now, now),
+        )
+        conn.commit()
+        return {"status": "pending", "friendship_id": int(cur.lastrowid)}
+
+
+@app.post("/friends/requests/{friendship_id}/respond")
+async def respond_friend_request(
+    friendship_id: int,
+    payload: FriendRespondRequest,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, Any]:
+    me_id = current_user["id"]
+    with get_db_connection() as conn:
+        rel = conn.execute(
+            "SELECT * FROM friendships WHERE id = ?",
+            (friendship_id,),
+        ).fetchone()
+        if rel is None:
+            raise HTTPException(status_code=404, detail="ไม่พบคำขอเป็นเพื่อนที่ระบุ")
+        if rel["addressee_id"] != me_id or rel["status"] != "pending":
+            raise HTTPException(status_code=403, detail="คุณไม่มีสิทธิ์จัดการคำขอนี้")
+
+        if payload.action == "accept":
+            conn.execute(
+                "UPDATE friendships SET status = 'accepted', updated_at = ? WHERE id = ?",
+                (_utc_now_iso(), friendship_id),
+            )
+            conn.commit()
+            return {"status": "accepted", "friendship_id": friendship_id}
+
+        conn.execute("DELETE FROM friendships WHERE id = ?", (friendship_id,))
+        conn.commit()
+        return {"status": "declined", "friendship_id": friendship_id}
+
+
+@app.delete("/friends/{friendship_id}")
+async def remove_friendship(
+    friendship_id: int,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, str]:
+    me_id = current_user["id"]
+    with get_db_connection() as conn:
+        rel = conn.execute(
+            "SELECT * FROM friendships WHERE id = ?",
+            (friendship_id,),
+        ).fetchone()
+        if rel is None:
+            raise HTTPException(status_code=404, detail="ไม่พบข้อมูลความเป็นเพื่อน")
+        if rel["requester_id"] != me_id and rel["addressee_id"] != me_id:
+            raise HTTPException(status_code=403, detail="ไม่มีสิทธิ์ดำเนินการนี้")
+        conn.execute("DELETE FROM friendships WHERE id = ?", (friendship_id,))
+        conn.commit()
+    return {"status": "removed"}
+
+
+@app.get("/messages/{friend_id}")
+async def get_conversation_messages(
+    friend_id: int,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, Any]:
+    me_id = current_user["id"]
+    with get_db_connection() as conn:
+        rel = _get_friendship_between(conn, me_id, friend_id)
+        if rel is None or rel["status"] != "accepted":
+            raise HTTPException(status_code=403, detail="ต้องเป็นเพื่อนกันก่อนจึงจะดูข้อความได้")
+
+        peer_row = conn.execute(
+            """
+            SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url
+            FROM users WHERE id = ?
+            """,
+            (friend_id,),
+        ).fetchone()
+        if peer_row is None:
+            raise HTTPException(status_code=404, detail="ไม่พบผู้ใช้งาน")
+
+        # Mark incoming messages from this friend as read
+        conn.execute(
+            """
+            UPDATE messages SET is_read = 1
+            WHERE sender_id = ? AND receiver_id = ? AND is_read = 0
+            """,
+            (friend_id, me_id),
+        )
+        conn.commit()
+
+        msg_rows = conn.execute(
+            """
+            SELECT * FROM (
+                SELECT * FROM messages
+                WHERE (sender_id = ? AND receiver_id = ?)
+                   OR (sender_id = ? AND receiver_id = ?)
+                ORDER BY id DESC
+                LIMIT 100
+            ) sub
+            ORDER BY id ASC
+            """,
+            (me_id, friend_id, friend_id, me_id),
+        ).fetchall()
+
+        messages = [_serialize_message_row(conn, m, me_id) for m in msg_rows]
+
+    friend_info = _serialize_public_peer(peer_row)
+    friend_info["friendship_id"] = rel["id"]
+    return {"friend": friend_info, "messages": messages}
+
+
+@app.post("/messages/{friend_id}")
+async def send_message_to_friend(
+    friend_id: int,
+    payload: SendMessageRequest,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, Any]:
+    me_id = current_user["id"]
+    content = payload.content.strip()
+    shared_record_id = payload.shared_record_id
+
+    if not content and shared_record_id is None:
+        raise HTTPException(status_code=400, detail="กรุณากรอกข้อความหรือเลือกผลการตรวจที่ต้องการแชร์")
+
+    with get_db_connection() as conn:
+        rel = _get_friendship_between(conn, me_id, friend_id)
+        if rel is None or rel["status"] != "accepted":
+            raise HTTPException(status_code=403, detail="ต้องเป็นเพื่อนกันก่อนจึงจะส่งข้อความหรือแชร์ผลตรวจได้")
+
+        if shared_record_id is not None:
+            rec = conn.execute(
+                "SELECT id, user_id FROM scan_records WHERE id = ?",
+                (shared_record_id,),
+            ).fetchone()
+            if rec is None:
+                raise HTTPException(status_code=404, detail="ไม่พบผลการตรวจ X-ray ที่ต้องการแชร์")
+            if rec["user_id"] != me_id and current_user.get("role") != "admin":
+                raise HTTPException(status_code=403, detail="คุณสามารถแชร์ได้เฉพาะผลการตรวจของบัญชีคุณเอง")
+
+        now = _utc_now_iso()
+        cur = conn.execute(
+            """
+            INSERT INTO messages (sender_id, receiver_id, content, shared_record_id, is_read, created_at)
+            VALUES (?, ?, ?, ?, 0, ?)
+            """,
+            (me_id, friend_id, content, shared_record_id, now),
+        )
+        conn.execute(
+            "UPDATE friendships SET updated_at = ? WHERE id = ?",
+            (now, rel["id"]),
+        )
+        conn.commit()
+
+        saved_row = conn.execute("SELECT * FROM messages WHERE id = ?", (int(cur.lastrowid),)).fetchone()
+        serialized_msg = _serialize_message_row(conn, saved_row, me_id)
+
+    return {"message": serialized_msg}
+
+
+# ==================== ADMIN CONTROL DASHBOARD ENDPOINTS ====================
+@app.get("/admin/overview")
+async def admin_overview(admin_user: dict[str, Any] = Depends(require_admin)) -> dict[str, Any]:
+    with get_db_connection() as conn:
+        settings = get_system_settings(conn)
+        user_rows = conn.execute(
+            f"""
+            SELECT
+                {USER_SELECT_COLS},
+                u.password,
+                COUNT(sr.id) AS scan_count,
+                COALESCE(SUM(CASE WHEN sr.detection_count > 0 THEN 1 ELSE 0 END), 0) AS fracture_scan_count,
+                MAX(sr.created_at) AS last_scan_at
+            FROM users u
+            LEFT JOIN scan_records sr ON sr.user_id = u.id
+            GROUP BY u.id
+            ORDER BY CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END, u.id DESC
+            """
+        ).fetchall()
+
+        stats_row = conn.execute(
+            """
+            SELECT
+                COUNT(*) AS total_scans,
+                COALESCE(SUM(CASE WHEN detection_count > 0 THEN 1 ELSE 0 END), 0) AS fracture_scans
+            FROM scan_records
+            """
+        ).fetchone()
+
+    users_list = [
+        {
+            "id": row["id"],
+            "account_code": row["account_code"] or "",
+            "username": row["username"],
+            "password": row["password"],
+            "role": row["role"],
+            "is_active": bool(row["is_active"]),
+            "created_at": row["created_at"],
+            "full_name": row["full_name"] or "",
+            "gender": row["gender"] or "",
+            "birth_date": row["birth_date"] or "",
+            "phone": row["phone"] or "",
+            "email": row["email"] or "",
+            "organization": row["organization"] or "",
+            "position": row["position"] or "",
+            "bio": row["bio"] or "",
+            "avatar_data_url": row["avatar_data_url"] or "",
+            "scan_count": row["scan_count"],
+            "fracture_scan_count": row["fracture_scan_count"],
+            "last_scan_at": row["last_scan_at"],
+        }
+        for row in user_rows
+    ]
+
+    model: Any = model_state.get("model")
+    return {
+        "admin": admin_user["username"],
+        "system": {
+            "model_loaded": model is not None,
+            "model_path": model_state.get("model_path"),
+            "classes": model.names if model is not None else {},
+            "default_conf": settings["default_conf"],
+            "allow_registration": settings["allow_registration"],
+            "total_users": len(users_list),
+            "active_users": sum(1 for u in users_list if u["is_active"]),
+            "total_scans": stats_row["total_scans"] if stats_row else 0,
+            "fracture_scans": stats_row["fracture_scans"] if stats_row else 0,
+        },
+        "users": users_list,
+    }
+
+
+@app.get("/admin/users/{user_id}/records")
+async def admin_user_records(
+    user_id: int,
+    admin_user: dict[str, Any] = Depends(require_admin),
+) -> dict[str, Any]:
+    with get_db_connection() as conn:
+        user_row = conn.execute(
+            f"SELECT {USER_SELECT_COLS}, u.password FROM users u WHERE u.id = ?",
+            (user_id,),
+        ).fetchone()
+        if user_row is None:
+            raise HTTPException(status_code=404, detail="ไม่พบผู้ใช้งานที่ระบุ")
+
+        record_rows = conn.execute(
+            "SELECT * FROM scan_records WHERE user_id = ? ORDER BY id DESC",
+            (user_id,),
+        ).fetchall()
+
+    return {
+        "user": {
+            "id": user_row["id"],
+            "account_code": user_row["account_code"] or "",
+            "username": user_row["username"],
+            "password": user_row["password"],
+            "role": user_row["role"],
+            "is_active": bool(user_row["is_active"]),
+            "created_at": user_row["created_at"],
+            "full_name": user_row["full_name"] or "",
+            "gender": user_row["gender"] or "",
+            "birth_date": user_row["birth_date"] or "",
+            "phone": user_row["phone"] or "",
+            "email": user_row["email"] or "",
+            "organization": user_row["organization"] or "",
+            "position": user_row["position"] or "",
+            "bio": user_row["bio"] or "",
+            "avatar_data_url": user_row["avatar_data_url"] or "",
+        },
+        "records": [_serialize_record(r) for r in record_rows],
+    }
+
+
+@app.patch("/admin/users/{user_id}")
+async def admin_update_user(
+    user_id: int,
+    payload: AdminUserUpdate,
+    admin_user: dict[str, Any] = Depends(require_admin),
+) -> dict[str, Any]:
+    with get_db_connection() as conn:
+        target = conn.execute(
+            "SELECT id, username, role, is_active FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+        if target is None:
+            raise HTTPException(status_code=404, detail="ไม่พบผู้ใช้งานที่ระบุ")
+
+        if target["role"] == "admin" and payload.is_active is False:
+            raise HTTPException(status_code=400, detail="ไม่สามารถระงับบัญชีผู้ดูแลระบบได้")
+
+        if payload.is_active is not None:
+            conn.execute(
+                "UPDATE users SET is_active = ? WHERE id = ?",
+                (1 if payload.is_active else 0, user_id),
+            )
+            if not payload.is_active:
+                conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+
+        if payload.password is not None:
+            conn.execute(
+                "UPDATE users SET password = ? WHERE id = ?",
+                (payload.password, user_id),
+            )
+
+        conn.commit()
+        updated = conn.execute(
+            "SELECT id, username, password, role, is_active, created_at FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+
+    return {
+        "status": "updated",
+        "user": {
+            "id": updated["id"],
+            "username": updated["username"],
+            "password": updated["password"],
+            "role": updated["role"],
+            "is_active": bool(updated["is_active"]),
+            "created_at": updated["created_at"],
+        },
+    }
+
+
+@app.delete("/admin/users/{user_id}")
+async def admin_delete_user(
+    user_id: int,
+    admin_user: dict[str, Any] = Depends(require_admin),
+) -> dict[str, str]:
+    with get_db_connection() as conn:
+        target = conn.execute(
+            "SELECT id, role FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+        if target is None:
+            raise HTTPException(status_code=404, detail="ไม่พบผู้ใช้งานที่ระบุ")
+        if target["role"] == "admin":
+            raise HTTPException(status_code=400, detail="ไม่สามารถลบบัญชีผู้ดูแลระบบได้")
+
+        conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+        conn.commit()
+    return {"status": "deleted"}
+
+
+@app.delete("/admin/records/{record_id}")
+async def admin_delete_record(
+    record_id: int,
+    admin_user: dict[str, Any] = Depends(require_admin),
+) -> dict[str, str]:
+    with get_db_connection() as conn:
+        cur = conn.execute("DELETE FROM scan_records WHERE id = ?", (record_id,))
+        conn.commit()
+        if cur.rowcount == 0:
+            raise HTTPException(status_code=404, detail="ไม่พบรายการวิเคราะห์ที่ระบุ")
+    return {"status": "deleted"}
+
+
+@app.patch("/admin/settings")
+async def admin_update_settings(
+    payload: SystemSettingsUpdate,
+    admin_user: dict[str, Any] = Depends(require_admin),
+) -> dict[str, Any]:
+    with get_db_connection() as conn:
+        if payload.default_conf is not None:
+            conn.execute(
+                "INSERT OR REPLACE INTO system_settings (key, value) VALUES ('default_conf', ?)",
+                (f"{payload.default_conf:.2f}",),
+            )
+        if payload.allow_registration is not None:
+            conn.execute(
+                "INSERT OR REPLACE INTO system_settings (key, value) VALUES ('allow_registration', ?)",
+                ("1" if payload.allow_registration else "0",),
+            )
+        conn.commit()
+        settings = get_system_settings(conn)
+    return {"status": "updated", "settings": settings}
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=False)

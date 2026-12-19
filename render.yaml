@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: bone-detect-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "10000"
+      - key: ORT_INTRA_THREADS
+        value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: MODEL_URL
+        value: "https://huggingface.co/Teerawat2548/bone-detect-ai-model/resolve/main/best.onnx"
