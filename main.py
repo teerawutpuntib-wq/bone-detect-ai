@@ -64,10 +64,30 @@ DB_PATH = resolve_db_path()
 
 ADMIN_USERNAME = "Dream516"
 ADMIN_PASSWORD = "dream516"
+ROLE_RANKS: dict[str, int] = {"user": 1, "co_admin": 2, "admin": 3}
+VALID_ROLES: set[str] = set(ROLE_RANKS.keys())
+ONLINE_WINDOW_SECONDS = 45
 
 
 def _utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
+
+
+def _is_root_admin_username(username: str | None) -> bool:
+    return bool(username) and str(username).strip().lower() == ADMIN_USERNAME.lower()
+
+
+def _compute_is_online(last_seen_at: str | None, has_active_session: bool) -> bool:
+    if not has_active_session or not last_seen_at:
+        return False
+    try:
+        dt = datetime.fromisoformat(last_seen_at)
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        age = (datetime.now(timezone.utc) - dt).total_seconds()
+        return age <= ONLINE_WINDOW_SECONDS
+    except ValueError:
+        return False
 
 
 def resolve_model_path() -> Path:
@@ -386,10 +406,17 @@ def init_database() -> None:
             ("position", "TEXT NOT NULL DEFAULT ''"),
             ("bio", "TEXT NOT NULL DEFAULT ''"),
             ("avatar_data_url", "TEXT NOT NULL DEFAULT ''"),
+            ("last_seen_at", "TEXT NOT NULL DEFAULT ''"),
         )
         for col_name, col_def in profile_columns:
             if col_name not in existing_cols:
                 conn.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
+
+        session_cols = {
+            row["name"] for row in conn.execute("PRAGMA table_info(sessions)").fetchall()
+        }
+        if "last_seen_at" not in session_cols:
+            conn.execute("ALTER TABLE sessions ADD COLUMN last_seen_at TEXT NOT NULL DEFAULT ''")
 
         conn.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_account_code ON users(account_code) WHERE account_code != ''"
@@ -458,7 +485,7 @@ def _extract_bearer_token(authorization: str | None) -> str | None:
 USER_SELECT_COLS = """
     u.id, u.account_code, u.username, u.role, u.is_active, u.created_at,
     u.full_name, u.gender, u.birth_date, u.phone, u.email,
-    u.organization, u.position, u.bio, u.avatar_data_url
+    u.organization, u.position, u.bio, u.avatar_data_url, u.last_seen_at
 """
 
 
@@ -479,11 +506,12 @@ def _row_to_user_public(row: sqlite3.Row | dict[str, Any]) -> UserPublic:
         position=row["position"] or "",
         bio=row["bio"] or "",
         avatar_data_url=row["avatar_data_url"] or "",
+        last_seen_at=row["last_seen_at"] or "",
     )
 
 
 def get_optional_user(authorization: str | None = Header(default=None)) -> dict[str, Any] | None:
-    """Resolve the current user from a Bearer token if provided and valid."""
+    """Resolve the current user from a Bearer token and refresh online presence timestamp."""
     token = _extract_bearer_token(authorization)
     if not token:
         return None
@@ -497,9 +525,15 @@ def get_optional_user(authorization: str | None = Header(default=None)) -> dict[
             """,
             (token,),
         ).fetchone()
-    if row is None or not bool(row["is_active"]):
-        return None
-    return dict(row)
+        if row is None or not bool(row["is_active"]):
+            return None
+        now = _utc_now_iso()
+        conn.execute("UPDATE sessions SET last_seen_at = ? WHERE token = ?", (now, token))
+        conn.execute("UPDATE users SET last_seen_at = ? WHERE id = ?", (now, row["id"]))
+        conn.commit()
+    user_dict = dict(row)
+    user_dict["last_seen_at"] = now
+    return user_dict
 
 
 def require_user(authorization: str | None = Header(default=None)) -> dict[str, Any]:
@@ -510,10 +544,17 @@ def require_user(authorization: str | None = Header(default=None)) -> dict[str, 
     return user
 
 
+def require_staff(user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+    """Require an authenticated Super Admin (admin) or Assistant Admin (co_admin)."""
+    if user.get("role") not in ("admin", "co_admin"):
+        raise HTTPException(status_code=403, detail="เฉพาะผู้ดูแลระบบหรือผู้ช่วยแอดมินเท่านั้นที่เข้าถึงส่วนนี้ได้")
+    return user
+
+
 def require_admin(user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
-    """Require an authenticated admin account."""
+    """Require an authenticated Super Admin (highest tier)."""
     if user.get("role") != "admin":
-        raise HTTPException(status_code=403, detail="เฉพาะผู้ดูแลระบบ (Admin) เท่านั้นที่เข้าถึงส่วนนี้ได้")
+        raise HTTPException(status_code=403, detail="เฉพาะแอดมินสูงสุดเท่านั้นที่ดำเนินการนี้ได้")
     return user
 
 
@@ -566,6 +607,7 @@ class UserPublic(BaseModel):
     position: str = ""
     bio: str = ""
     avatar_data_url: str = ""
+    last_seen_at: str = ""
 
 
 class ProfileUpdate(BaseModel):
@@ -610,6 +652,7 @@ class AuthResponse(BaseModel):
 class AdminUserUpdate(BaseModel):
     is_active: bool | None = None
     password: str | None = Field(default=None, min_length=4, max_length=128)
+    role: str | None = Field(default=None, max_length=32)
 
 
 class SystemSettingsUpdate(BaseModel):
@@ -859,16 +902,16 @@ async def register(payload: AuthRequest) -> AuthResponse:
         account_code = _generate_unique_account_code(conn)
         cur = conn.execute(
             """
-            INSERT INTO users (account_code, username, password, role, is_active, created_at)
-            VALUES (?, ?, ?, 'user', 1, ?)
+            INSERT INTO users (account_code, username, password, role, is_active, created_at, last_seen_at)
+            VALUES (?, ?, ?, 'user', 1, ?, ?)
             """,
-            (account_code, username, payload.password, now),
+            (account_code, username, payload.password, now, now),
         )
         user_id = int(cur.lastrowid)
         token = secrets.token_urlsafe(32)
         conn.execute(
-            "INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)",
-            (token, user_id, now),
+            "INSERT INTO sessions (token, user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)",
+            (token, user_id, now, now),
         )
         conn.commit()
 
@@ -881,6 +924,7 @@ async def register(payload: AuthRequest) -> AuthResponse:
             role="user",
             is_active=True,
             created_at=now,
+            last_seen_at=now,
         ),
     )
 
@@ -899,14 +943,18 @@ async def login(payload: AuthRequest) -> AuthResponse:
         if not bool(row["is_active"]):
             raise HTTPException(status_code=403, detail="บัญชีนี้ถูกระงับการใช้งานโดยผู้ดูแลระบบ")
 
+        now = _utc_now_iso()
         token = secrets.token_urlsafe(32)
         conn.execute(
-            "INSERT INTO sessions (token, user_id, created_at) VALUES (?, ?, ?)",
-            (token, row["id"], _utc_now_iso()),
+            "INSERT INTO sessions (token, user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)",
+            (token, row["id"], now, now),
         )
+        conn.execute("UPDATE users SET last_seen_at = ? WHERE id = ?", (now, row["id"]))
         conn.commit()
 
-    return AuthResponse(token=token, user=_row_to_user_public(row))
+    user_data = dict(row)
+    user_data["last_seen_at"] = now
+    return AuthResponse(token=token, user=_row_to_user_public(user_data))
 
 
 @app.post("/auth/logout")
@@ -917,6 +965,15 @@ async def logout(authorization: str | None = Header(default=None)) -> dict[str, 
             conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
             conn.commit()
     return {"status": "logged_out"}
+
+
+@app.post("/auth/heartbeat")
+async def auth_heartbeat(current_user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+    return {
+        "status": "online",
+        "role": current_user["role"],
+        "last_seen_at": current_user["last_seen_at"],
+    }
 
 
 @app.get("/auth/me", response_model=UserPublic)
@@ -1405,7 +1462,19 @@ async def get_my_history(current_user: dict[str, Any] = Depends(require_user)) -
 
 
 # ==================== FRIENDS, CHAT & SCAN SHARING ENDPOINTS ====================
-def _serialize_public_peer(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
+def _serialize_public_peer(
+    row: sqlite3.Row | dict[str, Any],
+    conn: sqlite3.Connection | None = None,
+) -> dict[str, Any]:
+    last_seen = row["last_seen_at"] if "last_seen_at" in row.keys() else ""
+    is_online = False
+    if conn is not None:
+        s_row = conn.execute(
+            "SELECT MAX(last_seen_at) AS max_seen FROM sessions WHERE user_id = ?",
+            (row["id"],),
+        ).fetchone()
+        sess_seen = s_row["max_seen"] if s_row else ""
+        is_online = _compute_is_online(sess_seen, bool(sess_seen))
     return {
         "id": row["id"],
         "account_code": row["account_code"] or "",
@@ -1415,6 +1484,8 @@ def _serialize_public_peer(row: sqlite3.Row | dict[str, Any]) -> dict[str, Any]:
         "position": row["position"] or "",
         "organization": row["organization"] or "",
         "avatar_data_url": row["avatar_data_url"] or "",
+        "last_seen_at": last_seen or "",
+        "is_online": is_online,
     }
 
 
@@ -1478,7 +1549,7 @@ async def search_friends(
             like = f"%{query.lower()}%"
             rows = conn.execute(
                 """
-                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url
+                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url, last_seen_at
                 FROM users
                 WHERE id != ? AND is_active = 1
                   AND (
@@ -1499,7 +1570,7 @@ async def search_friends(
         else:
             rows = conn.execute(
                 """
-                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url
+                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url, last_seen_at
                 FROM users
                 WHERE id != ? AND is_active = 1
                 ORDER BY id DESC
@@ -1524,7 +1595,7 @@ async def search_friends(
                 rel_status = "pending_received"
                 friendship_id = rel["id"]
 
-            peer = _serialize_public_peer(row)
+            peer = _serialize_public_peer(row, conn)
             peer["friendship_status"] = rel_status
             peer["friendship_id"] = friendship_id
             results.append(peer)
@@ -1554,7 +1625,7 @@ async def list_friends(current_user: dict[str, Any] = Depends(require_user)) -> 
             other_id = rel["addressee_id"] if rel["requester_id"] == me_id else rel["requester_id"]
             peer_row = conn.execute(
                 """
-                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url
+                SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url, last_seen_at
                 FROM users WHERE id = ? AND is_active = 1
                 """,
                 (other_id,),
@@ -1562,7 +1633,7 @@ async def list_friends(current_user: dict[str, Any] = Depends(require_user)) -> 
             if peer_row is None:
                 continue
 
-            peer = _serialize_public_peer(peer_row)
+            peer = _serialize_public_peer(peer_row, conn)
             peer["friendship_id"] = rel["id"]
             peer["friendship_created_at"] = rel["created_at"]
 
@@ -1737,7 +1808,7 @@ async def get_conversation_messages(
 
         peer_row = conn.execute(
             """
-            SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url
+            SELECT id, account_code, username, full_name, role, position, organization, avatar_data_url, last_seen_at
             FROM users WHERE id = ?
             """,
             (friend_id,),
@@ -1770,8 +1841,8 @@ async def get_conversation_messages(
         ).fetchall()
 
         messages = [_serialize_message_row(conn, m, me_id) for m in msg_rows]
+        friend_info = _serialize_public_peer(peer_row, conn)
 
-    friend_info = _serialize_public_peer(peer_row)
     friend_info["friendship_id"] = rel["id"]
     return {"friend": friend_info, "messages": messages}
 
@@ -1826,7 +1897,10 @@ async def send_message_to_friend(
 
 # ==================== ADMIN CONTROL DASHBOARD ENDPOINTS ====================
 @app.get("/admin/overview")
-async def admin_overview(admin_user: dict[str, Any] = Depends(require_admin)) -> dict[str, Any]:
+async def admin_overview(staff_user: dict[str, Any] = Depends(require_staff)) -> dict[str, Any]:
+    actor_is_super = staff_user["role"] == "admin"
+    actor_id = staff_user["id"]
+
     with get_db_connection() as conn:
         settings = get_system_settings(conn)
         user_rows = conn.execute(
@@ -1834,14 +1908,23 @@ async def admin_overview(admin_user: dict[str, Any] = Depends(require_admin)) ->
             SELECT
                 {USER_SELECT_COLS},
                 u.password,
+                (SELECT MAX(s.last_seen_at) FROM sessions s WHERE s.user_id = u.id) AS active_session_seen,
                 COUNT(sr.id) AS scan_count,
                 COALESCE(SUM(CASE WHEN sr.detection_count > 0 THEN 1 ELSE 0 END), 0) AS fracture_scan_count,
                 MAX(sr.created_at) AS last_scan_at
             FROM users u
             LEFT JOIN scan_records sr ON sr.user_id = u.id
             GROUP BY u.id
-            ORDER BY CASE WHEN u.role = 'admin' THEN 0 ELSE 1 END, u.id DESC
-            """
+            ORDER BY
+                CASE
+                    WHEN LOWER(u.username) = LOWER(?) THEN 0
+                    WHEN u.role = 'admin' THEN 1
+                    WHEN u.role = 'co_admin' THEN 2
+                    ELSE 3
+                END,
+                u.id DESC
+            """,
+            (ADMIN_USERNAME,),
         ).fetchall()
 
         stats_row = conn.execute(
@@ -1853,34 +1936,59 @@ async def admin_overview(admin_user: dict[str, Any] = Depends(require_admin)) ->
             """
         ).fetchone()
 
-    users_list = [
-        {
-            "id": row["id"],
-            "account_code": row["account_code"] or "",
-            "username": row["username"],
-            "password": row["password"],
-            "role": row["role"],
-            "is_active": bool(row["is_active"]),
-            "created_at": row["created_at"],
-            "full_name": row["full_name"] or "",
-            "gender": row["gender"] or "",
-            "birth_date": row["birth_date"] or "",
-            "phone": row["phone"] or "",
-            "email": row["email"] or "",
-            "organization": row["organization"] or "",
-            "position": row["position"] or "",
-            "bio": row["bio"] or "",
-            "avatar_data_url": row["avatar_data_url"] or "",
-            "scan_count": row["scan_count"],
-            "fracture_scan_count": row["fracture_scan_count"],
-            "last_scan_at": row["last_scan_at"],
-        }
-        for row in user_rows
-    ]
+    users_list: list[dict[str, Any]] = []
+    for row in user_rows:
+        target_role = row["role"] or "user"
+        is_root = _is_root_admin_username(row["username"])
+        is_self = row["id"] == actor_id
+        sess_seen = row["active_session_seen"] or ""
+        is_online = _compute_is_online(sess_seen, bool(sess_seen))
+
+        can_view_password = actor_is_super or target_role == "user" or is_self
+        can_inspect = actor_is_super or target_role == "user" or is_self
+        can_change_role = actor_is_super and not is_root and not is_self
+        can_manage = (
+            (actor_is_super and not is_root and not is_self)
+            or (staff_user["role"] == "co_admin" and target_role == "user")
+        )
+
+        users_list.append(
+            {
+                "id": row["id"],
+                "account_code": row["account_code"] or "",
+                "username": row["username"],
+                "password": row["password"] if can_view_password else None,
+                "role": target_role,
+                "is_root_admin": is_root,
+                "is_active": bool(row["is_active"]),
+                "is_online": is_online,
+                "last_seen_at": row["last_seen_at"] or "",
+                "created_at": row["created_at"],
+                "full_name": row["full_name"] or "",
+                "gender": row["gender"] or "",
+                "birth_date": row["birth_date"] or "",
+                "phone": row["phone"] or "",
+                "email": row["email"] or "",
+                "organization": row["organization"] or "",
+                "position": row["position"] or "",
+                "bio": row["bio"] or "",
+                "avatar_data_url": row["avatar_data_url"] or "",
+                "scan_count": row["scan_count"],
+                "fracture_scan_count": row["fracture_scan_count"],
+                "last_scan_at": row["last_scan_at"],
+                "can_view_password": can_view_password,
+                "can_inspect": can_inspect,
+                "can_change_role": can_change_role,
+                "can_manage": can_manage,
+            }
+        )
 
     model: Any = model_state.get("model")
     return {
-        "admin": admin_user["username"],
+        "admin": staff_user["username"],
+        "actor_role": staff_user["role"],
+        "actor_id": actor_id,
+        "is_super_admin": actor_is_super,
         "system": {
             "model_loaded": model is not None,
             "model_path": model_state.get("model_path"),
@@ -1889,6 +1997,7 @@ async def admin_overview(admin_user: dict[str, Any] = Depends(require_admin)) ->
             "allow_registration": settings["allow_registration"],
             "total_users": len(users_list),
             "active_users": sum(1 for u in users_list if u["is_active"]),
+            "online_users": sum(1 for u in users_list if u["is_online"]),
             "total_scans": stats_row["total_scans"] if stats_row else 0,
             "fracture_scans": stats_row["fracture_scans"] if stats_row else 0,
         },
@@ -1899,21 +2008,35 @@ async def admin_overview(admin_user: dict[str, Any] = Depends(require_admin)) ->
 @app.get("/admin/users/{user_id}/records")
 async def admin_user_records(
     user_id: int,
-    admin_user: dict[str, Any] = Depends(require_admin),
+    staff_user: dict[str, Any] = Depends(require_staff),
 ) -> dict[str, Any]:
     with get_db_connection() as conn:
         user_row = conn.execute(
-            f"SELECT {USER_SELECT_COLS}, u.password FROM users u WHERE u.id = ?",
+            f"""
+            SELECT
+                {USER_SELECT_COLS},
+                u.password,
+                (SELECT MAX(s.last_seen_at) FROM sessions s WHERE s.user_id = u.id) AS active_session_seen
+            FROM users u WHERE u.id = ?
+            """,
             (user_id,),
         ).fetchone()
         if user_row is None:
             raise HTTPException(status_code=404, detail="ไม่พบผู้ใช้งานที่ระบุ")
+
+        if staff_user["role"] == "co_admin" and user_row["role"] != "user" and user_row["id"] != staff_user["id"]:
+            raise HTTPException(
+                status_code=403,
+                detail="ผู้ช่วยแอดมินสามารถเข้าดูข้อมูลและผลตรวจได้เฉพาะบัญชีผู้ใช้งานทั่วไปเท่านั้น",
+            )
 
         record_rows = conn.execute(
             "SELECT * FROM scan_records WHERE user_id = ? ORDER BY id DESC",
             (user_id,),
         ).fetchall()
 
+    sess_seen = user_row["active_session_seen"] or ""
+    is_online = _compute_is_online(sess_seen, bool(sess_seen))
     return {
         "user": {
             "id": user_row["id"],
@@ -1922,6 +2045,8 @@ async def admin_user_records(
             "password": user_row["password"],
             "role": user_row["role"],
             "is_active": bool(user_row["is_active"]),
+            "is_online": is_online,
+            "last_seen_at": user_row["last_seen_at"] or "",
             "created_at": user_row["created_at"],
             "full_name": user_row["full_name"] or "",
             "gender": user_row["gender"] or "",
@@ -1941,8 +2066,10 @@ async def admin_user_records(
 async def admin_update_user(
     user_id: int,
     payload: AdminUserUpdate,
-    admin_user: dict[str, Any] = Depends(require_admin),
+    staff_user: dict[str, Any] = Depends(require_staff),
 ) -> dict[str, Any]:
+    actor_is_super = staff_user["role"] == "admin"
+
     with get_db_connection() as conn:
         target = conn.execute(
             "SELECT id, username, role, is_active FROM users WHERE id = ?",
@@ -1951,8 +2078,33 @@ async def admin_update_user(
         if target is None:
             raise HTTPException(status_code=404, detail="ไม่พบผู้ใช้งานที่ระบุ")
 
-        if target["role"] == "admin" and payload.is_active is False:
-            raise HTTPException(status_code=400, detail="ไม่สามารถระงับบัญชีผู้ดูแลระบบได้")
+        is_root = _is_root_admin_username(target["username"])
+        is_self = target["id"] == staff_user["id"]
+        target_role = target["role"] or "user"
+
+        if is_root:
+            raise HTTPException(status_code=400, detail="ไม่สามารถแก้ไขสิทธิ์หรือระงับบัญชีแอดมินหลักของระบบได้")
+
+        # Role change: strictly Super Admin ONLY
+        if payload.role is not None:
+            new_role = payload.role.strip().lower()
+            if not actor_is_super:
+                raise HTTPException(status_code=403, detail="เฉพาะแอดมินสูงสุดเท่านั้นที่สามารถกำหนดระดับสิทธิ์ได้")
+            if new_role not in VALID_ROLES:
+                raise HTTPException(status_code=400, detail="ระดับสิทธิ์ไม่ถูกต้อง (รองรับ admin, co_admin, user)")
+            if is_self:
+                raise HTTPException(status_code=400, detail="ไม่สามารถเปลี่ยนระดับสิทธิ์ของบัญชีตัวเองได้")
+            conn.execute("UPDATE users SET role = ? WHERE id = ?", (new_role, user_id))
+
+        # Suspend / password update hierarchy enforcement
+        if payload.is_active is not None or payload.password is not None:
+            if not actor_is_super and target_role != "user":
+                raise HTTPException(
+                    status_code=403,
+                    detail="ผู้ช่วยแอดมินไม่สามารถแก้ไขหรือระงับบัญชีแอดมินหรือผู้ช่วยแอดมินได้",
+                )
+            if payload.is_active is False and is_self:
+                raise HTTPException(status_code=400, detail="ไม่สามารถระงับบัญชีตัวเองได้")
 
         if payload.is_active is not None:
             conn.execute(
@@ -1961,6 +2113,7 @@ async def admin_update_user(
             )
             if not payload.is_active:
                 conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+                conn.execute("UPDATE users SET last_seen_at = '' WHERE id = ?", (user_id,))
 
         if payload.password is not None:
             conn.execute(
@@ -1970,7 +2123,7 @@ async def admin_update_user(
 
         conn.commit()
         updated = conn.execute(
-            "SELECT id, username, password, role, is_active, created_at FROM users WHERE id = ?",
+            "SELECT id, account_code, username, password, role, is_active, created_at, last_seen_at FROM users WHERE id = ?",
             (user_id,),
         ).fetchone()
 
@@ -1978,11 +2131,13 @@ async def admin_update_user(
         "status": "updated",
         "user": {
             "id": updated["id"],
+            "account_code": updated["account_code"] or "",
             "username": updated["username"],
             "password": updated["password"],
             "role": updated["role"],
             "is_active": bool(updated["is_active"]),
             "created_at": updated["created_at"],
+            "last_seen_at": updated["last_seen_at"] or "",
         },
     }
 
@@ -1990,17 +2145,23 @@ async def admin_update_user(
 @app.delete("/admin/users/{user_id}")
 async def admin_delete_user(
     user_id: int,
-    admin_user: dict[str, Any] = Depends(require_admin),
+    staff_user: dict[str, Any] = Depends(require_staff),
 ) -> dict[str, str]:
+    actor_is_super = staff_user["role"] == "admin"
     with get_db_connection() as conn:
         target = conn.execute(
-            "SELECT id, role FROM users WHERE id = ?",
+            "SELECT id, username, role FROM users WHERE id = ?",
             (user_id,),
         ).fetchone()
         if target is None:
             raise HTTPException(status_code=404, detail="ไม่พบผู้ใช้งานที่ระบุ")
-        if target["role"] == "admin":
-            raise HTTPException(status_code=400, detail="ไม่สามารถลบบัญชีผู้ดูแลระบบได้")
+        if _is_root_admin_username(target["username"]) or target["id"] == staff_user["id"]:
+            raise HTTPException(status_code=400, detail="ไม่สามารถลบบัญชีแอดมินหลักหรือบัญชีตัวเองได้")
+        if not actor_is_super and target["role"] != "user":
+            raise HTTPException(
+                status_code=403,
+                detail="ผู้ช่วยแอดมินไม่สามารถลบบัญชีแอดมินหรือผู้ช่วยแอดมินได้",
+            )
 
         conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
         conn.commit()
@@ -2010,13 +2171,27 @@ async def admin_delete_user(
 @app.delete("/admin/records/{record_id}")
 async def admin_delete_record(
     record_id: int,
-    admin_user: dict[str, Any] = Depends(require_admin),
+    staff_user: dict[str, Any] = Depends(require_staff),
 ) -> dict[str, str]:
     with get_db_connection() as conn:
-        cur = conn.execute("DELETE FROM scan_records WHERE id = ?", (record_id,))
-        conn.commit()
-        if cur.rowcount == 0:
+        owner = conn.execute(
+            """
+            SELECT sr.id, u.role AS owner_role
+            FROM scan_records sr
+            JOIN users u ON u.id = sr.user_id
+            WHERE sr.id = ?
+            """,
+            (record_id,),
+        ).fetchone()
+        if owner is None:
             raise HTTPException(status_code=404, detail="ไม่พบรายการวิเคราะห์ที่ระบุ")
+        if staff_user["role"] == "co_admin" and owner["owner_role"] != "user":
+            raise HTTPException(
+                status_code=403,
+                detail="ผู้ช่วยแอดมินไม่สามารถลบประวัติการวิเคราะห์ของแอดมินหรือผู้ช่วยแอดมินได้",
+            )
+        conn.execute("DELETE FROM scan_records WHERE id = ?", (record_id,))
+        conn.commit()
     return {"status": "deleted"}
 
 
