@@ -1,0 +1,23 @@
+name: Keep Bone Detect AI Awake
+
+on:
+  schedule:
+    # Ping /health every 10 minutes to keep Render Free Web Service awake (within 750h/mo free quota)
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  health-ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping Render /health endpoint
+        run: |
+          echo "Checking https://bone-detect-ai.onrender.com/health at $(date -u)"
+          HTTP_CODE=$(curl -sS -o /tmp/health.json -w "%{http_code}" --max-time 90 https://bone-detect-ai.onrender.com/health || echo "000")
+          echo "HTTP Status: $HTTP_CODE"
+          cat /tmp/health.json 2>/dev/null || true
+          echo ""
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Warning: service returned HTTP $HTTP_CODE (may still be waking up)"
+          fi
