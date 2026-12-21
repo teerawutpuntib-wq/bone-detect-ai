@@ -45,15 +45,24 @@
             font-family: 'Sarabun', 'Inter', sans-serif;
         }
 
-        /* Custom Range Slider Styling */
+        /* Custom Range Slider Styling (Desktop + Touch-Friendly iOS / iPad) */
         input[type="range"].medical-slider {
             -webkit-appearance: none;
             appearance: none;
             background: transparent;
             cursor: pointer;
+            height: 28px;
+            touch-action: pan-x;
+            -webkit-tap-highlight-color: transparent;
         }
 
         input[type="range"].medical-slider::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 999px;
+            background: #E2E8F0;
+        }
+
+        input[type="range"].medical-slider::-moz-range-track {
             height: 8px;
             border-radius: 999px;
             background: #E2E8F0;
@@ -72,9 +81,57 @@
             transition: transform 0.15s ease, background-color 0.15s ease;
         }
 
+        input[type="range"].medical-slider::-moz-range-thumb {
+            background-color: #0284C7;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            border: 3px solid #FFFFFF;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.45);
+        }
+
         input[type="range"].medical-slider::-webkit-slider-thumb:hover {
             transform: scale(1.12);
             background-color: #0369A1;
+        }
+
+        @media (pointer: coarse) {
+            input[type="range"].medical-slider {
+                height: 36px;
+            }
+            input[type="range"].medical-slider::-webkit-slider-thumb {
+                height: 26px;
+                width: 26px;
+                margin-top: -9px;
+            }
+            input[type="range"].medical-slider::-moz-range-thumb {
+                height: 26px;
+                width: 26px;
+            }
+        }
+
+        /* Fullscreen X-Ray Result Viewer (Works on Desktop, iPad & iPhone Safari) */
+        #xrayViewerCard.xray-viewer-fullscreen {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            max-width: none !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            border: none !important;
+            display: flex;
+            flex-direction: column;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen #canvasContainer {
+            flex: 1 1 auto;
+            height: auto !important;
+            min-height: 0;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen #viewerAdjustmentBar {
+            padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
         }
 
         /* Scanning line animation during AI inference */
@@ -922,37 +979,6 @@
                                     <span>เห็นรอยร้าวละเอียด</span>
                                 </div>
                             </div>
-
-                            <!-- Brightness & Contrast Sliders -->
-                            <div class="mt-3 bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-3">
-                                <div>
-                                    <div class="flex items-center justify-between mb-1">
-                                        <label for="brightnessSlider" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                                            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i>
-                                            <span>ความสว่าง (Brightness)</span>
-                                        </label>
-                                        <span id="brightnessValueBadge" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-mono text-[11px] font-bold">
-                                            100%
-                                        </span>
-                                    </div>
-                                    <input type="range" id="brightnessSlider" min="30" max="200" value="100" step="1"
-                                           class="w-full medical-slider my-0.5">
-                                </div>
-
-                                <div>
-                                    <div class="flex items-center justify-between mb-1">
-                                        <label for="contrastSlider" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                                            <i data-lucide="sliders" class="w-3.5 h-3.5 text-medical-600"></i>
-                                            <span>คอนทราสต์ (Contrast)</span>
-                                        </label>
-                                        <span id="contrastValueBadge" class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-mono text-[11px] font-bold">
-                                            100%
-                                        </span>
-                                    </div>
-                                    <input type="range" id="contrastSlider" min="30" max="250" value="100" step="1"
-                                           class="w-full medical-slider my-0.5">
-                                </div>
-                            </div>
                         </div>
 
                         <button type="button" id="analyzeBtn" onclick="handleAnalyzeClick()" disabled
@@ -1000,11 +1026,11 @@
                     </div>
 
                     <!-- 2. Interactive X-Ray Canvas Viewer Card -->
-                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                        <div class="px-4 sm:px-6 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-2.5 min-w-0">
+                    <div id="xrayViewerCard" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+                        <div class="px-3.5 sm:px-6 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 sm:gap-3 shrink-0">
+                            <div class="flex items-center gap-2 min-w-0">
                                 <span class="w-2.5 h-2.5 rounded-full bg-sky-500 shrink-0"></span>
-                                <span id="viewerStudyTitle" class="text-sm font-bold text-slate-800 truncate">
+                                <span id="viewerStudyTitle" class="text-xs sm:text-sm font-bold text-slate-800 truncate">
                                     พื้นที่แสดงภาพเอกซเรย์ (X-Ray Viewer)
                                 </span>
                                 <span id="sourceModeBadge" class="px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-slate-200 text-slate-700 shrink-0">
@@ -1012,22 +1038,22 @@
                                 </span>
                             </div>
 
-                            <div class="flex flex-wrap items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                                 <button type="button" id="toggleBoxesBtn" onclick="toggleBoundingBoxes()"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-100 text-medical-800 border border-sky-200 hover:bg-sky-200/70 transition-colors">
+                                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-100 text-medical-800 border border-sky-200 hover:bg-sky-200/70 transition-colors">
                                     <i id="toggleBoxesIcon" data-lucide="eye" class="w-3.5 h-3.5"></i>
                                     <span id="toggleBoxesText">แสดงกรอบ (Boxes)</span>
                                 </button>
 
                                 <button type="button" id="shareLatestScanBtn" onclick="openQuickShareModal(state.latestRecordId)"
-                                    class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                                    class="hidden inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
                                     title="แชร์ผลการตรวจนี้ให้เพื่อน">
                                     <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
                                     <span class="hidden sm:inline">แชร์ให้เพื่อน</span>
                                 </button>
 
                                 <button type="button" id="downloadAnnotatedBtn" onclick="downloadResultImage()"
-                                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors"
+                                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors"
                                     title="ดาวน์โหลดภาพผลลัพธ์พร้อมกรอบ">
                                     <i data-lucide="download" class="w-3.5 h-3.5 text-medical-600"></i>
                                     <span class="hidden sm:inline">บันทึกภาพ</span>
@@ -1037,11 +1063,18 @@
                                     <button type="button" onclick="adjustZoom(-0.15)" class="p-1.5 text-slate-600 hover:text-medical-600 hover:bg-slate-100 rounded-md" title="ย่อภาพ">
                                         <i data-lucide="zoom-out" class="w-4 h-4"></i>
                                     </button>
-                                    <span id="zoomLevelText" class="px-2 text-xs font-mono font-semibold text-slate-700">100%</span>
+                                    <span id="zoomLevelText" class="px-1.5 sm:px-2 text-xs font-mono font-semibold text-slate-700">100%</span>
                                     <button type="button" onclick="adjustZoom(0.15)" class="p-1.5 text-slate-600 hover:text-medical-600 hover:bg-slate-100 rounded-md" title="ขยายภาพ">
                                         <i data-lucide="zoom-in" class="w-4 h-4"></i>
                                     </button>
                                 </div>
+
+                                <button type="button" id="fullscreenViewerBtn" onclick="toggleViewerFullscreen()"
+                                    class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-medical-600 hover:bg-medical-700 text-white border border-medical-600 shadow-xs transition-colors"
+                                    title="เปิดภาพผลการวิเคราะห์แบบเต็มจอ">
+                                    <i id="fullscreenViewerIcon" data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                                    <span id="fullscreenViewerText">เต็มจอ</span>
+                                </button>
                             </div>
                         </div>
 
@@ -1073,6 +1106,71 @@
                                 </div>
                                 <p class="text-white font-bold text-base tracking-wide">กำลังวิเคราะห์ภาพ X-ray ด้วยโมเดล YOLO...</p>
                                 <p id="scanStepText" class="text-sky-300 text-xs mt-1 font-mono">กำลังส่งภาพไปยัง http://localhost:8000/predict ...</p>
+                            </div>
+                        </div>
+
+                        <!-- Brightness & Contrast Bar (Directly Below X-Ray Viewer & Touch-Optimized for Mobile/iPad) -->
+                        <div id="viewerAdjustmentBar" class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 shrink-0">
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                    <i data-lucide="sun-medium" class="w-4 h-4 text-amber-500"></i>
+                                    <span>ปรับแสงและความคมชัดภาพ (Brightness &amp; Contrast)</span>
+                                </span>
+                                <button type="button" id="resetLightBtn" onclick="resetBrightnessContrast()"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-600 transition-colors">
+                                    <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                                    <span>คืนค่า 100%</span>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
+                                <!-- Brightness Control -->
+                                <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="brightnessSlider" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i>
+                                            <span>ความสว่าง (Brightness)</span>
+                                        </label>
+                                        <span id="brightnessValueBadge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[11px] font-bold">
+                                            100%
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="stepAdjustment('brightness', -10)"
+                                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
+                                            title="ลดความสว่าง 10%">−</button>
+                                        <input type="range" id="brightnessSlider" min="30" max="200" value="100" step="1"
+                                               aria-label="ความสว่าง (Brightness)"
+                                               class="flex-1 min-w-0 medical-slider">
+                                        <button type="button" onclick="stepAdjustment('brightness', 10)"
+                                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
+                                            title="เพิ่มความสว่าง 10%">+</button>
+                                    </div>
+                                </div>
+
+                                <!-- Contrast Control -->
+                                <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="contrastSlider" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                            <i data-lucide="sliders" class="w-3.5 h-3.5 text-medical-600"></i>
+                                            <span>คอนทราสต์ (Contrast)</span>
+                                        </label>
+                                        <span id="contrastValueBadge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[11px] font-bold">
+                                            100%
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <button type="button" onclick="stepAdjustment('contrast', -10)"
+                                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
+                                            title="ลดคอนทราสต์ 10%">−</button>
+                                        <input type="range" id="contrastSlider" min="30" max="250" value="100" step="1"
+                                               aria-label="คอนทราสต์ (Contrast)"
+                                               class="flex-1 min-w-0 medical-slider">
+                                        <button type="button" onclick="stepAdjustment('contrast', 10)"
+                                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
+                                            title="เพิ่มคอนทราสต์ 10%">+</button>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2470,6 +2568,10 @@
             sharpCache: null,
             brightness: 100,
             contrast: 100,
+            adjustSourceCache: null,
+            adjustOutCanvas: null,
+            isFullscreenViewer: false,
+            renderRafId: null,
             boneEdge: false,
             edgeSensitivity: 55,
             edgeCache: null,
@@ -2808,6 +2910,9 @@
         }
 
         async function handleLogout() {
+            if (state.isFullscreenViewer) {
+                toggleViewerFullscreen(false);
+            }
             stopPresenceHeartbeat();
             stopAdminPolling();
             try {
@@ -2917,6 +3022,9 @@
                 }
             });
 
+            if (view !== 'workspace' && state.isFullscreenViewer) {
+                toggleViewerFullscreen(false);
+            }
             if (view !== 'friends') {
                 stopChatPolling();
             }
@@ -3013,6 +3121,10 @@
             }
 
             window.addEventListener('resize', resizeAndRenderCanvas);
+            window.addEventListener('orientationchange', () => setTimeout(resizeAndRenderCanvas, 200));
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', resizeAndRenderCanvas);
+            }
         });
 
         // ==================== UPLOAD HANDLERS ====================
@@ -3059,6 +3171,7 @@
             state.hasAnalyzedUpload = false;
             state.edgeCache = null;
             state.sharpCache = null;
+            state.adjustSourceCache = null;
 
             const badge = document.getElementById('uploadedFileBadge');
             document.getElementById('uploadedFileName').textContent = fileName;
@@ -3250,21 +3363,107 @@
             }
         });
 
-        document.getElementById('brightnessSlider').addEventListener('input', (e) => {
-            const val = parseInt(e.target.value, 10);
-            state.brightness = val;
-            document.getElementById('brightnessValueBadge').textContent = `${val}%`;
-            updateHudFilterText();
-            renderXrayCanvas();
-        });
+        function scheduleCanvasRender() {
+            if (state.renderRafId !== null) return;
+            state.renderRafId = requestAnimationFrame(() => {
+                state.renderRafId = null;
+                renderXrayCanvas();
+            });
+        }
 
-        document.getElementById('contrastSlider').addEventListener('input', (e) => {
-            const val = parseInt(e.target.value, 10);
-            state.contrast = val;
-            document.getElementById('contrastValueBadge').textContent = `${val}%`;
+        function setBrightnessValue(val) {
+            const clamped = Math.max(30, Math.min(200, Math.round(Number(val) || 100)));
+            state.brightness = clamped;
+            document.getElementById('brightnessSlider').value = clamped;
+            document.getElementById('brightnessValueBadge').textContent = `${clamped}%`;
             updateHudFilterText();
-            renderXrayCanvas();
+            scheduleCanvasRender();
+        }
+
+        function setContrastValue(val) {
+            const clamped = Math.max(30, Math.min(250, Math.round(Number(val) || 100)));
+            state.contrast = clamped;
+            document.getElementById('contrastSlider').value = clamped;
+            document.getElementById('contrastValueBadge').textContent = `${clamped}%`;
+            updateHudFilterText();
+            scheduleCanvasRender();
+        }
+
+        function stepAdjustment(type, delta) {
+            if (type === 'brightness') {
+                setBrightnessValue(state.brightness + delta);
+            } else if (type === 'contrast') {
+                setContrastValue(state.contrast + delta);
+            }
+        }
+
+        function resetBrightnessContrast() {
+            setBrightnessValue(100);
+            setContrastValue(100);
+        }
+
+        function toggleViewerFullscreen(forceState = null) {
+            const card = document.getElementById('xrayViewerCard');
+            const btn = document.getElementById('fullscreenViewerBtn');
+            if (!card) return;
+
+            const next = typeof forceState === 'boolean' ? forceState : !state.isFullscreenViewer;
+            state.isFullscreenViewer = next;
+            card.classList.toggle('xray-viewer-fullscreen', next);
+            document.body.style.overflow = next ? 'hidden' : '';
+
+            if (btn) {
+                btn.title = next ? 'ออกจากโหมดเต็มจอ (Esc)' : 'เปิดภาพผลการวิเคราะห์แบบเต็มจอ';
+                btn.className = next
+                    ? 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white border border-rose-600 shadow-xs transition-colors'
+                    : 'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-medical-600 hover:bg-medical-700 text-white border border-medical-600 shadow-xs transition-colors';
+                btn.innerHTML = `<i id="fullscreenViewerIcon" data-lucide="${next ? 'minimize-2' : 'maximize-2'}" class="w-3.5 h-3.5"></i><span id="fullscreenViewerText">${next ? 'ออกจากเต็มจอ' : 'เต็มจอ'}</span>`;
+                lucide.createIcons();
+            }
+
+            requestAnimationFrame(() => {
+                resizeAndRenderCanvas();
+                setTimeout(resizeAndRenderCanvas, 120);
+            });
+        }
+
+        function bindTouchRangeSlider(sliderEl, onValueChange) {
+            if (!sliderEl) return;
+            const updateFromClientX = (clientX) => {
+                const rect = sliderEl.getBoundingClientRect();
+                if (!rect.width) return;
+                const thumbPad = 12;
+                const usableW = Math.max(1, rect.width - thumbPad * 2);
+                const ratio = Math.max(0, Math.min(1, (clientX - (rect.left + thumbPad)) / usableW));
+                const min = Number(sliderEl.min || 0);
+                const max = Number(sliderEl.max || 100);
+                const step = Number(sliderEl.step || 1);
+                const raw = min + ratio * (max - min);
+                const snapped = Math.round(raw / step) * step;
+                onValueChange(snapped);
+            };
+            sliderEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                e.preventDefault();
+                updateFromClientX(e.touches[0].clientX);
+            }, { passive: false });
+            sliderEl.addEventListener('touchmove', (e) => {
+                if (e.touches.length !== 1) return;
+                e.preventDefault();
+                updateFromClientX(e.touches[0].clientX);
+            }, { passive: false });
+        }
+
+        ['input', 'change'].forEach(evtName => {
+            document.getElementById('brightnessSlider').addEventListener(evtName, (e) => {
+                setBrightnessValue(e.target.value);
+            });
+            document.getElementById('contrastSlider').addEventListener(evtName, (e) => {
+                setContrastValue(e.target.value);
+            });
         });
+        bindTouchRangeSlider(document.getElementById('brightnessSlider'), setBrightnessValue);
+        bindTouchRangeSlider(document.getElementById('contrastSlider'), setContrastValue);
 
         document.getElementById('edgeSensitivitySlider').addEventListener('input', (e) => {
             const val = parseInt(e.target.value, 10);
@@ -3829,6 +4028,70 @@
             renderXrayCanvas();
         }
 
+        // Pixel-level Brightness, Contrast & Invert via 256-entry LUT (works 100% on iPhone, iPad Safari, Android & Desktop)
+        function getAdjustedImageCanvas(sourceEl, invertColors, brightnessPct, contrastPct) {
+            if (!invertColors && brightnessPct === 100 && contrastPct === 100) {
+                return sourceEl;
+            }
+
+            // Cache source ImageData (capped at 1400px max dimension for smooth 60fps sliding on mobile/iPad)
+            if (!state.adjustSourceCache || state.adjustSourceCache.source !== sourceEl) {
+                const rawW = sourceEl.naturalWidth || sourceEl.width || 800;
+                const rawH = sourceEl.naturalHeight || sourceEl.height || 800;
+                const maxDim = 1400;
+                const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
+                const w = Math.max(1, Math.round(rawW * scale));
+                const h = Math.max(1, Math.round(rawH * scale));
+
+                const tmp = document.createElement('canvas');
+                tmp.width = w;
+                tmp.height = h;
+                const tctx = tmp.getContext('2d', { willReadFrequently: true });
+                tctx.drawImage(sourceEl, 0, 0, w, h);
+                const srcImgData = tctx.getImageData(0, 0, w, h);
+                state.adjustSourceCache = {
+                    source: sourceEl,
+                    w,
+                    h,
+                    srcPixels: srcImgData.data
+                };
+            }
+
+            const { w, h, srcPixels } = state.adjustSourceCache;
+            if (!state.adjustOutCanvas) {
+                state.adjustOutCanvas = document.createElement('canvas');
+            }
+            const outCanvas = state.adjustOutCanvas;
+            if (outCanvas.width !== w || outCanvas.height !== h) {
+                outCanvas.width = w;
+                outCanvas.height = h;
+            }
+            const octx = outCanvas.getContext('2d');
+            const outImgData = octx.createImageData(w, h);
+            const outPixels = outImgData.data;
+
+            // Precompute 256-entry LUT matching standard CSS filter order: invert -> brightness -> contrast
+            const b = brightnessPct / 100;
+            const c = contrastPct / 100;
+            const lut = new Uint8ClampedArray(256);
+            for (let v = 0; v < 256; v++) {
+                let val = invertColors ? (255 - v) : v;
+                val = val * b;
+                val = (val - 127.5) * c + 127.5;
+                lut[v] = val;
+            }
+
+            const len = srcPixels.length;
+            for (let i = 0; i < len; i += 4) {
+                outPixels[i] = lut[srcPixels[i]];
+                outPixels[i + 1] = lut[srcPixels[i + 1]];
+                outPixels[i + 2] = lut[srcPixels[i + 2]];
+                outPixels[i + 3] = srcPixels[i + 3];
+            }
+            octx.putImageData(outImgData, 0, 0);
+            return outCanvas;
+        }
+
         function renderXrayCanvas() {
             const canvas = document.getElementById('xrayCanvas');
             const ctx = canvas.getContext('2d');
@@ -3846,7 +4109,7 @@
             const srcH = sourceImg.height || 1000;
             document.getElementById('hudImageDim').textContent = `RES: ${srcW} x ${srcH} px`;
 
-            const padding = 20;
+            const padding = state.isFullscreenViewer ? 12 : 20;
             const availW = cw - padding * 2;
             const availH = ch - padding * 2;
             const scale = Math.min(availW / srcW, availH / srcH) * state.zoom;
@@ -3863,14 +4126,13 @@
                 drawSource = getSharpenedCanvas(sourceImg, state.sharpnessLevel);
             }
 
-            ctx.save();
-            const filterList = [];
-            if (state.invertColors) filterList.push('invert(100%)');
-            if (state.brightness !== 100) filterList.push(`brightness(${state.brightness}%)`);
-            if (state.contrast !== 100) filterList.push(`contrast(${state.contrast}%)`);
-            ctx.filter = filterList.length > 0 ? filterList.join(' ') : 'none';
-            ctx.drawImage(drawSource, drawX, drawY, drawW, drawH);
-            ctx.restore();
+            const finalSource = getAdjustedImageCanvas(
+                drawSource,
+                state.invertColors,
+                state.brightness,
+                state.contrast
+            );
+            ctx.drawImage(finalSource, drawX, drawY, drawW, drawH);
 
             ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
             ctx.lineWidth = 1;
@@ -5572,6 +5834,10 @@
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                if (state.isFullscreenViewer) {
+                    toggleViewerFullscreen(false);
+                    return;
+                }
                 const guideModal = document.getElementById('userGuideModal');
                 if (guideModal && !guideModal.classList.contains('hidden')) {
                     closeUserGuideModal();
