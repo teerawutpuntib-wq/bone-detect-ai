@@ -125,13 +125,142 @@
             display: flex;
             flex-direction: column;
         }
+        #xrayViewerCard.xray-viewer-fullscreen #viewerBodyWrap {
+            flex: 1 1 auto;
+            min-height: 0;
+            flex-direction: row;
+            overflow: hidden;
+        }
         #xrayViewerCard.xray-viewer-fullscreen #canvasContainer {
             flex: 1 1 auto;
-            height: auto !important;
-            min-height: 0;
+            min-width: 0;
+            height: 100% !important;
         }
         #xrayViewerCard.xray-viewer-fullscreen #viewerAdjustmentBar {
-            padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+            width: 176px;
+            height: 100%;
+            max-height: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border-top: none !important;
+            border-left: 1px solid #e2e8f0;
+            padding: 12px 10px max(12px, env(safe-area-inset-bottom)) 10px !important;
+            padding-right: max(10px, env(safe-area-inset-right)) !important;
+        }
+        html[data-theme="dark"] #xrayViewerCard.xray-viewer-fullscreen #viewerAdjustmentBar {
+            border-left-color: #334155;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen #viewerAdjustmentHeader {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen #viewerAdjustmentTitle {
+            display: none;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen #resetLightBtn {
+            width: 100%;
+            justify-content: center;
+            padding: 6px 8px;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen #lightControlsGrid {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen .light-control-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100%;
+            min-height: 0;
+            padding: 10px 4px;
+            gap: 8px;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen .light-control-header {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 4px;
+            margin-bottom: 0;
+            width: 100%;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen .light-control-label {
+            flex-direction: column;
+            gap: 2px;
+            font-size: 11px;
+            line-height: 1.15;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen .light-label-full {
+            display: none;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen .light-label-short {
+            display: inline;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen .light-control-track-wrap {
+            flex: 1 1 auto;
+            min-height: 0;
+            width: 100%;
+            flex-direction: column-reverse;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen input[type="range"].medical-slider {
+            writing-mode: vertical-lr;
+            direction: rtl;
+            width: 32px;
+            height: 100%;
+            flex: 1 1 auto;
+            min-height: 120px;
+            touch-action: pan-y;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen input[type="range"].medical-slider::-webkit-slider-runnable-track {
+            width: 8px;
+            height: 100%;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen input[type="range"].medical-slider::-moz-range-track {
+            width: 8px;
+            height: 100%;
+        }
+        #xrayViewerCard.xray-viewer-fullscreen input[type="range"].medical-slider::-webkit-slider-thumb {
+            margin-top: 0;
+            margin-left: -6px;
+        }
+        @media (pointer: coarse) {
+            #xrayViewerCard.xray-viewer-fullscreen input[type="range"].medical-slider {
+                width: 36px;
+                height: 100%;
+            }
+            #xrayViewerCard.xray-viewer-fullscreen input[type="range"].medical-slider::-webkit-slider-thumb {
+                margin-top: 0;
+                margin-left: -9px;
+            }
+        }
+        @media (max-width: 639px) {
+            #xrayViewerCard.xray-viewer-fullscreen #viewerAdjustmentBar {
+                width: 122px;
+                padding: 8px 6px max(10px, env(safe-area-inset-bottom)) 6px !important;
+                padding-right: max(6px, env(safe-area-inset-right)) !important;
+            }
+            #xrayViewerCard.xray-viewer-fullscreen #lightControlsGrid {
+                gap: 5px;
+            }
+            #xrayViewerCard.xray-viewer-fullscreen .light-control-card {
+                padding: 8px 2px;
+                gap: 6px;
+            }
+            #xrayViewerCard.xray-viewer-fullscreen .light-step-btn {
+                width: 28px;
+                height: 28px;
+            }
+        }
+        #xrayViewerCard.xray-viewer-fullscreen #radiographicToolsSection {
+            display: none !important;
         }
 
         /* Scanning line animation during AI inference */
@@ -850,9 +979,9 @@
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
                 <!-- LEFT CONTROL PANEL (4 Columns) -->
-                <section class="lg:col-span-4 space-y-6">
+                <section class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
 
-                    <!-- Card 1: X-Ray Upload -->
+                    <!-- Card 1: X-Ray Upload & Analyze Action -->
                     <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
                         <div class="flex items-center justify-between mb-4">
                             <h2 class="text-base font-bold text-slate-800 flex items-center gap-2">
@@ -880,10 +1009,16 @@
                                 <span id="uploadedFileName" class="truncate">image.png</span>
                             </div>
                         </div>
+
+                        <button type="button" id="analyzeBtn" onclick="handleAnalyzeClick()" disabled
+                            class="mt-5 w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-medical-600 to-medical-800 hover:from-medical-700 hover:to-medical-900 text-white font-bold text-base shadow-lg shadow-sky-700/25 hover:shadow-sky-700/35 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
+                            <i data-lucide="scan-line" class="w-5 h-5"></i>
+                            <span id="analyzeBtnText">วิเคราะห์ภาพ X-ray</span>
+                        </button>
                     </div>
 
-                    <!-- Card 2: AI Parameters & Confidence Threshold -->
-                    <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+                    <!-- Card 2: AI Parameters (Confidence Threshold Directly Below Upload Card) -->
+                    <div id="aiParametersCard" class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
                         <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 mb-4">
                             <i data-lucide="sliders-horizontal" class="w-5 h-5 text-medical-600"></i>
                             <span data-i18n="wsCardParams">2. ตั้งค่าเกณฑ์การตรวจจับ (AI Parameters)</span>
@@ -900,6 +1035,7 @@
                             </div>
 
                             <input type="range" id="confidenceSlider" min="10" max="95" value="30" step="1"
+                                   aria-label="ค่าความเชื่อมั่นขั้นต่ำ (Confidence Threshold)"
                                    class="w-full medical-slider my-2">
 
                             <div class="flex justify-between text-[11px] font-medium text-slate-400 font-mono">
@@ -911,81 +1047,6 @@
                                 ปรับแถบเลื่อนเพื่อกรองกรอบตรวจจับ (Bounding Box) แบบเรียลไทม์ ค่าเริ่มต้น <span id="systemDefaultConfText" class="font-mono font-semibold text-medical-700">30% (conf=0.30)</span>
                             </p>
                         </div>
-
-                        <div class="mt-5">
-                            <span class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2.5">
-                                เครื่องมือช่วยอ่านภาพรังสีวิทยา (Radiographic Tools)
-                            </span>
-                            <div class="grid grid-cols-2 gap-2">
-                                <button type="button" id="btnInvert" onclick="toggleEnhancement('invert')"
-                                    class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all">
-                                    <i data-lucide="contrast" class="w-4 h-4 text-medical-600"></i>
-                                    <span>กลับสี (Invert)</span>
-                                </button>
-
-                                <button type="button" id="btnSharpness" onclick="toggleEnhancement('sharpness')"
-                                    class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all">
-                                    <i data-lucide="sparkles" class="w-4 h-4 text-medical-600"></i>
-                                    <span>เพิ่มความคมชัด (Sharpness)</span>
-                                </button>
-
-                                <button type="button" id="btnBoneEdge" onclick="toggleEnhancement('edge')"
-                                    class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all">
-                                    <i data-lucide="scan-eye" class="w-4 h-4 text-medical-600"></i>
-                                    <span>เส้นขอบกระดูก</span>
-                                </button>
-
-                                <button type="button" id="btnResetView" onclick="resetViewControls()"
-                                    class="flex flex-col items-center justify-center gap-1 p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-all">
-                                    <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-500"></i>
-                                    <span>รีเซ็ตมุมมอง</span>
-                                </button>
-                            </div>
-
-                            <!-- Sharpness Strength Control (shown when Sharpness mode is active) -->
-                            <div id="sharpnessControlBox" class="hidden mt-3 bg-sky-50/80 rounded-xl p-3 border border-sky-200/80">
-                                <div class="flex items-center justify-between mb-1">
-                                    <label for="sharpnessSlider" class="text-xs font-bold text-medical-900">
-                                        ระดับความคมชัด (Sharpness)
-                                    </label>
-                                    <span id="sharpnessValueBadge" class="px-2 py-0.5 rounded bg-medical-600 text-white font-mono text-[11px] font-bold">
-                                        100%
-                                    </span>
-                                </div>
-                                <input type="range" id="sharpnessSlider" min="20" max="200" value="100" step="5"
-                                       class="w-full medical-slider my-1">
-                                <div class="flex justify-between text-[10px] font-medium text-slate-500">
-                                    <span>นุ่มนวล (20%)</span>
-                                    <span>มาตรฐาน (100%)</span>
-                                    <span>คมชัดสูง (200%)</span>
-                                </div>
-                            </div>
-
-                            <!-- Bone Edge Sensitivity Control (shown when Bone Edge mode is active) -->
-                            <div id="boneEdgeControlBox" class="hidden mt-3 bg-sky-50/80 rounded-xl p-3 border border-sky-200/80">
-                                <div class="flex items-center justify-between mb-1">
-                                    <label for="edgeSensitivitySlider" class="text-xs font-bold text-medical-900">
-                                        ความละเอียดเส้นขอบกระดูก (Edge Sensitivity)
-                                    </label>
-                                    <span id="edgeSensitivityBadge" class="px-2 py-0.5 rounded bg-medical-600 text-white font-mono text-[11px] font-bold">
-                                        55%
-                                    </span>
-                                </div>
-                                <input type="range" id="edgeSensitivitySlider" min="15" max="90" value="55" step="1"
-                                       class="w-full medical-slider my-1">
-                                <div class="flex justify-between text-[10px] font-medium text-slate-500">
-                                    <span>เฉพาะขอบหลัก</span>
-                                    <span>คมชัดสมดุล</span>
-                                    <span>เห็นรอยร้าวละเอียด</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button type="button" id="analyzeBtn" onclick="handleAnalyzeClick()" disabled
-                            class="mt-6 w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-medical-600 to-medical-800 hover:from-medical-700 hover:to-medical-900 text-white font-bold text-base shadow-lg shadow-sky-700/25 hover:shadow-sky-700/35 active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none">
-                            <i data-lucide="scan-line" class="w-5 h-5"></i>
-                            <span id="analyzeBtnText">วิเคราะห์ภาพ X-ray</span>
-                        </button>
                     </div>
 
                 </section>
@@ -1078,6 +1139,7 @@
                             </div>
                         </div>
 
+                        <div id="viewerBodyWrap" class="flex flex-col">
                         <div id="canvasContainer" class="relative w-full h-[300px] sm:h-[420px] lg:h-[460px] xray-viewport-bg flex items-center justify-center overflow-hidden select-none">
                             <canvas id="xrayCanvas" class="max-w-full max-h-full transition-transform duration-150 cursor-grab active:cursor-grabbing touch-none"></canvas>
 
@@ -1109,10 +1171,10 @@
                             </div>
                         </div>
 
-                        <!-- Brightness & Contrast Bar (Directly Below X-Ray Viewer & Touch-Optimized for Mobile/iPad) -->
+                        <!-- Brightness & Contrast Bar (Below Viewer normally; Right Vertical Sidebar in Fullscreen) -->
                         <div id="viewerAdjustmentBar" class="px-4 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 shrink-0">
-                            <div class="flex items-center justify-between gap-2 mb-2.5">
-                                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                            <div id="viewerAdjustmentHeader" class="flex items-center justify-between gap-2 mb-2.5">
+                                <span id="viewerAdjustmentTitle" class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                     <i data-lucide="sun-medium" class="w-4 h-4 text-amber-500"></i>
                                     <span>ปรับแสงและความคมชัดภาพ (Brightness &amp; Contrast)</span>
                                 </span>
@@ -1123,55 +1185,138 @@
                                 </button>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
+                            <div id="lightControlsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-5">
                                 <!-- Brightness Control -->
-                                <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2">
-                                    <div class="flex items-center justify-between mb-1">
-                                        <label for="brightnessSlider" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                                            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500"></i>
-                                            <span>ความสว่าง (Brightness)</span>
+                                <div class="light-control-card bg-white rounded-xl border border-slate-200/90 px-3 py-2">
+                                    <div class="light-control-header flex items-center justify-between mb-1">
+                                        <label for="brightnessSlider" class="light-control-label text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                            <i data-lucide="sun" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i>
+                                            <span class="light-label-full">ความสว่าง (Brightness)</span>
+                                            <span class="light-label-short hidden">ความสว่าง</span>
                                         </label>
                                         <span id="brightnessValueBadge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[11px] font-bold">
                                             100%
                                         </span>
                                     </div>
-                                    <div class="flex items-center gap-2">
+                                    <div class="light-control-track-wrap flex items-center gap-2">
                                         <button type="button" onclick="stepAdjustment('brightness', -10)"
-                                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
+                                            class="light-step-btn w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
                                             title="ลดความสว่าง 10%">−</button>
                                         <input type="range" id="brightnessSlider" min="30" max="200" value="100" step="1"
                                                aria-label="ความสว่าง (Brightness)"
                                                class="flex-1 min-w-0 medical-slider">
                                         <button type="button" onclick="stepAdjustment('brightness', 10)"
-                                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
+                                            class="light-step-btn w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
                                             title="เพิ่มความสว่าง 10%">+</button>
                                     </div>
                                 </div>
 
                                 <!-- Contrast Control -->
-                                <div class="bg-white rounded-xl border border-slate-200/90 px-3 py-2">
-                                    <div class="flex items-center justify-between mb-1">
-                                        <label for="contrastSlider" class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-                                            <i data-lucide="sliders" class="w-3.5 h-3.5 text-medical-600"></i>
-                                            <span>คอนทราสต์ (Contrast)</span>
+                                <div class="light-control-card bg-white rounded-xl border border-slate-200/90 px-3 py-2">
+                                    <div class="light-control-header flex items-center justify-between mb-1">
+                                        <label for="contrastSlider" class="light-control-label text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                                            <i data-lucide="sliders" class="w-3.5 h-3.5 text-medical-600 shrink-0"></i>
+                                            <span class="light-label-full">คอนทราสต์ (Contrast)</span>
+                                            <span class="light-label-short hidden">คอนทราสต์</span>
                                         </label>
                                         <span id="contrastValueBadge" class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-mono text-[11px] font-bold">
                                             100%
                                         </span>
                                     </div>
-                                    <div class="flex items-center gap-2">
+                                    <div class="light-control-track-wrap flex items-center gap-2">
                                         <button type="button" onclick="stepAdjustment('contrast', -10)"
-                                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
+                                            class="light-step-btn w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
                                             title="ลดคอนทราสต์ 10%">−</button>
                                         <input type="range" id="contrastSlider" min="30" max="250" value="100" step="1"
                                                aria-label="คอนทราสต์ (Contrast)"
                                                class="flex-1 min-w-0 medical-slider">
                                         <button type="button" onclick="stepAdjustment('contrast', 10)"
-                                            class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
+                                            class="light-step-btn w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 select-none"
                                             title="เพิ่มคอนทราสต์ 10%">+</button>
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Radiographic Tools (Single Row Directly Below Brightness & Contrast; hidden in Fullscreen) -->
+                            <div id="radiographicToolsSection" class="mt-3 pt-3 border-t border-slate-200/80">
+                                <span class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                                    เครื่องมือช่วยอ่านภาพรังสีวิทยา (Radiographic Tools)
+                                </span>
+                                <div id="radiographicToolsRow" class="grid grid-cols-4 gap-1.5 sm:gap-2">
+                                    <button type="button" id="btnInvert" onclick="toggleEnhancement('invert')"
+                                        class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap"
+                                        title="กลับสี (Invert)">
+                                        <i data-lucide="contrast" class="w-4 h-4 text-medical-600 shrink-0"></i>
+                                        <span class="hidden sm:inline">กลับสี (Invert)</span>
+                                        <span class="sm:hidden">กลับสี</span>
+                                    </button>
+
+                                    <button type="button" id="btnSharpness" onclick="toggleEnhancement('sharpness')"
+                                        class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap"
+                                        title="เพิ่มความคมชัด (Sharpness)">
+                                        <i data-lucide="sparkles" class="w-4 h-4 text-medical-600 shrink-0"></i>
+                                        <span class="hidden sm:inline">คมชัด (Sharpness)</span>
+                                        <span class="sm:hidden">คมชัด</span>
+                                    </button>
+
+                                    <button type="button" id="btnBoneEdge" onclick="toggleEnhancement('edge')"
+                                        class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap"
+                                        title="เส้นขอบกระดูก">
+                                        <i data-lucide="scan-eye" class="w-4 h-4 text-medical-600 shrink-0"></i>
+                                        <span class="hidden sm:inline">เส้นขอบกระดูก</span>
+                                        <span class="sm:hidden">ขอบกระดูก</span>
+                                    </button>
+
+                                    <button type="button" id="btnResetView" onclick="resetViewControls()"
+                                        class="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] sm:text-xs font-semibold transition-all whitespace-nowrap"
+                                        title="รีเซ็ตมุมมอง">
+                                        <i data-lucide="rotate-ccw" class="w-4 h-4 text-slate-500 shrink-0"></i>
+                                        <span class="hidden sm:inline">รีเซ็ตมุมมอง</span>
+                                        <span class="sm:hidden">รีเซ็ต</span>
+                                    </button>
+                                </div>
+
+                                <!-- Sharpness Strength Control (shown when Sharpness mode is active) -->
+                                <div id="sharpnessControlBox" class="hidden mt-2.5 bg-sky-50/80 rounded-xl p-3 border border-sky-200/80">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="sharpnessSlider" class="text-xs font-bold text-medical-900">
+                                            ระดับความคมชัด (Sharpness)
+                                        </label>
+                                        <span id="sharpnessValueBadge" class="px-2 py-0.5 rounded bg-medical-600 text-white font-mono text-[11px] font-bold">
+                                            100%
+                                        </span>
+                                    </div>
+                                    <input type="range" id="sharpnessSlider" min="20" max="200" value="100" step="5"
+                                           aria-label="ระดับความคมชัด (Sharpness)"
+                                           class="w-full medical-slider my-1">
+                                    <div class="flex justify-between text-[10px] font-medium text-slate-500">
+                                        <span>นุ่มนวล (20%)</span>
+                                        <span>มาตรฐาน (100%)</span>
+                                        <span>คมชัดสูง (200%)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Bone Edge Sensitivity Control (shown when Bone Edge mode is active) -->
+                                <div id="boneEdgeControlBox" class="hidden mt-2.5 bg-sky-50/80 rounded-xl p-3 border border-sky-200/80">
+                                    <div class="flex items-center justify-between mb-1">
+                                        <label for="edgeSensitivitySlider" class="text-xs font-bold text-medical-900">
+                                            ความละเอียดเส้นขอบกระดูก (Edge Sensitivity)
+                                        </label>
+                                        <span id="edgeSensitivityBadge" class="px-2 py-0.5 rounded bg-medical-600 text-white font-mono text-[11px] font-bold">
+                                            55%
+                                        </span>
+                                    </div>
+                                    <input type="range" id="edgeSensitivitySlider" min="15" max="90" value="55" step="1"
+                                           aria-label="ความละเอียดเส้นขอบกระดูก (Edge Sensitivity)"
+                                           class="w-full medical-slider my-1">
+                                    <div class="flex justify-between text-[10px] font-medium text-slate-500">
+                                        <span>เฉพาะขอบหลัก</span>
+                                        <span>คมชัดสมดุล</span>
+                                        <span>เห็นรอยร้าวละเอียด</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         </div>
                     </div>
 
@@ -3344,24 +3489,36 @@
         }
 
         // ==================== CONFIDENCE SLIDER & RADIOLOGY TOOLS ====================
-        document.getElementById('confidenceSlider').addEventListener('input', (e) => {
-            const val = parseInt(e.target.value, 10);
-            state.confidenceThreshold = val / 100;
-            document.getElementById('confidenceValueBadge').textContent = `${val}%`;
-            document.getElementById('bannerThresholdDisplay').textContent = `≥ ${val}%`;
+        function setConfidenceValue(val) {
+            const clamped = Math.max(10, Math.min(95, Math.round(Number(val) || 30)));
+            state.confidenceThreshold = clamped / 100;
+            document.getElementById('confidenceSlider').value = clamped;
+            document.getElementById('confidenceValueBadge').textContent = `${clamped}%`;
+            document.getElementById('bannerThresholdDisplay').textContent = `≥ ${clamped}%`;
             if (!state.hasAnalyzedUpload) return;
             updateDiagnosticUI();
-        });
+        }
 
-        document.getElementById('sharpnessSlider').addEventListener('input', (e) => {
-            const val = parseInt(e.target.value, 10);
-            state.sharpnessLevel = val;
-            document.getElementById('sharpnessValueBadge').textContent = `${val}%`;
+        function setSharpnessValue(val) {
+            const clamped = Math.max(20, Math.min(200, Math.round((Number(val) || 100) / 5) * 5));
+            state.sharpnessLevel = clamped;
+            document.getElementById('sharpnessSlider').value = clamped;
+            document.getElementById('sharpnessValueBadge').textContent = `${clamped}%`;
             if (state.sharpness) {
                 updateHudFilterText();
-                renderXrayCanvas();
+                scheduleCanvasRender();
             }
-        });
+        }
+
+        function setEdgeSensitivityValue(val) {
+            const clamped = Math.max(15, Math.min(90, Math.round(Number(val) || 55)));
+            state.edgeSensitivity = clamped;
+            document.getElementById('edgeSensitivitySlider').value = clamped;
+            document.getElementById('edgeSensitivityBadge').textContent = `${clamped}%`;
+            if (state.boneEdge) {
+                scheduleCanvasRender();
+            }
+        }
 
         function scheduleCanvasRender() {
             if (state.renderRafId !== null) return;
@@ -3429,12 +3586,20 @@
 
         function bindTouchRangeSlider(sliderEl, onValueChange) {
             if (!sliderEl) return;
-            const updateFromClientX = (clientX) => {
+            const updateFromPoint = (clientX, clientY) => {
                 const rect = sliderEl.getBoundingClientRect();
-                if (!rect.width) return;
+                const isVertical = rect.height > rect.width;
                 const thumbPad = 12;
-                const usableW = Math.max(1, rect.width - thumbPad * 2);
-                const ratio = Math.max(0, Math.min(1, (clientX - (rect.left + thumbPad)) / usableW));
+                let ratio = 0.5;
+                if (isVertical) {
+                    if (!rect.height) return;
+                    const usableH = Math.max(1, rect.height - thumbPad * 2);
+                    ratio = Math.max(0, Math.min(1, ((rect.bottom - thumbPad) - clientY) / usableH));
+                } else {
+                    if (!rect.width) return;
+                    const usableW = Math.max(1, rect.width - thumbPad * 2);
+                    ratio = Math.max(0, Math.min(1, (clientX - (rect.left + thumbPad)) / usableW));
+                }
                 const min = Number(sliderEl.min || 0);
                 const max = Number(sliderEl.max || 100);
                 const step = Number(sliderEl.step || 1);
@@ -3445,16 +3610,25 @@
             sliderEl.addEventListener('touchstart', (e) => {
                 if (e.touches.length !== 1) return;
                 e.preventDefault();
-                updateFromClientX(e.touches[0].clientX);
+                updateFromPoint(e.touches[0].clientX, e.touches[0].clientY);
             }, { passive: false });
             sliderEl.addEventListener('touchmove', (e) => {
                 if (e.touches.length !== 1) return;
                 e.preventDefault();
-                updateFromClientX(e.touches[0].clientX);
+                updateFromPoint(e.touches[0].clientX, e.touches[0].clientY);
             }, { passive: false });
         }
 
         ['input', 'change'].forEach(evtName => {
+            document.getElementById('confidenceSlider').addEventListener(evtName, (e) => {
+                setConfidenceValue(e.target.value);
+            });
+            document.getElementById('sharpnessSlider').addEventListener(evtName, (e) => {
+                setSharpnessValue(e.target.value);
+            });
+            document.getElementById('edgeSensitivitySlider').addEventListener(evtName, (e) => {
+                setEdgeSensitivityValue(e.target.value);
+            });
             document.getElementById('brightnessSlider').addEventListener(evtName, (e) => {
                 setBrightnessValue(e.target.value);
             });
@@ -3462,17 +3636,11 @@
                 setContrastValue(e.target.value);
             });
         });
+        bindTouchRangeSlider(document.getElementById('confidenceSlider'), setConfidenceValue);
+        bindTouchRangeSlider(document.getElementById('sharpnessSlider'), setSharpnessValue);
+        bindTouchRangeSlider(document.getElementById('edgeSensitivitySlider'), setEdgeSensitivityValue);
         bindTouchRangeSlider(document.getElementById('brightnessSlider'), setBrightnessValue);
         bindTouchRangeSlider(document.getElementById('contrastSlider'), setContrastValue);
-
-        document.getElementById('edgeSensitivitySlider').addEventListener('input', (e) => {
-            const val = parseInt(e.target.value, 10);
-            state.edgeSensitivity = val;
-            document.getElementById('edgeSensitivityBadge').textContent = `${val}%`;
-            if (state.boneEdge) {
-                renderXrayCanvas();
-            }
-        });
 
         function toggleEnhancement(type) {
             if (type === 'invert') {
