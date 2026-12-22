@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
 
@@ -800,6 +800,11 @@ async def health_check() -> dict[str, Any]:
         "default_conf": settings["default_conf"],
         "allow_registration": settings["allow_registration"],
     }
+
+
+@app.head("/health")
+async def health_check_head() -> Response:
+    return Response(status_code=200 if model_state.get("model") is not None else 503)
 
 
 @app.post("/predict", response_model=PredictionResponse)
