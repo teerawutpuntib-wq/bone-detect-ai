@@ -8,8 +8,10 @@ import io
 import json
 import logging
 import os
+import queue
 import secrets
 import sqlite3
+import time
 import urllib.request
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -23,6 +25,13 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
+
+try:
+    import psycopg
+    from psycopg.rows import dict_row
+except ImportError:
+    psycopg = None  # type: ignore[assignment]
+    dict_row = None  # type: ignore[assignment]
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("yolo26-api")
@@ -61,6 +70,15 @@ def resolve_db_path() -> Path:
 
 
 DB_PATH = resolve_db_path()
+_RAW_DATABASE_URL = (os.getenv("DATABASE_URL") or "").strip()
+DATABASE_URL = (
+    "postgresql://" + _RAW_DATABASE_URL[len("postgres://") :]
+    if _RAW_DATABASE_URL.startswith("postgres://")
+    else _RAW_DATABASE_URL
+)
+USE_POSTGRES = DATABASE_URL.startswith("postgresql://")
+DB_BACKEND = "postgresql" if USE_POSTGRES else "sqlite"
+_PG_POOL: queue.LifoQueue[tuple[Any, float]] = queue.LifoQueue(maxsize=4)
 
 ADMIN_USERNAME = "Dream516"
 ADMIN_PASSWORD = "dream516"
@@ -303,98 +321,260 @@ def _draw_detections_bgr(image: Image.Image, detections: list[Detection]) -> np.
     return bgr
 
 
-def get_db_connection() -> sqlite3.Connection:
-    """Open a SQLite connection with row_factory enabled."""
+def _sqlite_to_pg_sql(sql: str) -> str:
+    """Convert SQLite '?' placeholders to PostgreSQL '%s' outside string literals."""
+    out: list[str] = []
+    in_single_quote = False
+    i = 0
+    n = len(sql)
+    while i < n:
+        ch = sql[i]
+        if ch == "'":
+            out.append(ch)
+            if in_single_quote and i + 1 < n and sql[i + 1] == "'":
+                out.append("'")
+                i += 2
+                continue
+            in_single_quote = not in_single_quote
+        elif ch == "%" and not in_single_quote:
+            out.append("%%")
+        elif ch == "?" and not in_single_quote:
+            out.append("%s")
+        else:
+            out.append(ch)
+        i += 1
+    return "".join(out)
+
+
+def _open_pg_raw_connection() -> Any:
+    if psycopg is None or dict_row is None:
+        raise RuntimeError(
+            "DATABASE_URL is configured for PostgreSQL, but 'psycopg[binary]' is not installed."
+        )
+    last_exc: Exception | None = None
+    for attempt in range(2):
+        try:
+            return psycopg.connect(
+                DATABASE_URL,
+                row_factory=dict_row,
+                connect_timeout=15,
+                prepare_threshold=None,
+                keepalives=1,
+                keepalives_idle=30,
+                keepalives_interval=10,
+                keepalives_count=5,
+            )
+        except Exception as exc:
+            last_exc = exc
+            if attempt == 0:
+                time.sleep(0.8)
+    raise RuntimeError(f"Unable to connect to PostgreSQL database: {last_exc}") from last_exc
+
+
+class DatabaseConnection:
+    """Unified lightweight wrapper supporting local SQLite and permanent Cloud PostgreSQL."""
+
+    def __init__(self, raw_conn: Any, is_postgres: bool) -> None:
+        self._conn = raw_conn
+        self.is_postgres = is_postgres
+
+    def execute(self, sql: str, params: tuple[Any, ...] | list[Any] = ()) -> Any:
+        if self.is_postgres:
+            pg_sql = _sqlite_to_pg_sql(sql)
+            return self._conn.execute(pg_sql, params or None)
+        return self._conn.execute(sql, params)
+
+    def commit(self) -> None:
+        self._conn.commit()
+
+    def rollback(self) -> None:
+        self._conn.rollback()
+
+    def close(self) -> None:
+        if self.is_postgres:
+            try:
+                if not self._conn.closed:
+                    self._conn.rollback()
+                    _PG_POOL.put_nowait((self._conn, time.monotonic()))
+                    return
+            except queue.Full:
+                pass
+            except Exception:
+                pass
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+        else:
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+
+    def __enter__(self) -> DatabaseConnection:
+        return self
+
+    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+        if exc_type is not None:
+            try:
+                self._conn.rollback()
+            except Exception:
+                pass
+            try:
+                self._conn.close()
+            except Exception:
+                pass
+            return
+        self.close()
+
+
+def insert_returning_id(
+    conn: DatabaseConnection, sql: str, params: tuple[Any, ...] | list[Any] = ()
+) -> int:
+    """Execute an INSERT statement and return the newly generated primary key id."""
+    stmt = f"{sql.rstrip().rstrip(';')} RETURNING id"
+    row = conn.execute(stmt, params).fetchone()
+    if row is None:
+        raise RuntimeError("INSERT ... RETURNING id returned no row")
+    return int(row["id"])
+
+
+def get_db_connection() -> DatabaseConnection:
+    """Open a PostgreSQL (when DATABASE_URL is set) or local SQLite database connection."""
+    if USE_POSTGRES:
+        now = time.monotonic()
+        while True:
+            try:
+                raw_conn, last_used = _PG_POOL.get_nowait()
+            except queue.Empty:
+                break
+            try:
+                if raw_conn.closed:
+                    continue
+                if now - last_used > 45.0:
+                    raw_conn.execute("SELECT 1").fetchone()
+                    raw_conn.rollback()
+                return DatabaseConnection(raw_conn, is_postgres=True)
+            except Exception:
+                try:
+                    raw_conn.close()
+                except Exception:
+                    pass
+        return DatabaseConnection(_open_pg_raw_connection(), is_postgres=True)
+
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(DB_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
-    return conn
+    return DatabaseConnection(conn, is_postgres=False)
+
+
+def _get_table_columns(conn: DatabaseConnection, table_name: str) -> set[str]:
+    if conn.is_postgres:
+        rows = conn.execute(
+            """
+            SELECT column_name FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = ?
+            """,
+            (table_name,),
+        ).fetchall()
+        return {str(row["column_name"]) for row in rows}
+    rows = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+    return {str(row["name"]) for row in rows}
 
 
 def init_database() -> None:
-    """Initialize SQLite tables, default settings, and seeded admin account."""
+    """Initialize SQLite or PostgreSQL tables, default settings, and seeded admin account."""
+    pk_def = "SERIAL PRIMARY KEY" if USE_POSTGRES else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    real_def = "DOUBLE PRECISION" if USE_POSTGRES else "REAL"
+    logger.info("Initializing database backend: %s", DB_BACKEND)
+
+    schema_statements = (
+        f"""
+        CREATE TABLE IF NOT EXISTS users (
+            id {pk_def},
+            username TEXT UNIQUE NOT NULL,
+            password TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'user',
+            is_active INTEGER NOT NULL DEFAULT 1,
+            created_at TEXT NOT NULL
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS sessions (
+            token TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS system_settings (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS scan_records (
+            id {pk_def},
+            user_id INTEGER NOT NULL,
+            filename TEXT,
+            image_width INTEGER NOT NULL,
+            image_height INTEGER NOT NULL,
+            conf_used {real_def} NOT NULL,
+            detection_count INTEGER NOT NULL,
+            max_confidence {real_def} NOT NULL,
+            predictions_json TEXT NOT NULL,
+            original_image_b64 TEXT NOT NULL,
+            annotated_image_b64 TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS friendships (
+            id {pk_def},
+            requester_id INTEGER NOT NULL,
+            addressee_id INTEGER NOT NULL,
+            status TEXT NOT NULL DEFAULT 'pending',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE(requester_id, addressee_id),
+            FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (addressee_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS messages (
+            id {pk_def},
+            sender_id INTEGER NOT NULL,
+            receiver_id INTEGER NOT NULL,
+            content TEXT NOT NULL DEFAULT '',
+            shared_record_id INTEGER,
+            is_read INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE,
+            FOREIGN KEY (shared_record_id) REFERENCES scan_records(id) ON DELETE SET NULL
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_id, receiver_id, id)",
+        "CREATE INDEX IF NOT EXISTS idx_messages_receiver_unread ON messages(receiver_id, is_read)",
+    )
+
     with get_db_connection() as conn:
-        conn.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT UNIQUE NOT NULL,
-                password TEXT NOT NULL,
-                role TEXT NOT NULL DEFAULT 'user',
-                is_active INTEGER NOT NULL DEFAULT 1,
-                created_at TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS sessions (
-                token TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-            );
-
-            CREATE TABLE IF NOT EXISTS system_settings (
-                key TEXT PRIMARY KEY,
-                value TEXT NOT NULL
-            );
-
-            CREATE TABLE IF NOT EXISTS scan_records (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL,
-                filename TEXT,
-                image_width INTEGER NOT NULL,
-                image_height INTEGER NOT NULL,
-                conf_used REAL NOT NULL,
-                detection_count INTEGER NOT NULL,
-                max_confidence REAL NOT NULL,
-                predictions_json TEXT NOT NULL,
-                original_image_b64 TEXT NOT NULL,
-                annotated_image_b64 TEXT NOT NULL,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-            );
-
-            CREATE TABLE IF NOT EXISTS friendships (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                requester_id INTEGER NOT NULL,
-                addressee_id INTEGER NOT NULL,
-                status TEXT NOT NULL DEFAULT 'pending',
-                created_at TEXT NOT NULL,
-                updated_at TEXT NOT NULL,
-                UNIQUE(requester_id, addressee_id),
-                FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE CASCADE,
-                FOREIGN KEY (addressee_id) REFERENCES users(id) ON DELETE CASCADE
-            );
-
-            CREATE TABLE IF NOT EXISTS messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                sender_id INTEGER NOT NULL,
-                receiver_id INTEGER NOT NULL,
-                content TEXT NOT NULL DEFAULT '',
-                shared_record_id INTEGER,
-                is_read INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL,
-                FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
-                FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE CASCADE,
-                FOREIGN KEY (shared_record_id) REFERENCES scan_records(id) ON DELETE SET NULL
-            );
-
-            CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_id, receiver_id, id);
-            CREATE INDEX IF NOT EXISTS idx_messages_receiver_unread ON messages(receiver_id, is_read);
-            """
-        )
+        for stmt in schema_statements:
+            conn.execute(stmt)
 
         conn.execute(
-            "INSERT OR IGNORE INTO system_settings (key, value) VALUES ('default_conf', '0.30')"
+            "INSERT INTO system_settings (key, value) VALUES ('default_conf', '0.30') ON CONFLICT (key) DO NOTHING"
         )
         conn.execute(
-            "INSERT OR IGNORE INTO system_settings (key, value) VALUES ('allow_registration', '1')"
+            "INSERT INTO system_settings (key, value) VALUES ('allow_registration', '1') ON CONFLICT (key) DO NOTHING"
         )
 
         # Safe non-destructive migration for user profile & account ID columns
-        existing_cols = {
-            row["name"] for row in conn.execute("PRAGMA table_info(users)").fetchall()
-        }
+        existing_cols = _get_table_columns(conn, "users")
         profile_columns = (
             ("account_code", "TEXT NOT NULL DEFAULT ''"),
             ("full_name", "TEXT NOT NULL DEFAULT ''"),
@@ -412,9 +592,7 @@ def init_database() -> None:
             if col_name not in existing_cols:
                 conn.execute(f"ALTER TABLE users ADD COLUMN {col_name} {col_def}")
 
-        session_cols = {
-            row["name"] for row in conn.execute("PRAGMA table_info(sessions)").fetchall()
-        }
+        session_cols = _get_table_columns(conn, "sessions")
         if "last_seen_at" not in session_cols:
             conn.execute("ALTER TABLE sessions ADD COLUMN last_seen_at TEXT NOT NULL DEFAULT ''")
 
@@ -451,7 +629,7 @@ def init_database() -> None:
         conn.commit()
 
 
-def _generate_unique_account_code(conn: sqlite3.Connection) -> str:
+def _generate_unique_account_code(conn: DatabaseConnection) -> str:
     """Generate a unique readable 6-digit account ID such as BD-482910."""
     for _ in range(200):
         candidate = f"BD-{secrets.randbelow(900000) + 100000}"
@@ -464,7 +642,7 @@ def _generate_unique_account_code(conn: sqlite3.Connection) -> str:
     return f"BD-{secrets.token_hex(4).upper()}"
 
 
-def get_system_settings(conn: sqlite3.Connection) -> dict[str, Any]:
+def get_system_settings(conn: DatabaseConnection) -> dict[str, Any]:
     rows = conn.execute("SELECT key, value FROM system_settings").fetchall()
     raw = {row["key"]: row["value"] for row in rows}
     return {
@@ -757,7 +935,7 @@ def _run_inference(
     return detections, annotated_b64, original_b64
 
 
-def _serialize_record(row: sqlite3.Row) -> dict[str, Any]:
+def _serialize_record(row: Any) -> dict[str, Any]:
     preds = json.loads(row["predictions_json"])
     return {
         "id": row["id"],
@@ -794,6 +972,7 @@ async def health_check() -> dict[str, Any]:
         settings = get_system_settings(conn)
     return {
         "status": "ok" if model is not None else "unavailable",
+        "database": DB_BACKEND,
         "engine": model_state.get("engine"),
         "model_path": model_state.get("model_path"),
         "classes": model.names if model is not None else {},
@@ -847,7 +1026,8 @@ async def predict(
         max_conf = max((d.confidence for d in detections), default=0.0)
         preds_json = json.dumps([d.model_dump() for d in detections], ensure_ascii=False)
         with get_db_connection() as conn:
-            cur = conn.execute(
+            record_id = insert_returning_id(
+                conn,
                 """
                 INSERT INTO scan_records (
                     user_id, filename, image_width, image_height,
@@ -871,7 +1051,6 @@ async def predict(
                 ),
             )
             conn.commit()
-            record_id = int(cur.lastrowid)
 
     return PredictionResponse(
         filename=file.filename,
@@ -905,14 +1084,14 @@ async def register(payload: AuthRequest) -> AuthResponse:
 
         now = _utc_now_iso()
         account_code = _generate_unique_account_code(conn)
-        cur = conn.execute(
+        user_id = insert_returning_id(
+            conn,
             """
             INSERT INTO users (account_code, username, password, role, is_active, created_at, last_seen_at)
             VALUES (?, ?, ?, 'user', 1, ?, ?)
             """,
             (account_code, username, payload.password, now, now),
         )
-        user_id = int(cur.lastrowid)
         token = secrets.token_urlsafe(32)
         conn.execute(
             "INSERT INTO sessions (token, user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)",
@@ -1468,8 +1647,8 @@ async def get_my_history(current_user: dict[str, Any] = Depends(require_user)) -
 
 # ==================== FRIENDS, CHAT & SCAN SHARING ENDPOINTS ====================
 def _serialize_public_peer(
-    row: sqlite3.Row | dict[str, Any],
-    conn: sqlite3.Connection | None = None,
+    row: Any,
+    conn: DatabaseConnection | None = None,
 ) -> dict[str, Any]:
     last_seen = row["last_seen_at"] if "last_seen_at" in row.keys() else ""
     is_online = False
@@ -1495,8 +1674,8 @@ def _serialize_public_peer(
 
 
 def _get_friendship_between(
-    conn: sqlite3.Connection, uid1: int, uid2: int
-) -> sqlite3.Row | None:
+    conn: DatabaseConnection, uid1: int, uid2: int
+) -> Any:
     return conn.execute(
         """
         SELECT * FROM friendships
@@ -1509,7 +1688,7 @@ def _get_friendship_between(
 
 
 def _serialize_message_row(
-    conn: sqlite3.Connection, row: sqlite3.Row, current_user_id: int
+    conn: DatabaseConnection, row: Any, current_user_id: int
 ) -> dict[str, Any]:
     shared_record: dict[str, Any] | None = None
     if row["shared_record_id"] is not None:
@@ -1739,7 +1918,8 @@ async def send_friend_request(
                 return {"status": "accepted", "friendship_id": existing["id"]}
             return {"status": "already_pending", "friendship_id": existing["id"]}
 
-        cur = conn.execute(
+        friendship_id = insert_returning_id(
+            conn,
             """
             INSERT INTO friendships (requester_id, addressee_id, status, created_at, updated_at)
             VALUES (?, ?, 'pending', ?, ?)
@@ -1747,7 +1927,7 @@ async def send_friend_request(
             (me_id, target["id"], now, now),
         )
         conn.commit()
-        return {"status": "pending", "friendship_id": int(cur.lastrowid)}
+        return {"status": "pending", "friendship_id": friendship_id}
 
 
 @app.post("/friends/requests/{friendship_id}/respond")
@@ -1881,7 +2061,8 @@ async def send_message_to_friend(
                 raise HTTPException(status_code=403, detail="คุณสามารถแชร์ได้เฉพาะผลการตรวจของบัญชีคุณเอง")
 
         now = _utc_now_iso()
-        cur = conn.execute(
+        msg_id = insert_returning_id(
+            conn,
             """
             INSERT INTO messages (sender_id, receiver_id, content, shared_record_id, is_read, created_at)
             VALUES (?, ?, ?, ?, 0, ?)
@@ -1894,7 +2075,7 @@ async def send_message_to_friend(
         )
         conn.commit()
 
-        saved_row = conn.execute("SELECT * FROM messages WHERE id = ?", (int(cur.lastrowid),)).fetchone()
+        saved_row = conn.execute("SELECT * FROM messages WHERE id = ?", (msg_id,)).fetchone()
         serialized_msg = _serialize_message_row(conn, saved_row, me_id)
 
     return {"message": serialized_msg}
@@ -1995,6 +2176,7 @@ async def admin_overview(staff_user: dict[str, Any] = Depends(require_staff)) ->
         "actor_id": actor_id,
         "is_super_admin": actor_is_super,
         "system": {
+            "database": DB_BACKEND,
             "model_loaded": model is not None,
             "model_path": model_state.get("model_path"),
             "classes": model.names if model is not None else {},
@@ -2208,12 +2390,18 @@ async def admin_update_settings(
     with get_db_connection() as conn:
         if payload.default_conf is not None:
             conn.execute(
-                "INSERT OR REPLACE INTO system_settings (key, value) VALUES ('default_conf', ?)",
+                """
+                INSERT INTO system_settings (key, value) VALUES ('default_conf', ?)
+                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+                """,
                 (f"{payload.default_conf:.2f}",),
             )
         if payload.allow_registration is not None:
             conn.execute(
-                "INSERT OR REPLACE INTO system_settings (key, value) VALUES ('allow_registration', ?)",
+                """
+                INSERT INTO system_settings (key, value) VALUES ('allow_registration', ?)
+                ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value
+                """,
                 ("1" if payload.allow_registration else "0",),
             )
         conn.commit()
