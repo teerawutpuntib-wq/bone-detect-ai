@@ -2,7 +2,10 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="format-detection" content="telephone=no">
     <title>Bone Detect AI - ระบบตรวจจับและวิเคราะห์รอยกระดูกหักจากภาพเอกซเรย์</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -39,10 +42,58 @@
     </script>
 
     <style>
+        html, body {
+            overflow-x: hidden;
+            -webkit-text-size-adjust: 100%;
+        }
         body {
             background-color: #F8FAFC;
             color: #0F172A;
             font-family: 'Sarabun', 'Inter', sans-serif;
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+        button, a, [role="button"] {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Prevent iOS Safari / iPadOS auto-zoom when focusing inputs & smooth touch scrolling */
+        @media (max-width: 1023px) {
+            input[type="text"],
+            input[type="password"],
+            input[type="email"],
+            input[type="tel"],
+            input[type="search"],
+            input[type="date"],
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+        .touch-scroll {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
+        }
+        #mainAppShell > header {
+            padding-top: env(safe-area-inset-top);
+        }
+        /* Mobile Master-Detail Chat UX (< 768px): Hide friends list when chat is open */
+        @media (max-width: 767px) {
+            #friendsView:not(.mobile-chat-open) #friendsChatCol {
+                display: none !important;
+            }
+            #friendsView.mobile-chat-open #friendsHeaderRow,
+            #friendsView.mobile-chat-open #friendsDirectoryCol {
+                display: none !important;
+            }
+            #friendsView.mobile-chat-open {
+                padding-top: 0.75rem !important;
+                padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+            }
+            #friendsView.mobile-chat-open #friendsChatCol {
+                height: calc(100dvh - 134px);
+                min-height: 420px;
+            }
         }
 
         /* Custom Range Slider Styling (Desktop + Touch-Friendly iOS / iPad) */
@@ -263,20 +314,18 @@
             display: none !important;
         }
 
-        /* Embedded Fujifilm FDR Console Full-Bleed & Fullscreen Bridge */
+        /* Embedded Fujifilm FDR Console Full-Bleed & Fullscreen Bridge (Mobile, iPad & Desktop — Zero Double Scroll) */
         body.fdr-console-active #festiveDecorLayer,
         body.fdr-console-active #festiveMascotStage {
             display: none !important;
         }
-        @media (min-width: 1024px) {
-            body.fdr-console-active {
-                overflow: hidden;
-            }
-            body.fdr-console-active #mainAppShell {
-                height: 100dvh;
-                min-height: 0;
-                overflow: hidden;
-            }
+        body.fdr-console-active {
+            overflow: hidden;
+        }
+        body.fdr-console-active #mainAppShell {
+            height: 100dvh;
+            min-height: 0;
+            overflow: hidden;
         }
         #fdrEmbedContainer.fdr-embed-fullscreen {
             position: fixed !important;
@@ -1350,7 +1399,7 @@
     </div>
 
     <!-- Toast Notification Container (Shared across Auth & Main App) -->
-    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toastContainer" style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed right-3 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
     <!-- ==================== 0. AUTHENTICATION GATE (LOGIN & REGISTER) ==================== -->
     <div id="authScreen" class="min-h-screen medical-auth-bg flex flex-col justify-between p-4 sm:p-6 lg:p-8">
@@ -1626,35 +1675,35 @@
             </div>
 
             <!-- Mobile / Tablet View Switcher Bar (below lg) -->
-            <div id="mobileNavBar" class="lg:hidden border-t border-slate-100 bg-slate-50/95 px-2 sm:px-6 py-1.5 flex items-center gap-1 sm:gap-2">
+            <div id="mobileNavBar" class="lg:hidden border-t border-slate-100 bg-slate-50/95 px-2 sm:px-6 py-1.5 flex items-center gap-1 sm:gap-2 overflow-x-auto touch-scroll">
                 <button type="button" id="mobileNavWorkspaceBtn" onclick="switchAppView('workspace')"
-                    class="flex-1 min-w-0 whitespace-nowrap px-1 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold bg-white text-medical-700 shadow-xs border border-slate-200/80 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-                    <i data-lucide="scan-line" class="w-3.5 h-3.5 shrink-0"></i>
+                    class="flex-1 min-w-[54px] min-h-[42px] sm:min-h-[38px] whitespace-nowrap px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-bold bg-white text-medical-700 shadow-xs border border-slate-200/80 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <i data-lucide="scan-line" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
                     <span data-i18n="navWorkspaceShort">วิเคราะห์</span>
                 </button>
                 <button type="button" id="mobileNavHistoryBtn" onclick="switchAppView('history')"
-                    class="flex-1 min-w-0 whitespace-nowrap px-1 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-                    <i data-lucide="history" class="w-3.5 h-3.5 shrink-0"></i>
+                    class="flex-1 min-w-[54px] min-h-[42px] sm:min-h-[38px] whitespace-nowrap px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <i data-lucide="history" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
                     <span data-i18n="navHistoryShort">ประวัติ</span>
                 </button>
                 <button type="button" id="mobileNavFriendsBtn" onclick="switchAppView('friends')"
-                    class="relative flex-1 min-w-0 whitespace-nowrap px-1 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-                    <i data-lucide="users" class="w-3.5 h-3.5 shrink-0"></i>
+                    class="relative flex-1 min-w-[54px] min-h-[42px] sm:min-h-[38px] whitespace-nowrap px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <i data-lucide="users" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
                     <span data-i18n="navFriends">เพื่อน</span>
                     <span id="mobileNavFriendsBadge" class="hidden absolute top-0.5 right-1 sm:static min-w-[15px] h-3.5 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center">0</span>
                 </button>
                 <button type="button" id="mobileNavProfileBtn" onclick="switchAppView('profile')"
-                    class="flex-1 min-w-0 whitespace-nowrap px-1 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-                    <i data-lucide="user-cog" class="w-3.5 h-3.5 shrink-0"></i>
+                    class="flex-1 min-w-[54px] min-h-[42px] sm:min-h-[38px] whitespace-nowrap px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold text-slate-600 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <i data-lucide="user-cog" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
                     <span data-i18n="navProfile">โปรไฟล์</span>
                 </button>
                 <button type="button" id="mobileNavAdminBtn" onclick="switchAppView('admin')"
-                    class="hidden flex-1 min-w-0 whitespace-nowrap px-1 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold text-indigo-700 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
-                    <i data-lucide="shield" class="w-3.5 h-3.5 shrink-0"></i>
+                    class="hidden flex-1 min-w-[54px] min-h-[42px] sm:min-h-[38px] whitespace-nowrap px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-[10px] sm:text-xs font-semibold text-indigo-700 flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+                    <i data-lucide="shield" class="w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"></i>
                     <span data-i18n="navAdminShort">แอดมิน</span>
                 </button>
                 <button type="button" id="mobileNavSettingsBtn" onclick="switchAppView('settings')"
-                    class="sm:hidden shrink-0 w-9 h-9 rounded-lg text-slate-600 border border-slate-200/80 bg-white/70 flex items-center justify-center"
+                    class="sm:hidden shrink-0 w-10 h-[42px] rounded-lg text-slate-600 border border-slate-200/80 bg-white/70 flex items-center justify-center"
                     title="การตั้งค่าทั่วไป">
                     <i data-lucide="settings" class="w-4 h-4"></i>
                 </button>
@@ -1664,12 +1713,12 @@
         <!-- ==================== VIEW 1: X-RAY WORKSPACE ==================== -->
         <main id="workspaceView" class="flex-1 w-full mx-auto p-0 flex flex-col min-h-0 overflow-hidden">
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
-            <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0">
+            <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
                         src="/fujifilm?embed=1"
                         onload="syncThemeToFdrFrame()"
                         title="Fujifilm FDR Console Advance — Bone Detect AI Digital Radiography Viewer"
-                        class="w-full h-full min-h-[760px] lg:min-h-0 block border-0"></iframe>
+                        class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
             </div>
 
             <!-- Classic Bone Detect AI Workspace (Instant 1-Click Switch) -->
@@ -2122,7 +2171,7 @@
             </div>
 
             <!-- KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-semibold text-slate-500">ผู้ใช้งานทั้งหมด</span>
@@ -2242,7 +2291,7 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto">
+                <div class="overflow-x-auto touch-scroll">
                     <table class="min-w-full divide-y divide-slate-200 text-sm">
                         <thead class="bg-slate-50 text-xs font-bold text-slate-600 uppercase tracking-wider">
                             <tr>
@@ -2914,7 +2963,7 @@
         <!-- ==================== VIEW 6: FRIENDS, CHAT & SHARED SCANS ==================== -->
         <section id="friendsView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
             <!-- Header & My Account ID -->
-            <div class="flex flex-wrap items-center justify-between gap-4">
+            <div id="friendsHeaderRow" class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
                         <i data-lucide="users" class="w-6 h-6 text-medical-600"></i>
@@ -2942,10 +2991,10 @@
                 </div>
             </div>
 
-            <!-- 2-Column Friends Directory + Live Chat -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- 2-Column Friends Directory + Live Chat (Side-by-Side on iPad & Desktop, Master-Detail on Phone) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-start">
                 <!-- Left Column: Friends / Search / Requests -->
-                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
+                <div id="friendsDirectoryCol" class="md:col-span-5 lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
                     <!-- Sub-tabs -->
                     <div class="grid grid-cols-3 gap-1 p-2 bg-slate-50 border-b border-slate-200/80">
                         <button type="button" id="friendsSubTabList" onclick="switchFriendsSubTab('list')"
@@ -3007,7 +3056,7 @@
                 </div>
 
                 <!-- Right Column: Live Chat & Shared X-Ray Panel -->
-                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col min-h-[540px] lg:h-[620px]">
+                <div id="friendsChatCol" class="md:col-span-7 lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col min-h-[460px] md:h-[620px]">
                     <!-- Empty State -->
                     <div id="chatEmptyState" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
                         <div class="w-16 h-16 rounded-2xl bg-sky-50 border border-sky-200 text-medical-600 flex items-center justify-center mb-4">
@@ -3025,11 +3074,16 @@
                     </div>
 
                     <!-- Active Chat Conversation -->
-                    <div id="activeChatArea" class="hidden flex-1 flex flex-col h-full min-h-[540px] lg:min-h-0">
+                    <div id="activeChatArea" class="hidden flex-1 flex flex-col h-full min-h-0">
                         <!-- Chat Peer Header -->
-                        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-3 shrink-0">
-                            <div class="flex items-center gap-3 min-w-0">
-                                <div id="chatPeerAvatar" class="w-10 h-10 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0 overflow-hidden font-bold">
+                        <div class="px-3 sm:px-5 py-3 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+                            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                                <button type="button" id="mobileChatBackBtn" onclick="closeActiveChatArea()"
+                                    class="md:hidden p-2 -ml-1 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-sky-50 hover:text-medical-700 shrink-0 flex items-center justify-center"
+                                    title="กลับไปรายชื่อเพื่อน">
+                                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                </button>
+                                <div id="chatPeerAvatar" class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0 overflow-hidden font-bold">
                                     <i data-lucide="user" class="w-5 h-5"></i>
                                 </div>
                                 <div class="min-w-0">
@@ -3052,7 +3106,7 @@
                         </div>
 
                         <!-- Messages Stream -->
-                        <div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3 bg-slate-50/40"></div>
+                        <div id="chatMessagesContainer" class="flex-1 overflow-y-auto touch-scroll p-3 sm:p-5 space-y-3 bg-slate-50/40"></div>
 
                         <!-- Pending Attached Scan Preview Chip -->
                         <div id="pendingShareScanChip" class="hidden px-4 py-2.5 bg-sky-50/90 border-t border-sky-200 flex items-center justify-between gap-3 shrink-0">
@@ -3069,7 +3123,7 @@
                         </div>
 
                         <!-- Chat Composer -->
-                        <form id="chatComposerForm" onsubmit="handleSendChatMessage(event)" class="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-center gap-2 shrink-0">
+                        <form id="chatComposerForm" onsubmit="handleSendChatMessage(event)" style="padding-bottom: max(0.75rem, env(safe-area-inset-bottom));" class="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-center gap-2 shrink-0">
                             <button type="button" id="openShareScanPickerBtn" onclick="openShareScanPickerModal()"
                                 class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-medical-800 border border-sky-200 text-xs font-bold shrink-0 transition-colors"
                                 title="แนบผลการตรวจ X-ray เพื่อแชร์ให้เพื่อน">
@@ -3095,7 +3149,7 @@
     <!-- ==================== MODAL: PICK SCAN TO ATTACH IN CHAT ==================== -->
     <div id="shareScanPickerModal" onclick="if (event.target === this) closeShareScanPickerModal()"
         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-medical-600 text-white flex items-center justify-center">
@@ -3117,7 +3171,7 @@
     <!-- ==================== MODAL: QUICK SHARE SCAN TO FRIEND (FROM WORKSPACE / HISTORY) ==================== -->
     <div id="quickShareModal" onclick="if (event.target === this) closeQuickShareModal()"
         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
@@ -3157,7 +3211,7 @@
     <!-- ==================== MODAL: SHARED SCAN FULLSCREEN INTERACTIVE VIEWER ==================== -->
     <div id="sharedScanDetailModal"
         class="hidden fixed inset-0 z-50 bg-[#090C10] flex flex-col w-full h-[100dvh]">
-        <div id="sharedDetailHeaderBar" class="shrink-0 px-3 sm:px-5 py-2.5 border-b border-slate-200 bg-white flex items-center justify-between gap-3">
+        <div id="sharedDetailHeaderBar" style="padding-top: max(0.55rem, env(safe-area-inset-top));" class="shrink-0 px-3 sm:px-5 py-2 border-b border-slate-200 bg-white flex items-center justify-between gap-2 sm:gap-3">
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-8 h-8 rounded-lg bg-medical-600 text-white flex items-center justify-center shrink-0">
                     <i data-lucide="scan-eye" class="w-4 h-4"></i>
@@ -3184,7 +3238,7 @@
 
     <!-- ==================== ADMIN USER X-RAY INSPECTOR MODAL ==================== -->
     <div id="adminUserRecordsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[90dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             <!-- Modal Header -->
             <div class="px-6 py-4 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
@@ -3209,7 +3263,7 @@
     <!-- ==================== POST-LOGIN USER GUIDE POPUP MODAL ==================== -->
     <div id="userGuideModal" onclick="if (event.target === this) closeUserGuideModal()"
         class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
-        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90dvh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
             <!-- Header Banner -->
             <div class="bg-gradient-to-r from-medical-600 to-medical-900 px-5 sm:px-7 py-5 text-white flex items-start justify-between gap-4 shrink-0">
                 <div class="flex items-center gap-3.5">
@@ -5378,15 +5432,15 @@
                         ${canDelete ? `<button type="button" class="rec-delete-btn p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200" title="ลบรายการนี้"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                     </div>
                 </div>
-                ${seriesCount > 1 ? `<div class="rec-series-strip px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center gap-2 overflow-x-auto"></div>` : ''}
-                <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950">
+                ${seriesCount > 1 ? `<div class="rec-series-strip px-3 sm:px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center gap-2 overflow-x-auto touch-scroll"></div>` : ''}
+                <div class="p-3 sm:p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950">
                     <div class="rounded-xl overflow-hidden border border-slate-800 bg-black">
                         <div class="rec-orig-title px-2.5 py-1 bg-slate-900 text-[11px] font-semibold text-slate-300 border-b border-slate-800">ภาพต้นฉบับ</div>
-                        <img class="rec-orig w-full h-56 object-contain" alt="Original X-ray" />
+                        <img class="rec-orig w-full h-48 sm:h-56 object-contain" alt="Original X-ray" />
                     </div>
                     <div class="rounded-xl overflow-hidden border border-slate-800 bg-black">
                         <div class="rec-ann-title px-2.5 py-1 bg-slate-900 text-[11px] font-semibold text-sky-300 border-b border-slate-800">ภาพผลวิเคราะห์ (QA / Bounding Box)</div>
-                        <img class="rec-ann w-full h-56 object-contain" alt="Annotated X-ray" />
+                        <img class="rec-ann w-full h-48 sm:h-56 object-contain" alt="Annotated X-ray" />
                     </div>
                 </div>
                 <div class="p-4 space-y-2 rec-preds-box"></div>
@@ -6625,6 +6679,7 @@
             state.activeChatFriendId = null;
             state.activeChatFriend = null;
             clearPendingChatScan();
+            document.getElementById('friendsView')?.classList.remove('mobile-chat-open');
             document.getElementById('activeChatArea')?.classList.add('hidden');
             document.getElementById('chatEmptyState')?.classList.remove('hidden');
         }
@@ -6632,6 +6687,7 @@
         async function openFriendChat(friend) {
             state.activeChatFriendId = friend.id;
             state.activeChatFriend = friend;
+            document.getElementById('friendsView')?.classList.add('mobile-chat-open');
             document.getElementById('chatEmptyState').classList.add('hidden');
             document.getElementById('activeChatArea').classList.remove('hidden');
 

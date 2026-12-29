@@ -2,7 +2,8 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>FDR Console Advance — Bone Detect AI Digital Radiography Viewer</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,10 +62,13 @@
             margin: 0;
             padding: 0;
             height: 100%;
+            height: 100dvh;
             background: #090C10;
             color: #DCE5F0;
             font-family: 'Sarabun', 'Inter', sans-serif;
             overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-text-size-adjust: 100%;
         }
 
         /* Signature Fujifilm Console tactile dark buttons */
@@ -75,7 +79,12 @@
             transition: all 0.12s ease;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
             user-select: none;
+            touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
+        }
+        .fdr-scroll {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior: contain;
         }
         .fdr-btn:hover {
             background: linear-gradient(180deg, #2C3B4F 0%, #222D3C 100%);
@@ -226,15 +235,21 @@
             box-shadow: 0 0 0 1px rgba(0, 214, 132, 0.45), 0 0 12px rgba(0, 201, 120, 0.22);
         }
 
-        /* Responsive layout on tablet/mobile so panels don't crush viewport */
+        /* Mobile & iPad Responsive Console Layout (Split Top X-Ray + Bottom Tabbed Panel — Zero Blind Scrolling) */
+        #mobileConsoleTabs,
+        #fsMobileTopBar {
+            display: none;
+        }
         @media (max-width: 1023px) {
             html, body {
-                overflow: auto;
-                height: auto;
+                overflow: hidden;
+                height: 100%;
+                height: 100dvh;
             }
             #fdrApp {
-                height: auto !important;
-                min-height: 100dvh;
+                height: 100% !important;
+                height: 100dvh !important;
+                overflow: hidden;
             }
             #fdrApp.fdr-fullscreen {
                 position: fixed;
@@ -245,51 +260,242 @@
             }
             #fdrWorkspaceGrid {
                 flex-direction: column;
+                flex: 1 1 0%;
+                min-height: 0;
+                overflow: hidden;
             }
+            #viewportStage {
+                order: 1;
+                flex: 0 0 46%;
+                min-height: 210px;
+            }
+            #mobileConsoleTabs {
+                order: 2;
+                display: flex !important;
+            }
+            #fdrApp.fdr-fullscreen #mobileConsoleTabs {
+                display: none !important;
+            }
+            #leftStudyPanel, #rightQaPanel {
+                order: 3;
+                width: 100% !important;
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                max-height: none !important;
+                border-right: none !important;
+                border-left: none !important;
+                border-top: none !important;
+                overflow-y: auto !important;
+                padding-bottom: max(12px, env(safe-area-inset-bottom));
+            }
+            #fdrApp:not(.fdr-fullscreen)[data-mobile-tab="qa"] #leftStudyPanel {
+                display: none !important;
+            }
+            #fdrApp:not(.fdr-fullscreen)[data-mobile-tab="qa"] #rightQaPanel {
+                display: flex !important;
+            }
+            #fdrApp:not(.fdr-fullscreen)[data-mobile-tab="study"] #rightQaPanel {
+                display: none !important;
+            }
+            #fdrApp:not(.fdr-fullscreen)[data-mobile-tab="study"] #leftStudyPanel {
+                display: flex !important;
+            }
+            /* iPad Fullscreen (768px-1023px): authentic Left Series Rail + Large Canvas + Right QA Rack */
             #fdrApp.fdr-fullscreen #fdrWorkspaceGrid {
                 flex-direction: row !important;
                 flex: 1 1 auto;
                 min-height: 0;
             }
-            #leftStudyPanel, #rightQaPanel {
-                width: 100% !important;
-                max-height: none !important;
-                border-right: none !important;
-                border-left: none !important;
-                border-top: 1px solid #2A3647;
-            }
             #fdrApp.fdr-fullscreen #fullscreenSeriesRail {
-                width: 90px !important;
+                order: 1;
+                width: 88px !important;
                 height: 100%;
                 border-top: none !important;
                 border-right: 1px solid #2A3647 !important;
-            }
-            #fdrApp.fdr-fullscreen #rightQaPanel {
-                width: 224px !important;
-                height: 100%;
-                border-top: none !important;
-                border-left: 1px solid #2A3647 !important;
-            }
-            #viewportStage {
-                min-height: 430px;
+                padding-left: env(safe-area-inset-left);
+                padding-bottom: env(safe-area-inset-bottom);
             }
             #fdrApp.fdr-fullscreen #viewportStage {
+                order: 2;
+                flex: 1 1 0% !important;
                 min-height: 0;
                 height: 100%;
             }
+            #fdrApp.fdr-fullscreen #rightQaPanel {
+                order: 3;
+                width: 226px !important;
+                flex: 0 0 226px !important;
+                height: 100%;
+                border-top: none !important;
+                border-left: 1px solid #2A3647 !important;
+                padding-right: env(safe-area-inset-right);
+                padding-bottom: max(12px, env(safe-area-inset-bottom));
+            }
         }
-        @media (max-width: 639px) {
+        /* iPad Portrait (640px-1023px, flat media query for 100% iOS 14-18 compatibility): larger viewport + 2-column QA rack */
+        @media (min-width: 640px) and (max-width: 1023px) {
+            #viewportStage {
+                flex: 0 0 51%;
+                min-height: 320px;
+            }
+            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: start;
+            }
+            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd) {
+                border-right: 1px solid #2A3647;
+            }
+        }
+        /* Phone Landscape (non-fullscreen, flat media query): Side-by-side Canvas + Vertical Tab Rail + Scrollable Panel */
+        @media (max-width: 1023px) and (orientation: landscape) and (max-height: 540px) {
+            #fdrApp:not(.fdr-fullscreen) #fdrWorkspaceGrid {
+                flex-direction: row !important;
+                flex-wrap: nowrap;
+            }
+            #fdrApp:not(.fdr-fullscreen) #viewportStage {
+                order: 1;
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                height: 100%;
+            }
+            #fdrApp:not(.fdr-fullscreen) #mobileConsoleTabs {
+                order: 2;
+                display: flex !important;
+                flex-direction: column;
+                width: 52px;
+                padding: 6px 4px;
+                border-top: none !important;
+                border-bottom: none !important;
+                border-left: 1px solid #2A3647;
+                justify-content: flex-start;
+            }
+            #fdrApp:not(.fdr-fullscreen) #mobileConsoleTabs button {
+                flex: 0 0 auto;
+                flex-direction: column;
+                padding: 8px 2px;
+                gap: 2px;
+            }
+            #fdrApp:not(.fdr-fullscreen) #mobileConsoleTabs button > span:not(#mobileTabStudyBadge) {
+                display: none;
+            }
+            #fdrApp:not(.fdr-fullscreen) #leftStudyPanel,
+            #fdrApp:not(.fdr-fullscreen) #rightQaPanel {
+                order: 3;
+                width: 264px !important;
+                flex: 0 0 264px !important;
+                border-left: 1px solid #2A3647 !important;
+                height: 100%;
+            }
+            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap {
+                display: block !important;
+            }
+            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd) {
+                border-right: none !important;
+            }
+        }
+        /* Mobile Phone (< 768px): Compact HUD, Unobstructed Fullscreen + Collapsible Bottom QA Drawer */
+        @media (max-width: 767px) {
+            #hudTopLeft, #hudTopRight, #hudBottomLeft {
+                font-size: 9.5px !important;
+                line-height: 1.3 !important;
+            }
+            #hudTopLeft { top: 6px !important; left: 8px !important; }
+            #hudTopRight { top: 6px !important; right: 8px !important; }
+            #hudBottomLeft { bottom: 6px !important; left: 8px !important; }
+            #hudSideMarkerBtn {
+                bottom: 6px !important;
+                right: 8px !important;
+                padding: 2px 9px !important;
+                font-size: 16px !important;
+            }
+            #toolHintPill {
+                height: 24px !important;
+                font-size: 10px !important;
+            }
+            #fdrApp.fdr-fullscreen #fsMobileTopBar {
+                display: flex !important;
+                padding-top: max(6px, env(safe-area-inset-top));
+            }
+            #fdrApp.fdr-fullscreen #fdrWorkspaceGrid {
+                flex-direction: column !important;
+            }
             #fdrApp.fdr-fullscreen #fullscreenSeriesRail {
-                width: 68px !important;
+                order: 1 !important;
+                width: 100% !important;
+                height: 62px !important;
+                flex: 0 0 62px !important;
+                flex-direction: row !important;
+                align-items: center;
+                border-right: none !important;
+                border-bottom: 1px solid #2A3647 !important;
+                padding: 0 !important;
+            }
+            #fdrApp.fdr-fullscreen #fsSeriesHeader,
+            #fdrApp.fdr-fullscreen #fsAddImageWrap {
+                display: none !important;
+            }
+            #fdrApp.fdr-fullscreen #fsSeriesList {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center;
+                gap: 6px;
+                padding: 6px 8px !important;
+                overflow-x: auto !important;
+                overflow-y: hidden !important;
+                height: 100%;
+                width: 100%;
+            }
+            #fdrApp.fdr-fullscreen #fsSeriesList > * {
+                margin-top: 0 !important;
+            }
+            #fdrApp.fdr-fullscreen .fs-series-card {
+                width: auto !important;
+                min-width: 108px;
+                max-width: 148px;
+                flex-direction: row !important;
+                align-items: center;
+                padding: 4px 6px !important;
+                gap: 6px !important;
+                flex-shrink: 0;
+            }
+            #fdrApp.fdr-fullscreen .fs-series-card > div:first-child {
+                width: 38px !important;
+                height: 38px !important;
+                aspect-ratio: 1 / 1;
+                flex-shrink: 0;
+            }
+            #fdrApp.fdr-fullscreen #viewportStage {
+                order: 2 !important;
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                width: 100% !important;
+            }
+            #fdrApp.fdr-fullscreen #fsExitBtnBar {
+                display: none !important;
             }
             #fdrApp.fdr-fullscreen #rightQaPanel {
-                width: 160px !important;
+                display: none !important;
             }
-            #fdrApp.fdr-fullscreen #rightQaPanel .grid-cols-3 {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+            #fdrApp.fdr-fullscreen.fs-mobile-qa-open #rightQaPanel {
+                display: flex !important;
+                order: 3 !important;
+                width: 100% !important;
+                flex: 0 0 auto !important;
+                height: auto !important;
+                max-height: 45dvh !important;
+                border-left: none !important;
+                border-top: 1px solid #2A3647 !important;
+                overflow-y: auto !important;
+                padding-bottom: max(12px, env(safe-area-inset-bottom));
             }
-            #fdrApp.fdr-fullscreen #rightQaPanel .p-3 {
-                padding: 0.5rem;
+        }
+        @media (pointer: coarse) {
+            .fdr-btn {
+                min-height: 36px;
+            }
+            .proj-btn {
+                min-height: 34px;
             }
         }
 
@@ -1243,21 +1449,82 @@
         html[data-theme="songkran"] #fdrFestiveCharmElephant {
             display: inline-flex;
         }
+        /* Theme synchronization for Mobile/iPad Tab Switcher & Mobile Fullscreen Header */
+        html[data-theme="light"] #mobileConsoleTabs,
+        html[data-theme="light"] #fsMobileTopBar {
+            background-color: #FFFFFF !important;
+            border-color: #E2E8F0 !important;
+            color: #1E293B !important;
+        }
+        html[data-theme="light"] #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd) {
+            border-right-color: #E2E8F0 !important;
+        }
+        html[data-theme="cream"] #mobileConsoleTabs,
+        html[data-theme="cream"] #fsMobileTopBar {
+            background-color: #FFFBF2 !important;
+            border-color: #E6DAC4 !important;
+            color: #3E3326 !important;
+        }
+        html[data-theme="cream"] #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd) {
+            border-right-color: #E6DAC4 !important;
+        }
+        html[data-theme="christmas"] #mobileConsoleTabs,
+        html[data-theme="christmas"] #fsMobileTopBar {
+            background-color: #FFFFFF !important;
+            border-color: #FBCFE8 !important;
+            color: #331B22 !important;
+        }
+        html[data-theme="christmas"] #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd) {
+            border-right-color: #FECDD3 !important;
+        }
+        html[data-theme="songkran"] #mobileConsoleTabs,
+        html[data-theme="songkran"] #fsMobileTopBar {
+            background-color: #FFFFFF !important;
+            border-color: #BAE6FD !important;
+            color: #0C4A6E !important;
+        }
+        html[data-theme="songkran"] #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd) {
+            border-right-color: #BAE6FD !important;
+        }
     </style>
 </head>
 <body class="bg-fuji-bg text-slate-200">
-    <div id="fdrApp" class="h-screen flex flex-col bg-fuji-bg">
+    <div id="fdrApp" data-mobile-tab="study" class="h-[100dvh] flex flex-col bg-fuji-bg">
+
+        <!-- ==================== MOBILE FULLSCREEN TOP CONTROL BAR (< 768px ONLY) ==================== -->
+        <div id="fsMobileTopBar" class="shrink-0 bg-fuji-panel border-b border-fuji-border px-2.5 py-1.5 items-center justify-between gap-2 z-30">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-[11px] font-mono font-bold text-fuji-cyan truncate" id="fsMobileSeriesTitle">SERIES 0/0</span>
+                <button type="button" id="fsMobileAddBtn" onclick="document.getElementById('fdrFileInput').click()"
+                    class="fdr-btn px-2 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 shrink-0">
+                    <i data-lucide="plus" class="w-3 h-3 text-fuji-bright"></i>
+                    <span>ภาพ</span>
+                </button>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" id="fsMobileQaToggleBtn" onclick="toggleFsMobileQaDrawer()"
+                    class="fdr-btn px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-fuji-cyan"></i>
+                    <span id="fsMobileQaToggleText">เครื่องมือ QA</span>
+                </button>
+                <button type="button" onclick="toggleFdrFullscreen(false)"
+                    class="fdr-btn active-amber px-2.5 py-1 rounded-md text-[11px] font-bold flex items-center gap-1">
+                    <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+                    <span>ออกเต็มจอ</span>
+                </button>
+            </div>
+        </div>
 
         <!-- ==================== TOP FUJIFILM CONSOLE HEADER BAR ==================== -->
         <header class="shrink-0 h-12 bg-fuji-panel border-b border-fuji-border px-3 flex items-center justify-between gap-2 z-30">
             <!-- Left: Fujifilm-style FDR Brand & Study Strip -->
-            <div class="flex items-center gap-2.5 min-w-0">
-                <div class="flex items-center gap-2 shrink-0">
-                    <span class="w-1.5 h-7 rounded-full bg-fuji-green shadow-[0_0_10px_rgba(0,201,120,0.6)]"></span>
-                    <div class="leading-tight">
-                        <div class="flex items-center gap-1.5">
-                            <span class="font-mono font-bold text-xs sm:text-sm tracking-wider text-white">FDR CONSOLE</span>
-                            <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-fuji-green/20 text-fuji-bright border border-fuji-green/40">ADVANCE</span>
+            <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 overflow-hidden">
+                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                    <span class="w-1.5 h-7 rounded-full bg-fuji-green shadow-[0_0_10px_rgba(0,201,120,0.6)] shrink-0"></span>
+                    <div class="leading-tight min-w-0">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span class="font-mono font-bold text-xs sm:text-sm tracking-wider text-white truncate">FDR CONSOLE</span>
+                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-fuji-green/20 text-fuji-bright border border-fuji-green/40 shrink-0">ADVANCE</span>
                             <!-- Cute Mini Chibi Santa Charm (Christmas theme only, 0px viewport impact) -->
                             <span id="fdrFestiveCharmSanta" class="items-center justify-center w-6 h-6 rounded-full bg-rose-50 border border-rose-200 shrink-0 pointer-events-none" aria-hidden="true">
                                 <svg class="w-5 h-5" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="36" r="16" fill="#FFE2CC"/><path d="M16 39 C15 47 21 53 32 53 C43 53 49 47 48 39 C44 43 38 42 32 42 C26 42 20 43 16 39 Z" fill="#FFFFFF"/><path d="M16 29 C19 13 36 8 48 16 C53 20 55 25 54 29 Z" fill="#E11D48"/><rect x="14" y="26" width="36" height="7" rx="3.5" fill="#FFFFFF"/><circle cx="54" cy="29" r="4.5" fill="#FFFFFF"/><circle cx="26" cy="36" r="2.6" fill="#2D1B22"/><circle cx="25" cy="35" r="1" fill="#FFF"/><circle cx="38" cy="36" r="2.6" fill="#2D1B22"/><circle cx="37" cy="35" r="1" fill="#FFF"/><ellipse cx="21" cy="40" rx="3" ry="1.8" fill="#FDA4AF"/><ellipse cx="43" cy="40" rx="3" ry="1.8" fill="#FDA4AF"/><circle cx="32" cy="39" r="2" fill="#FB7185"/></svg>
@@ -1289,8 +1556,8 @@
 
                 <!-- Primary AI Fracture Detection CTA -->
                 <button type="button" id="fdrAnalyzeBtn" onclick="runAiDetection()" disabled
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-gradient-to-b from-fuji-bright to-fuji-green hover:brightness-110 text-slate-950 font-bold text-xs shadow-[0_0_14px_rgba(0,201,120,0.3)] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none transition-all">
-                    <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+                    class="inline-flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md bg-gradient-to-b from-fuji-bright to-fuji-green hover:brightness-110 text-slate-950 font-bold text-[11px] sm:text-xs shadow-[0_0_14px_rgba(0,201,120,0.3)] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none transition-all whitespace-nowrap">
+                    <i data-lucide="scan-line" class="w-3.5 h-3.5 shrink-0"></i>
                     <span id="fdrAnalyzeBtnText">AI วิเคราะห์รอยหัก</span>
                 </button>
 
@@ -1457,7 +1724,7 @@
 
             <!-- ========== FULLSCREEN ONLY: LEFT SERIES FILMSTRIP SELECTOR RAIL ========== -->
             <aside id="fullscreenSeriesRail" class="hidden w-[112px] shrink-0 bg-fuji-panel border-r border-fuji-border flex-col min-h-0 z-20">
-                <div class="px-2 py-2 border-b border-fuji-border flex items-center justify-between gap-1 shrink-0">
+                <div id="fsSeriesHeader" class="px-2 py-2 border-b border-fuji-border flex items-center justify-between gap-1 shrink-0">
                     <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1 truncate">
                         <i data-lucide="layers" class="w-3 h-3 text-fuji-cyan shrink-0"></i>
                         <span>SERIES</span>
@@ -1547,6 +1814,27 @@
                 </div>
             </main>
 
+            <!-- ========== MOBILE & IPAD PANEL SWITCHER BAR (< 1024px) ========== -->
+            <div id="mobileConsoleTabs" class="shrink-0 bg-fuji-panel border-y border-fuji-border px-2.5 py-1.5 items-center gap-1.5 z-20">
+                <button type="button" id="mobileTabStudy" onclick="setMobileConsoleTab('study')"
+                    class="fdr-btn active-cyan flex-1 min-w-0 py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">ซี่รี่ภาพ &amp; AI</span>
+                    <span id="mobileTabStudyBadge" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono leading-none shrink-0">0</span>
+                </button>
+                <button type="button" id="mobileTabQa" onclick="setMobileConsoleTab('qa')"
+                    class="fdr-btn flex-1 min-w-0 py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
+                    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">ปรับภาพ &amp; QA</span>
+                </button>
+                <button type="button" id="mobileQuickAddBtn" onclick="document.getElementById('fdrFileInput').click()"
+                    class="fdr-btn shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1"
+                    title="นำเข้าภาพ X-Ray เพิ่ม">
+                    <i data-lucide="plus" class="w-3.5 h-3.5 text-fuji-bright"></i>
+                    <span class="hidden min-[400px]:inline">ภาพ</span>
+                </button>
+            </div>
+
             <!-- ========== RIGHT ZONE: FUJIFILM CONSOLE QA TOOL RACK ========== -->
             <aside id="rightQaPanel" class="w-[248px] shrink-0 bg-fuji-panel border-l border-fuji-border flex flex-col min-h-0 overflow-y-auto fdr-scroll">
 
@@ -1563,6 +1851,8 @@
                         <span>ออกเต็มจอ</span>
                     </button>
                 </div>
+
+                <div id="rightQaSectionsWrap">
 
                 <!-- 1. Interactive Manipulation & Measurement Modes -->
                 <div class="p-3 border-b border-fuji-border">
@@ -1747,11 +2037,12 @@
                         </button>
                     </div>
                 </div>
+                </div>
             </aside>
         </div>
 
         <!-- Toast Feedback -->
-        <div id="fdrToastWrap" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-70 pointer-events-none space-y-2"></div>
+        <div id="fdrToastWrap" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-70 pointer-events-none space-y-2 max-w-[calc(100vw-2rem)]"></div>
     </div>
 
     <script>
@@ -2170,6 +2461,12 @@
             const fsList = document.getElementById('fsSeriesList');
             const fsCount = document.getElementById('fsSeriesCount');
             document.getElementById('studyCountBadge').textContent = `${state.studies.length} IMAGE${state.studies.length === 1 ? '' : 'S'}`;
+            const mBadge = document.getElementById('mobileTabStudyBadge');
+            if (mBadge) mBadge.textContent = String(state.studies.length);
+            const fsMobileTitle = document.getElementById('fsMobileSeriesTitle');
+            if (fsMobileTitle) {
+                fsMobileTitle.textContent = `SERIES ${state.studies.length ? (state.activeIndex + 1) : 0}/${state.studies.length}`;
+            }
             if (fsCount) {
                 fsCount.textContent = `${state.studies.length ? (state.activeIndex + 1) : 0}/${state.studies.length}`;
             }
@@ -3096,12 +3393,40 @@
             saveAndShareToFriend();
         }
 
+        function setMobileConsoleTab(tab) {
+            const app = document.getElementById('fdrApp');
+            if (!app) return;
+            const next = tab === 'qa' ? 'qa' : 'study';
+            app.setAttribute('data-mobile-tab', next);
+            document.getElementById('mobileTabStudy')?.classList.toggle('active-cyan', next === 'study');
+            document.getElementById('mobileTabQa')?.classList.toggle('active-cyan', next === 'qa');
+            requestAnimationFrame(() => resizeAndRender());
+        }
+
+        function toggleFsMobileQaDrawer(force = null) {
+            const app = document.getElementById('fdrApp');
+            const btn = document.getElementById('fsMobileQaToggleBtn');
+            const txt = document.getElementById('fsMobileQaToggleText');
+            if (!app) return;
+            const open = typeof force === 'boolean' ? force : !app.classList.contains('fs-mobile-qa-open');
+            app.classList.toggle('fs-mobile-qa-open', open);
+            btn?.classList.toggle('active-cyan', open);
+            if (txt) txt.textContent = open ? 'ซ่อนเครื่องมือ' : 'เครื่องมือ QA';
+            requestAnimationFrame(() => {
+                resizeAndRender();
+                setTimeout(resizeAndRender, 120);
+            });
+        }
+
         function toggleFdrFullscreen(force = null) {
             const app = document.getElementById('fdrApp');
             const btn = document.getElementById('fdrFullscreenBtn');
             const next = typeof force === 'boolean' ? force : !state.isFullscreen;
             state.isFullscreen = next;
             app.classList.toggle('fdr-fullscreen', next);
+            if (!next) {
+                toggleFsMobileQaDrawer(false);
+            }
             btn.classList.toggle('active-amber', next);
             btn.innerHTML = `<i data-lucide="${next ? 'minimize-2' : 'maximize-2'}" class="w-3.5 h-3.5 ${next ? 'text-white' : 'text-fuji-cyan'}"></i><span id="fdrFullscreenText" class="hidden sm:inline">${next ? 'ออกจากเต็มจอ' : 'เต็มจอ'}</span>`;
             lucide.createIcons();
@@ -3113,7 +3438,8 @@
             }
             requestAnimationFrame(() => {
                 resizeAndRender();
-                setTimeout(resizeAndRender, 120);
+                setTimeout(resizeAndRender, 140);
+                setTimeout(resizeAndRender, 320);
             });
         }
 
@@ -3567,6 +3893,10 @@
                         e.touches[0].clientX - e.touches[1].clientX,
                         e.touches[0].clientY - e.touches[1].clientY
                     );
+                    state.lastPinchMid = {
+                        x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+                        y: (e.touches[0].clientY + e.touches[1].clientY) / 2,
+                    };
                 }
             }, { passive: false });
 
@@ -3607,15 +3937,35 @@
                         e.touches[0].clientX - e.touches[1].clientX,
                         e.touches[0].clientY - e.touches[1].clientY
                     );
-                    const delta = (dist - state.lastPinchDist) * 0.005;
-                    if (Math.abs(delta) > 0.01) {
-                        adjustZoom(delta);
+                    const mid = {
+                        x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
+                        y: (e.touches[0].clientY + e.touches[1].clientY) / 2,
+                    };
+                    let changed = false;
+                    const delta = (dist - state.lastPinchDist) * 0.0055;
+                    if (Math.abs(delta) > 0.008) {
+                        state.zoom = Math.max(0.5, Math.min(4.0, +(state.zoom + delta).toFixed(2)));
                         state.lastPinchDist = dist;
+                        changed = true;
+                    }
+                    if (state.lastPinchMid) {
+                        const mdx = mid.x - state.lastPinchMid.x;
+                        const mdy = mid.y - state.lastPinchMid.y;
+                        if (Math.abs(mdx) > 0.5 || Math.abs(mdy) > 0.5) {
+                            state.panX += mdx;
+                            state.panY += mdy;
+                            state.lastPinchMid = mid;
+                            changed = true;
+                        }
+                    }
+                    if (changed) {
+                        updateHudText();
+                        scheduleRender();
                     }
                 }
             }, { passive: false });
 
-            canvas.addEventListener('touchend', () => {
+            const finishTouch = () => {
                 if (state.dragMode === 'ruler' && state.activeRuler) {
                     const r = state.activeRuler;
                     if (Math.hypot(r.x2 - r.x1, r.y2 - r.y1) > 0.01) state.rulers.push(r);
@@ -3629,7 +3979,10 @@
                 state.dragging = false;
                 state.dragMode = null;
                 state.lastPinchDist = null;
-            });
+                state.lastPinchMid = null;
+            };
+            canvas.addEventListener('touchend', finishTouch);
+            canvas.addEventListener('touchcancel', finishTouch);
         }
 
         // Touch-friendly range slider helper (auto-handles Horizontal & Vertical on iOS/iPad Safari)
@@ -3820,11 +4173,14 @@
                 document.getElementById('fdrBackHomeLink')?.classList.add('hidden');
                 document.getElementById('fdrDropZone')?.classList.add('hidden');
                 document.getElementById('btnNewStudy')?.classList.add('hidden');
+                document.getElementById('mobileQuickAddBtn')?.classList.add('hidden');
+                document.getElementById('fsMobileAddBtn')?.classList.add('hidden');
                 document.getElementById('fsAddImageWrap')?.classList.add('hidden');
                 document.getElementById('fdrSaveShareRow')?.classList.add('hidden');
                 document.getElementById('btnSaveQaRecord')?.classList.add('hidden');
                 document.getElementById('btnSendQaToChat')?.classList.add('hidden');
                 document.getElementById('fdrEmptyOverlay')?.removeAttribute('onclick');
+                setMobileConsoleTab('qa');
             }
             window.addEventListener('storage', (event) => {
                 if (event.key === 'bone_detect_settings_v1') {
@@ -3930,7 +4286,10 @@
                 }
             });
             window.addEventListener('resize', resizeAndRender);
-            window.addEventListener('orientationchange', () => setTimeout(resizeAndRender, 200));
+            window.addEventListener('orientationchange', () => {
+                setTimeout(resizeAndRender, 120);
+                setTimeout(resizeAndRender, 360);
+            });
             if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeAndRender);
             if (typeof ResizeObserver !== 'undefined') {
                 const wrapEl = document.getElementById('fdrCanvasWrap');
