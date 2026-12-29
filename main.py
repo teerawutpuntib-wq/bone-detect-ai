@@ -596,6 +596,10 @@ def init_database() -> None:
         if "last_seen_at" not in session_cols:
             conn.execute("ALTER TABLE sessions ADD COLUMN last_seen_at TEXT NOT NULL DEFAULT ''")
 
+        scan_cols = _get_table_columns(conn, "scan_records")
+        if "series_json" not in scan_cols:
+            conn.execute("ALTER TABLE scan_records ADD COLUMN series_json TEXT NOT NULL DEFAULT ''")
+
         conn.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_account_code ON users(account_code) WHERE account_code != ''"
         )
@@ -937,6 +941,15 @@ def _run_inference(
 
 def _serialize_record(row: Any) -> dict[str, Any]:
     preds = json.loads(row["predictions_json"])
+    raw_series = row["series_json"] if "series_json" in row.keys() and row["series_json"] else ""
+    series_items: list[dict[str, Any]] = []
+    if raw_series:
+        try:
+            parsed = json.loads(raw_series)
+            if isinstance(parsed, list):
+                series_items = parsed
+        except Exception:
+            series_items = []
     return {
         "id": row["id"],
         "user_id": row["user_id"],
@@ -951,6 +964,8 @@ def _serialize_record(row: Any) -> dict[str, Any]:
         "predictions": preds,
         "original_data_url": f"data:image/jpeg;base64,{row['original_image_b64']}",
         "annotated_data_url": f"data:image/jpeg;base64,{row['annotated_image_b64']}",
+        "series_items": series_items,
+        "series_count": max(1, len(series_items)),
         "created_at": row["created_at"],
     }
 
@@ -963,6 +978,15 @@ async def serve_frontend() -> FileResponse:
     if not index_path.is_file():
         raise HTTPException(status_code=404, detail="index.html not found.")
     return FileResponse(index_path)
+
+
+@app.get("/fujifilm", include_in_schema=False)
+@app.get("/fujifilm_viewer.html", include_in_schema=False)
+async def serve_fujifilm_viewer() -> FileResponse:
+    viewer_path = BASE_DIR / "fujifilm_viewer.html"
+    if not viewer_path.is_file():
+        raise HTTPException(status_code=404, detail="fujifilm_viewer.html not found.")
+    return FileResponse(viewer_path)
 
 
 @app.get("/health")
@@ -991,6 +1015,7 @@ async def predict(
     file: UploadFile = File(..., description="X-ray image file"),
     conf: float | None = Query(None, ge=0.0, le=1.0, description="Confidence threshold (defaults to system setting 0.30)"),
     iou: float = Query(0.45, ge=0.0, le=1.0, description="IoU threshold for NMS"),
+    save_history: bool = Query(False, description="Only save to scan_records when explicitly requested (default False)"),
     current_user: dict[str, Any] | None = Depends(get_optional_user),
 ) -> PredictionResponse:
     model: Any = model_state.get("model")
@@ -1022,7 +1047,7 @@ async def predict(
     )
 
     record_id: int | None = None
-    if current_user is not None:
+    if current_user is not None and save_history:
         max_conf = max((d.confidence for d in detections), default=0.0)
         preds_json = json.dumps([d.model_dump() for d in detections], ensure_ascii=False)
         with get_db_connection() as conn:
@@ -1634,7 +1659,52 @@ async def change_my_password(
     return {"status": "password_updated"}
 
 
-# ==================== USER HISTORY ENDPOINT ====================
+class SeriesImageItem(BaseModel):
+    filename: str = Field(default="xray_qa.jpg", max_length=240)
+    image_width: int = Field(default=800, ge=1, le=20000)
+    image_height: int = Field(default=800, ge=1, le=20000)
+    conf_used: float = Field(default=0.30, ge=0.0, le=1.0)
+    analyzed: bool = False
+    projection: str = Field(default="TIBIA / FIBULA", max_length=64)
+    marker: str = Field(default="R", max_length=8)
+    predictions: list[dict[str, Any]] = Field(default_factory=list)
+    annotated_data_url: str = Field(..., min_length=20)
+    original_data_url: str | None = None
+    qa: dict[str, Any] = Field(default_factory=dict)
+
+
+class SaveQaRecordRequest(BaseModel):
+    record_id: int | None = None
+    filename: str = Field(default="xray_qa.jpg", max_length=240)
+    image_width: int = Field(default=800, ge=1, le=20000)
+    image_height: int = Field(default=800, ge=1, le=20000)
+    conf_used: float = Field(default=0.30, ge=0.0, le=1.0)
+    predictions: list[dict[str, Any]] = Field(default_factory=list)
+    annotated_data_url: str = Field(..., min_length=20)
+    original_data_url: str | None = None
+    series_items: list[SeriesImageItem] | None = None
+    active_index: int = Field(default=0, ge=0)
+
+
+def _reencode_data_url_to_jpeg_b64(data_url: str, max_side: int = 1280, quality: int = 88) -> str:
+    raw = data_url.strip()
+    if "," in raw and raw.lower().startswith("data:"):
+        raw = raw.split(",", 1)[1]
+    try:
+        img_bytes = base64.b64decode(raw, validate=False)
+        with Image.open(io.BytesIO(img_bytes)) as img:
+            rgb = ImageOps.exif_transpose(img).convert("RGB")
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail="รูปแบบไฟล์ภาพผลวิเคราะห์ไม่ถูกต้อง") from exc
+
+    if max(rgb.size) > max_side:
+        rgb.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+    return base64.b64encode(buf.getvalue()).decode("utf-8")
+
+
+# ==================== USER HISTORY & QA SAVE ENDPOINTS ====================
 @app.get("/history")
 async def get_my_history(current_user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
     with get_db_connection() as conn:
@@ -1643,6 +1713,162 @@ async def get_my_history(current_user: dict[str, Any] = Depends(require_user)) -
             (current_user["id"],),
         ).fetchall()
     return {"records": [_serialize_record(r) for r in rows]}
+
+
+@app.delete("/history/{record_id}")
+async def delete_my_history_record(
+    record_id: int,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, str]:
+    with get_db_connection() as conn:
+        row = conn.execute("SELECT id, user_id FROM scan_records WHERE id = ?", (record_id,)).fetchone()
+        if row is None:
+            raise HTTPException(status_code=404, detail="ไม่พบประวัติผลตรวจที่ต้องการลบ")
+        if row["user_id"] != current_user["id"] and current_user.get("role") != "admin":
+            raise HTTPException(status_code=403, detail="ไม่มีสิทธิ์ลบรายการผลตรวจนี้")
+        conn.execute("DELETE FROM scan_records WHERE id = ?", (record_id,))
+        conn.commit()
+    return {"status": "deleted"}
+
+
+@app.post("/records/save-qa")
+async def save_qa_analysis_record(
+    payload: SaveQaRecordRequest,
+    current_user: dict[str, Any] = Depends(require_user),
+) -> dict[str, Any]:
+    """Save or update a full Fujifilm DR Series study (1 or more radiographs + per-image QA state & predictions)."""
+    serialized_series: list[dict[str, Any]] = []
+    if payload.series_items:
+        for item in payload.series_items[:30]:
+            ann_b64 = _reencode_data_url_to_jpeg_b64(item.annotated_data_url, max_side=1100, quality=84)
+            orig_b64 = (
+                _reencode_data_url_to_jpeg_b64(item.original_data_url, max_side=1024, quality=82)
+                if item.original_data_url
+                else ann_b64
+            )
+            serialized_series.append(
+                {
+                    "filename": (item.filename or "xray.jpg").strip()[:240],
+                    "image_width": item.image_width,
+                    "image_height": item.image_height,
+                    "conf_used": item.conf_used,
+                    "analyzed": bool(item.analyzed),
+                    "projection": (item.projection or "TIBIA / FIBULA").strip()[:64],
+                    "marker": "L" if str(item.marker).upper() == "L" else "R",
+                    "predictions": item.predictions or [],
+                    "original_data_url": f"data:image/jpeg;base64,{orig_b64}",
+                    "annotated_data_url": f"data:image/jpeg;base64,{ann_b64}",
+                    "qa": item.qa or {},
+                }
+            )
+
+    if serialized_series:
+        cover_idx = min(max(0, payload.active_index), len(serialized_series) - 1)
+        cover = serialized_series[cover_idx]
+        annotated_b64 = cover["annotated_data_url"].split(",", 1)[1]
+        original_b64 = cover["original_data_url"].split(",", 1)[1]
+        cover_width = int(cover["image_width"])
+        cover_height = int(cover["image_height"])
+        cover_conf = float(cover["conf_used"])
+        all_preds = [p for it in serialized_series for p in (it.get("predictions") or [])]
+        cover_preds = cover.get("predictions") or []
+        total_det_count = len(all_preds)
+        max_conf = max((float(p.get("confidence", 0.0)) for p in all_preds), default=0.0)
+        preds_json = json.dumps(cover_preds, ensure_ascii=False)
+        series_json = json.dumps(serialized_series, ensure_ascii=False)
+        if len(serialized_series) > 1:
+            clean_filename = (payload.filename or f"Series ({len(serialized_series)} ภาพ): {cover['filename']}").strip()[:240]
+        else:
+            clean_filename = (cover["filename"] or payload.filename or "xray_qa.jpg").strip()[:240]
+    else:
+        annotated_b64 = _reencode_data_url_to_jpeg_b64(payload.annotated_data_url, max_side=1280, quality=88)
+        original_b64 = (
+            _reencode_data_url_to_jpeg_b64(payload.original_data_url, max_side=1024, quality=85)
+            if payload.original_data_url
+            else annotated_b64
+        )
+        cover_width = payload.image_width
+        cover_height = payload.image_height
+        cover_conf = payload.conf_used
+        preds = payload.predictions or []
+        total_det_count = len(preds)
+        max_conf = max((float(p.get("confidence", 0.0)) for p in preds), default=0.0)
+        preds_json = json.dumps(preds, ensure_ascii=False)
+        series_json = ""
+        clean_filename = (payload.filename or "xray_qa.jpg").strip()[:240]
+
+    with get_db_connection() as conn:
+        saved_id: int | None = None
+        is_update = False
+        if payload.record_id is not None:
+            existing = conn.execute(
+                "SELECT id, user_id, original_image_b64 FROM scan_records WHERE id = ?",
+                (payload.record_id,),
+            ).fetchone()
+            if existing is not None and (
+                existing["user_id"] == current_user["id"] or current_user.get("role") == "admin"
+            ):
+                final_orig_b64 = original_b64 if (serialized_series or payload.original_data_url) else existing["original_image_b64"]
+                conn.execute(
+                    """
+                    UPDATE scan_records
+                    SET filename = ?, image_width = ?, image_height = ?, conf_used = ?,
+                        detection_count = ?, max_confidence = ?, predictions_json = ?,
+                        original_image_b64 = ?, annotated_image_b64 = ?, series_json = ?
+                    WHERE id = ?
+                    """,
+                    (
+                        clean_filename,
+                        cover_width,
+                        cover_height,
+                        cover_conf,
+                        total_det_count,
+                        max_conf,
+                        preds_json,
+                        final_orig_b64,
+                        annotated_b64,
+                        series_json,
+                        existing["id"],
+                    ),
+                )
+                conn.commit()
+                saved_id = int(existing["id"])
+                is_update = True
+
+        if saved_id is None:
+            saved_id = insert_returning_id(
+                conn,
+                """
+                INSERT INTO scan_records (
+                    user_id, filename, image_width, image_height,
+                    conf_used, detection_count, max_confidence,
+                    predictions_json, original_image_b64, annotated_image_b64, series_json, created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    current_user["id"],
+                    clean_filename,
+                    cover_width,
+                    cover_height,
+                    cover_conf,
+                    total_det_count,
+                    max_conf,
+                    preds_json,
+                    original_b64,
+                    annotated_b64,
+                    series_json,
+                    _utc_now_iso(),
+                ),
+            )
+            conn.commit()
+
+        saved_row = conn.execute("SELECT * FROM scan_records WHERE id = ?", (saved_id,)).fetchone()
+        if saved_row is None:
+            raise HTTPException(status_code=500, detail="ไม่สามารถอ่านข้อมูลผลวิเคราะห์ที่บันทึกได้")
+        serialized = _serialize_record(saved_row)
+
+    return {"status": "updated" if is_update else "saved", "record_id": saved_id, "record": serialized}
 
 
 # ==================== FRIENDS, CHAT & SCAN SHARING ENDPOINTS ====================

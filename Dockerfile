@@ -24,7 +24,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Bake lightweight ONNX model into the image so cold starts are fast (~2-3s)
 RUN curl -fsSL "$MODEL_URL" -o /app/best.onnx
 
-COPY main.py index.html ./
+COPY main.py index.html fujifilm_viewer.html ./
 
 RUN mkdir -p /app/data && chmod 777 /app/data
 

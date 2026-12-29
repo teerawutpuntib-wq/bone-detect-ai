@@ -263,6 +263,37 @@
             display: none !important;
         }
 
+        /* Embedded Fujifilm FDR Console Full-Bleed & Fullscreen Bridge */
+        body.fdr-console-active #festiveDecorLayer,
+        body.fdr-console-active #festiveMascotStage {
+            display: none !important;
+        }
+        @media (min-width: 1024px) {
+            body.fdr-console-active {
+                overflow: hidden;
+            }
+            body.fdr-console-active #mainAppShell {
+                height: 100dvh;
+                min-height: 0;
+                overflow: hidden;
+            }
+        }
+        #fdrEmbedContainer.fdr-embed-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 60 !important;
+            width: 100% !important;
+            height: 100% !important;
+            height: 100dvh !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+            border: none !important;
+        }
+        #fdrEmbedContainer.fdr-embed-fullscreen #fdrConsoleFrame {
+            height: 100% !important;
+            min-height: 100% !important;
+        }
+
         /* Scanning line animation during AI inference */
         @keyframes scanLine {
             0% { top: 0%; opacity: 0.2; }
@@ -301,7 +332,151 @@
             background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
         }
 
-        /* ==================== DARK THEME (ธีมมืด) ==================== */
+        /* ==================== 5 ACCENT COLOR PALETTES (Blue / Green / Orange / Red / Purple) ==================== */
+        :root,
+        html[data-accent="blue"] {
+            --accent-50: #F0F9FF;
+            --accent-100: #E0F2FE;
+            --accent-200: #BAE6FD;
+            --accent-300: #7DD3FC;
+            --accent-400: #38BDF8;
+            --accent-500: #0EA5E9;
+            --accent-600: #0284C7;
+            --accent-700: #0369A1;
+            --accent-800: #075985;
+            --accent-900: #1E3A8A;
+            --accent-rgb: 2, 132, 199;
+            --accent-light-rgb: 56, 189, 248;
+        }
+        html[data-accent="green"] {
+            --accent-50: #ECFDF5;
+            --accent-100: #D1FAE5;
+            --accent-200: #A7F3D0;
+            --accent-300: #6EE7B7;
+            --accent-400: #34D399;
+            --accent-500: #10B981;
+            --accent-600: #059669;
+            --accent-700: #047857;
+            --accent-800: #065F46;
+            --accent-900: #064E3B;
+            --accent-rgb: 5, 150, 105;
+            --accent-light-rgb: 52, 211, 153;
+        }
+        html[data-accent="orange"] {
+            --accent-50: #FFF7ED;
+            --accent-100: #FFEDD5;
+            --accent-200: #FED7AA;
+            --accent-300: #FDBA74;
+            --accent-400: #FB923C;
+            --accent-500: #F97316;
+            --accent-600: #EA580C;
+            --accent-700: #C2410C;
+            --accent-800: #9A3412;
+            --accent-900: #7C2D12;
+            --accent-rgb: 234, 88, 12;
+            --accent-light-rgb: 251, 146, 60;
+        }
+        html[data-accent="red"] {
+            --accent-50: #FEF2F2;
+            --accent-100: #FEE2E2;
+            --accent-200: #FECACA;
+            --accent-300: #FCA5A5;
+            --accent-400: #F87171;
+            --accent-500: #EF4444;
+            --accent-600: #DC2626;
+            --accent-700: #B91C1C;
+            --accent-800: #991B1B;
+            --accent-900: #7F1D1D;
+            --accent-rgb: 220, 38, 38;
+            --accent-light-rgb: 248, 113, 113;
+        }
+        html[data-accent="purple"] {
+            --accent-50: #F5F3FF;
+            --accent-100: #EDE9FE;
+            --accent-200: #DDD6FE;
+            --accent-300: #C4B5FD;
+            --accent-400: #A78BFA;
+            --accent-500: #8B5CF6;
+            --accent-600: #7C3AED;
+            --accent-700: #6D28D9;
+            --accent-800: #5B21B6;
+            --accent-900: #4C1D95;
+            --accent-rgb: 124, 58, 237;
+            --accent-light-rgb: 167, 139, 250;
+        }
+
+        /* Dynamic Accent Mapping across Buttons, Badges, Links, Sliders & Controls */
+        ::selection {
+            background-color: var(--accent-100);
+            color: var(--accent-900);
+        }
+        .medical-auth-bg {
+            background-color: var(--accent-50);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(var(--accent-rgb), 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(var(--accent-rgb), 0.10) 0px, transparent 50%),
+                linear-gradient(to right, rgba(var(--accent-rgb), 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(var(--accent-rgb), 0.04) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        }
+        .bg-medical-500:not(.theme-preview-fixed) { background-color: var(--accent-500) !important; }
+        .bg-medical-600:not(.theme-preview-fixed) { background-color: var(--accent-600) !important; }
+        .bg-medical-700:not(.theme-preview-fixed) { background-color: var(--accent-700) !important; }
+        .bg-medical-800:not(.theme-preview-fixed) { background-color: var(--accent-800) !important; }
+        .hover\:bg-medical-700:hover:not(.theme-preview-fixed) { background-color: var(--accent-700) !important; }
+        .hover\:bg-medical-800:hover:not(.theme-preview-fixed) { background-color: var(--accent-800) !important; }
+        .from-medical-600.to-medical-900:not(.theme-preview-fixed),
+        .from-medical-600.to-medical-800:not(.theme-preview-fixed),
+        .from-medical-500.to-medical-900:not(.theme-preview-fixed) {
+            background-image: linear-gradient(135deg, var(--accent-500) 0%, var(--accent-800) 100%) !important;
+        }
+        .hover\:from-medical-700.hover\:to-medical-900:hover:not(.theme-preview-fixed) {
+            background-image: linear-gradient(135deg, var(--accent-600) 0%, var(--accent-900) 100%) !important;
+        }
+        .text-medical-500:not(.theme-preview-fixed) { color: var(--accent-500) !important; }
+        .text-medical-600:not(.theme-preview-fixed) { color: var(--accent-600) !important; }
+        .text-medical-700:not(.theme-preview-fixed) { color: var(--accent-700) !important; }
+        .text-medical-800:not(.theme-preview-fixed) { color: var(--accent-800) !important; }
+        .text-medical-900:not(.theme-preview-fixed) { color: var(--accent-900) !important; }
+        .hover\:text-medical-700:hover { color: var(--accent-700) !important; }
+        .hover\:text-medical-800:hover { color: var(--accent-800) !important; }
+        .bg-sky-50:not(.theme-preview-fixed),
+        .bg-sky-50\/90:not(.theme-preview-fixed),
+        .bg-sky-50\/80:not(.theme-preview-fixed),
+        .bg-sky-50\/50:not(.theme-preview-fixed),
+        .bg-sky-50\/40:not(.theme-preview-fixed) {
+            background-color: var(--accent-50) !important;
+        }
+        .bg-sky-100:not(.theme-preview-fixed) {
+            background-color: var(--accent-100) !important;
+        }
+        .hover\:bg-sky-50:hover:not(.theme-preview-fixed) {
+            background-color: var(--accent-50) !important;
+        }
+        .hover\:bg-sky-100:hover:not(.theme-preview-fixed) {
+            background-color: var(--accent-100) !important;
+        }
+        .border-sky-100:not(.theme-preview-fixed) { border-color: var(--accent-100) !important; }
+        .border-sky-200:not(.theme-preview-fixed) { border-color: var(--accent-200) !important; }
+        .border-sky-300:not(.theme-preview-fixed) { border-color: var(--accent-300) !important; }
+        .hover\:border-sky-200:hover { border-color: var(--accent-200) !important; }
+        .hover\:border-medical-400:hover { border-color: var(--accent-400) !important; }
+        .hover\:border-medical-500:hover { border-color: var(--accent-500) !important; }
+        .focus\:border-medical-600:focus { border-color: var(--accent-600) !important; }
+        input[type="checkbox"] { accent-color: var(--accent-600); }
+        input[type="range"].medical-slider::-webkit-slider-thumb {
+            background-color: var(--accent-600) !important;
+            box-shadow: 0 2px 6px rgba(var(--accent-rgb), 0.42);
+        }
+        input[type="range"].medical-slider::-moz-range-thumb {
+            background-color: var(--accent-600) !important;
+        }
+        .scan-overlay-line {
+            background: linear-gradient(90deg, transparent, var(--accent-400), var(--accent-600), var(--accent-400), transparent);
+            box-shadow: 0 0 15px 3px rgba(var(--accent-light-rgb), 0.7);
+        }
+
+        /* ==================== DARK THEME (ธีมดำ) ==================== */
         html[data-theme="dark"] {
             color-scheme: dark;
         }
@@ -312,8 +487,8 @@
         html[data-theme="dark"] .medical-auth-bg {
             background-color: #0b1120;
             background-image:
-                radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.18) 0px, transparent 55%),
-                radial-gradient(at 100% 100%, rgba(79, 70, 229, 0.18) 0px, transparent 55%),
+                radial-gradient(at 0% 0%, rgba(var(--accent-light-rgb), 0.18) 0px, transparent 55%),
+                radial-gradient(at 100% 100%, rgba(var(--accent-rgb), 0.18) 0px, transparent 55%),
                 linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
         }
@@ -340,7 +515,7 @@
         html[data-theme="dark"] .bg-sky-50\/40:not(.theme-preview-fixed),
         html[data-theme="dark"] .bg-sky-50\/50:not(.theme-preview-fixed),
         html[data-theme="dark"] .bg-sky-100:not(.theme-preview-fixed) {
-            background-color: rgba(14, 165, 233, 0.16) !important;
+            background-color: rgba(var(--accent-light-rgb), 0.16) !important;
         }
         html[data-theme="dark"] .bg-emerald-50:not(.theme-preview-fixed),
         html[data-theme="dark"] .bg-emerald-50\/90:not(.theme-preview-fixed),
@@ -372,7 +547,7 @@
         html[data-theme="dark"] .border-sky-100:not(.theme-preview-fixed),
         html[data-theme="dark"] .border-sky-200:not(.theme-preview-fixed),
         html[data-theme="dark"] .border-sky-300:not(.theme-preview-fixed) {
-            border-color: rgba(56, 189, 248, 0.35) !important;
+            border-color: rgba(var(--accent-light-rgb), 0.38) !important;
         }
         html[data-theme="dark"] .border-rose-200:not(.theme-preview-fixed) {
             border-color: rgba(251, 113, 133, 0.35) !important;
@@ -401,10 +576,11 @@
         html[data-theme="dark"] .text-slate-400:not(.theme-preview-fixed) {
             color: #94a3b8 !important;
         }
-        html[data-theme="dark"] .text-medical-900:not(.theme-preview-fixed),
+        html[data-theme="dark"] .text-medical-600:not(.theme-preview-fixed),
+        html[data-theme="dark"] .text-medical-700:not(.theme-preview-fixed),
         html[data-theme="dark"] .text-medical-800:not(.theme-preview-fixed),
-        html[data-theme="dark"] .text-medical-700:not(.theme-preview-fixed) {
-            color: #7dd3fc !important;
+        html[data-theme="dark"] .text-medical-900:not(.theme-preview-fixed) {
+            color: var(--accent-300) !important;
         }
         html[data-theme="dark"] .text-indigo-800:not(.theme-preview-fixed),
         html[data-theme="dark"] .text-indigo-700:not(.theme-preview-fixed) {
@@ -440,118 +616,380 @@
         }
         html[data-theme="dark"] .hover\:bg-sky-50:hover,
         html[data-theme="dark"] .hover\:bg-sky-100:hover {
-            background-color: rgba(14, 165, 233, 0.25) !important;
+            background-color: rgba(var(--accent-light-rgb), 0.25) !important;
         }
         html[data-theme="dark"] input[type="range"].medical-slider::-webkit-slider-runnable-track {
             background: #334155;
         }
         html[data-theme="dark"] input[type="range"].medical-slider::-webkit-slider-thumb {
-            background-color: #38bdf8;
+            background-color: var(--accent-400) !important;
             border-color: #0f172a;
         }
         html[data-theme="dark"] #desktopNavBar button.bg-white,
         html[data-theme="dark"] #mobileNavBar button.bg-white {
-            background-color: #0284c7 !important;
+            background-color: var(--accent-600) !important;
             color: #ffffff !important;
-            border-color: #0284c7 !important;
+            border-color: var(--accent-600) !important;
         }
         html[data-theme="dark"] #changePasswordBtn {
-            background-color: #0284c7 !important;
+            background-color: var(--accent-600) !important;
         }
         html[data-theme="dark"] #changePasswordBtn:hover {
-            background-color: #0369a1 !important;
+            background-color: var(--accent-700) !important;
         }
 
-        /* ==================== CHRISTMAS FESTIVE THEME (ธีมคริสต์มาส) ==================== */
-        html[data-theme="christmas"] body {
-            background-color: #fdf6f6;
+        /* ==================== CREAM THEME (ธีมสีครีม) ==================== */
+        html[data-theme="cream"] {
+            color-scheme: light;
+        }
+        html[data-theme="cream"] body {
+            background-color: #F6F0E4;
+            color: #2C241B;
+        }
+        html[data-theme="cream"] .medical-auth-bg {
+            background-color: #F6F0E4;
             background-image:
-                radial-gradient(at 0% 0%, rgba(220, 38, 38, 0.08) 0px, transparent 48%),
-                radial-gradient(at 100% 0%, rgba(21, 128, 61, 0.09) 0px, transparent 48%),
-                radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.08) 0px, transparent 52%);
-            color: #1f2937;
+                radial-gradient(at 0% 0%, rgba(var(--accent-rgb), 0.12) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(180, 140, 80, 0.12) 0px, transparent 52%),
+                linear-gradient(to right, rgba(160, 130, 88, 0.06) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(160, 130, 88, 0.06) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+        }
+        html[data-theme="cream"] header,
+        html[data-theme="cream"] .bg-white:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-white\/95:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-white\/80:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-white\/70:not(.theme-preview-fixed) {
+            background-color: #FFFDF8 !important;
+        }
+        html[data-theme="cream"] .bg-slate-50:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-slate-50\/40:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-slate-50\/50:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-slate-50\/60:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-slate-50\/70:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-slate-50\/80:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-slate-50\/95:not(.theme-preview-fixed) {
+            background-color: #F4EDE0 !important;
+        }
+        html[data-theme="cream"] .bg-slate-100:not(.theme-preview-fixed) {
+            background-color: #EDE4D3 !important;
+        }
+        html[data-theme="cream"] .bg-sky-50:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-sky-50\/90:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-sky-50\/80:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-sky-50\/50:not(.theme-preview-fixed),
+        html[data-theme="cream"] .bg-sky-50\/40:not(.theme-preview-fixed) {
+            background-color: rgba(var(--accent-rgb), 0.09) !important;
+        }
+        html[data-theme="cream"] .bg-sky-100:not(.theme-preview-fixed) {
+            background-color: rgba(var(--accent-rgb), 0.16) !important;
+        }
+        html[data-theme="cream"] .border-slate-100:not(.theme-preview-fixed),
+        html[data-theme="cream"] .border-slate-200:not(.theme-preview-fixed),
+        html[data-theme="cream"] .border-slate-200\/90:not(.theme-preview-fixed),
+        html[data-theme="cream"] .border-slate-200\/80:not(.theme-preview-fixed),
+        html[data-theme="cream"] .border-slate-300:not(.theme-preview-fixed) {
+            border-color: #E2D6C1 !important;
+        }
+        html[data-theme="cream"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+        html[data-theme="cream"] .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #E8DEC9 !important;
+        }
+        html[data-theme="cream"] .text-slate-900:not(.theme-preview-fixed),
+        html[data-theme="cream"] .text-slate-800:not(.theme-preview-fixed) {
+            color: #2C241B !important;
+        }
+        html[data-theme="cream"] .text-slate-700:not(.theme-preview-fixed) {
+            color: #4A3F32 !important;
+        }
+        html[data-theme="cream"] .text-slate-600:not(.theme-preview-fixed) {
+            color: #6B5D4D !important;
+        }
+        html[data-theme="cream"] .text-slate-500:not(.theme-preview-fixed),
+        html[data-theme="cream"] .text-slate-400:not(.theme-preview-fixed) {
+            color: #857562 !important;
+        }
+        html[data-theme="cream"] input:not([type="checkbox"]):not([type="range"]),
+        html[data-theme="cream"] select,
+        html[data-theme="cream"] textarea {
+            background-color: #FFFBF2 !important;
+            color: #2C241B !important;
+            border-color: #D8C9AE !important;
+        }
+        html[data-theme="cream"] .hover\:bg-slate-50:hover,
+        html[data-theme="cream"] .hover\:bg-slate-50\/80:hover,
+        html[data-theme="cream"] .hover\:bg-slate-100:hover {
+            background-color: #ECE3D2 !important;
+        }
+        html[data-theme="cream"] .hover\:bg-sky-50:hover,
+        html[data-theme="cream"] .hover\:bg-sky-100:hover {
+            background-color: rgba(var(--accent-rgb), 0.16) !important;
+        }
+        html[data-theme="cream"] #desktopNavBar {
+            background-color: #EFE7D8 !important;
+            border-color: #DFD2BC !important;
+        }
+        html[data-theme="cream"] #mobileNavBar {
+            background-color: #FAF4E8 !important;
+            border-top-color: #E2D6C1 !important;
+        }
+        html[data-theme="cream"] .bg-white.rounded-2xl:not(.theme-preview-fixed) {
+            box-shadow: 0 3px 14px rgba(120, 95, 55, 0.06) !important;
+        }
+        html[data-theme="cream"] input[type="range"].medical-slider::-webkit-slider-runnable-track {
+            background: #E4D9C4;
+        }
+
+        /* ==================== CUTE CHRISTMAS THEME (🎄 คริสต์มาสน่ารัก — Signature Berry Red + Pine Green + Star Gold) ==================== */
+        html[data-theme="christmas"],
+        html[data-theme="christmas"][data-accent] {
+            color-scheme: light;
+            --accent-50: #FFF1F2;
+            --accent-100: #FFE4E6;
+            --accent-200: #FECDD3;
+            --accent-300: #FDA4AF;
+            --accent-400: #FB7185;
+            --accent-500: #F43F5E;
+            --accent-600: #E11D48;
+            --accent-700: #BE123C;
+            --accent-800: #9F1239;
+            --accent-900: #881337;
+            --accent-rgb: 225, 29, 72;
+            --accent-light-rgb: 251, 113, 133;
+        }
+        html[data-theme="christmas"] body {
+            background-color: #FFF5F7;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(244, 63, 94, 0.14) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.15) 0px, transparent 48%),
+                radial-gradient(at 50% 100%, rgba(251, 191, 36, 0.14) 0px, transparent 52%);
+            color: #3B1D26;
         }
         html[data-theme="christmas"] .medical-auth-bg {
-            background-color: #fef2f2;
+            background-color: #FFF5F7;
             background-image:
-                radial-gradient(at 0% 0%, rgba(220, 38, 38, 0.16) 0px, transparent 52%),
-                radial-gradient(at 100% 100%, rgba(21, 128, 61, 0.16) 0px, transparent 52%),
-                radial-gradient(at 50% 10%, rgba(251, 191, 36, 0.15) 0px, transparent 45%);
+                radial-gradient(at 0% 0%, rgba(244, 63, 94, 0.16) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(16, 185, 129, 0.16) 0px, transparent 52%),
+                radial-gradient(at 50% 15%, rgba(251, 191, 36, 0.18) 0px, transparent 46%);
         }
         html[data-theme="christmas"] header {
-            background: linear-gradient(180deg, #ffffff 0%, #fff8f8 100%) !important;
-            border-bottom-color: #fecaca !important;
+            background: linear-gradient(180deg, #FFFFFF 0%, #FFF7F9 100%) !important;
+            border-bottom-color: #FECDD3 !important;
         }
         html[data-theme="christmas"] header::before {
             content: '';
             display: block;
-            height: 4px;
+            height: 6px;
             width: 100%;
             background: repeating-linear-gradient(
                 -45deg,
-                #dc2626 0px,
-                #dc2626 14px,
-                #ffffff 14px,
-                #ffffff 22px,
-                #15803d 22px,
-                #15803d 36px,
-                #f59e0b 36px,
-                #f59e0b 42px
+                #E11D48 0px,
+                #E11D48 12px,
+                #FFFFFF 12px,
+                #FFFFFF 19px,
+                #10B981 19px,
+                #10B981 31px,
+                #FBBF24 31px,
+                #FBBF24 38px
             );
         }
-        html[data-theme="christmas"] .from-medical-600.to-medical-900,
-        html[data-theme="christmas"] .from-medical-600.to-medical-800,
-        html[data-theme="christmas"] .from-medical-500.to-medical-900 {
-            background-image: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
-        }
-        html[data-theme="christmas"] .bg-medical-600:not(.theme-preview-fixed),
-        html[data-theme="christmas"] .bg-medical-700:not(.theme-preview-fixed) {
-            background-color: #b91c1c !important;
-        }
-        html[data-theme="christmas"] .hover\:bg-medical-700:hover {
-            background-color: #991b1b !important;
-        }
-        html[data-theme="christmas"] .text-medical-600:not(.theme-preview-fixed),
-        html[data-theme="christmas"] .text-medical-700:not(.theme-preview-fixed),
-        html[data-theme="christmas"] .text-medical-800:not(.theme-preview-fixed) {
-            color: #b91c1c !important;
-        }
-        html[data-theme="christmas"] .bg-sky-50:not(.theme-preview-fixed),
-        html[data-theme="christmas"] .bg-sky-50\/90:not(.theme-preview-fixed),
-        html[data-theme="christmas"] .bg-sky-100:not(.theme-preview-fixed) {
-            background-color: #fef2f2 !important;
-        }
-        html[data-theme="christmas"] .border-sky-200:not(.theme-preview-fixed),
-        html[data-theme="christmas"] .border-sky-300:not(.theme-preview-fixed) {
-            border-color: #fecaca !important;
-        }
         html[data-theme="christmas"] #headerModelBadge {
-            background-color: #dcfce7 !important;
+            background-color: #DCFCE7 !important;
             color: #166534 !important;
-            border-color: #86efac !important;
+            border-color: #86EFAC !important;
+        }
+        html[data-theme="christmas"] #activeThemePill {
+            background: linear-gradient(135deg, #FFF1F2 0%, #DCFCE7 100%) !important;
+            color: #BE123C !important;
+            border-color: #FDA4AF !important;
+        }
+        html[data-theme="christmas"] .bg-white:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-white\/95:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-white\/80:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-white\/70:not(.theme-preview-fixed) {
+            background-color: #FFFFFF !important;
+        }
+        html[data-theme="christmas"] .bg-slate-50:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-slate-50\/40:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-slate-50\/50:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-slate-50\/60:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-slate-50\/70:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-slate-50\/80:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .bg-slate-50\/95:not(.theme-preview-fixed) {
+            background-color: #FFF3F5 !important;
+        }
+        html[data-theme="christmas"] .bg-slate-100:not(.theme-preview-fixed) {
+            background-color: #FFE4E9 !important;
+        }
+        html[data-theme="christmas"] .border-slate-100:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .border-slate-200:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .border-slate-200\/90:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .border-slate-200\/80:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .border-slate-300:not(.theme-preview-fixed) {
+            border-color: #FECDD3 !important;
+        }
+        html[data-theme="christmas"] .text-slate-900:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .text-slate-800:not(.theme-preview-fixed) {
+            color: #3B1D26 !important;
+        }
+        html[data-theme="christmas"] .text-slate-700:not(.theme-preview-fixed) {
+            color: #5E3542 !important;
+        }
+        html[data-theme="christmas"] .text-slate-600:not(.theme-preview-fixed) {
+            color: #7A4E5B !important;
+        }
+        html[data-theme="christmas"] .text-slate-500:not(.theme-preview-fixed),
+        html[data-theme="christmas"] .text-slate-400:not(.theme-preview-fixed) {
+            color: #9A6C7A !important;
         }
         html[data-theme="christmas"] #desktopNavBar {
-            background-color: #fef2f2 !important;
-            border-color: #fecaca !important;
+            background-color: #FFF0F3 !important;
+            border-color: #FECDD3 !important;
         }
         html[data-theme="christmas"] #mobileNavBar {
-            background-color: #fff5f5 !important;
-            border-top-color: #fecaca !important;
+            background-color: #FFF5F7 !important;
+            border-top-color: #FECDD3 !important;
         }
         html[data-theme="christmas"] .bg-white.rounded-2xl:not(.theme-preview-fixed) {
-            border-color: #fde2e2 !important;
-            box-shadow: 0 4px 16px rgba(185, 28, 28, 0.06) !important;
+            border-color: #FECDD3 !important;
+            box-shadow: 0 4px 18px rgba(225, 29, 72, 0.07) !important;
         }
         html[data-theme="christmas"] input[type="range"].medical-slider::-webkit-slider-runnable-track {
-            background: #dcfce7;
+            background: #DCFCE7;
         }
-        html[data-theme="christmas"] input[type="range"].medical-slider::-webkit-slider-thumb {
-            background-color: #dc2626;
-            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+        html[data-theme="christmas"] .font-choice-btn[aria-pressed="true"],
+        html[data-theme="christmas"] .lang-choice-btn[aria-pressed="true"] {
+            border-color: #10B981 !important;
+            background-color: rgba(16, 185, 129, 0.10) !important;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
         }
 
-        /* Christmas Snowfall Overlay */
-        #christmasSnowLayer {
+        /* ==================== CUTE SONGKRAN THEME (💦 สงกรานต์น่ารัก — Signature Splash Aqua + Dok Khun Gold + Lotus Pink) ==================== */
+        html[data-theme="songkran"],
+        html[data-theme="songkran"][data-accent] {
+            color-scheme: light;
+            --accent-50: #ECFEFF;
+            --accent-100: #CFFAFE;
+            --accent-200: #A5F3FC;
+            --accent-300: #67E8F9;
+            --accent-400: #22D3EE;
+            --accent-500: #06B6D4;
+            --accent-600: #0284C7;
+            --accent-700: #0369A1;
+            --accent-800: #075985;
+            --accent-900: #0C4A6E;
+            --accent-rgb: 6, 182, 212;
+            --accent-light-rgb: 34, 211, 238;
+        }
+        html[data-theme="songkran"] body {
+            background-color: #EFFBFF;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(34, 211, 238, 0.20) 0px, transparent 48%),
+                radial-gradient(at 100% 0%, rgba(250, 204, 21, 0.24) 0px, transparent 46%),
+                radial-gradient(at 50% 100%, rgba(244, 114, 182, 0.14) 0px, transparent 52%);
+            color: #0F354C;
+        }
+        html[data-theme="songkran"] .medical-auth-bg {
+            background-color: #EFFBFF;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.20) 0px, transparent 52%),
+                radial-gradient(at 100% 100%, rgba(250, 204, 21, 0.25) 0px, transparent 50%),
+                radial-gradient(at 50% 10%, rgba(244, 114, 182, 0.16) 0px, transparent 45%);
+        }
+        html[data-theme="songkran"] header {
+            background: linear-gradient(180deg, #FFFFFF 0%, #F2FCFF 100%) !important;
+            border-bottom-color: #BAE6FD !important;
+        }
+        html[data-theme="songkran"] header::before {
+            content: '';
+            display: block;
+            height: 6px;
+            width: 100%;
+            background: repeating-linear-gradient(
+                -45deg,
+                #22D3EE 0px,
+                #22D3EE 14px,
+                #FACC15 14px,
+                #FACC15 24px,
+                #F472B6 24px,
+                #F472B6 33px,
+                #34D399 33px,
+                #34D399 42px
+            );
+        }
+        html[data-theme="songkran"] #headerModelBadge {
+            background-color: #FEF9C3 !important;
+            color: #A16207 !important;
+            border-color: #FDE047 !important;
+        }
+        html[data-theme="songkran"] #activeThemePill {
+            background: linear-gradient(135deg, #E0F7FF 0%, #FEF9C3 55%, #FCE7F3 100%) !important;
+            color: #0369A1 !important;
+            border-color: #7DD3FC !important;
+        }
+        html[data-theme="songkran"] .bg-white:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-white\/95:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-white\/80:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-white\/70:not(.theme-preview-fixed) {
+            background-color: #FFFFFF !important;
+        }
+        html[data-theme="songkran"] .bg-slate-50:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-slate-50\/40:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-slate-50\/50:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-slate-50\/60:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-slate-50\/70:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-slate-50\/80:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .bg-slate-50\/95:not(.theme-preview-fixed) {
+            background-color: #ECFAFF !important;
+        }
+        html[data-theme="songkran"] .bg-slate-100:not(.theme-preview-fixed) {
+            background-color: #DFF5FF !important;
+        }
+        html[data-theme="songkran"] .border-slate-100:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .border-slate-200:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .border-slate-200\/90:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .border-slate-200\/80:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .border-slate-300:not(.theme-preview-fixed) {
+            border-color: #BAE6FD !important;
+        }
+        html[data-theme="songkran"] .text-slate-900:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .text-slate-800:not(.theme-preview-fixed) {
+            color: #0F354C !important;
+        }
+        html[data-theme="songkran"] .text-slate-700:not(.theme-preview-fixed) {
+            color: #254F69 !important;
+        }
+        html[data-theme="songkran"] .text-slate-600:not(.theme-preview-fixed) {
+            color: #3E6C87 !important;
+        }
+        html[data-theme="songkran"] .text-slate-500:not(.theme-preview-fixed),
+        html[data-theme="songkran"] .text-slate-400:not(.theme-preview-fixed) {
+            color: #5E8BA6 !important;
+        }
+        html[data-theme="songkran"] #desktopNavBar {
+            background-color: #E6F8FF !important;
+            border-color: #BAE6FD !important;
+        }
+        html[data-theme="songkran"] #mobileNavBar {
+            background-color: #F0FAFF !important;
+            border-top-color: #BAE6FD !important;
+        }
+        html[data-theme="songkran"] .bg-white.rounded-2xl:not(.theme-preview-fixed) {
+            border-color: #BAE6FD !important;
+            box-shadow: 0 4px 18px rgba(6, 182, 212, 0.09) !important;
+        }
+        html[data-theme="songkran"] input[type="range"].medical-slider::-webkit-slider-runnable-track {
+            background: #FEF08A;
+        }
+        html[data-theme="songkran"] .font-choice-btn[aria-pressed="true"],
+        html[data-theme="songkran"] .lang-choice-btn[aria-pressed="true"] {
+            border-color: #EC4899 !important;
+            background-color: rgba(244, 114, 182, 0.12) !important;
+            box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.18);
+        }
+
+        /* Cute Festive Floating Layer (Christmas Snowflakes / Songkran Splash & Dok Khun) */
+        #festiveDecorLayer {
             display: none;
             position: fixed;
             inset: 0;
@@ -559,35 +997,89 @@
             z-index: 45;
             overflow: hidden;
         }
-        html[data-theme="christmas"]:not([data-reduce-motion="true"]) #christmasSnowLayer {
+        html[data-theme="christmas"]:not([data-reduce-motion="true"]) #festiveDecorLayer,
+        html[data-theme="songkran"]:not([data-reduce-motion="true"]) #festiveDecorLayer {
             display: block;
         }
-        @keyframes snowFall {
+        @keyframes festiveFloat {
             0% {
-                transform: translate3d(0, -10vh, 0) rotate(0deg);
+                transform: translate3d(0, -10vh, 0) rotate(0deg) scale(0.95);
                 opacity: 0;
             }
-            10% {
-                opacity: var(--snow-opacity, 0.75);
+            12% {
+                opacity: var(--decor-opacity, 0.72);
             }
-            90% {
-                opacity: var(--snow-opacity, 0.75);
+            88% {
+                opacity: var(--decor-opacity, 0.72);
             }
             100% {
-                transform: translate3d(var(--snow-drift, 35px), 108vh, 0) rotate(360deg);
+                transform: translate3d(var(--decor-drift, 32px), 108vh, 0) rotate(320deg) scale(1.05);
                 opacity: 0;
             }
         }
-        .snowflake-particle {
+        .festive-particle {
             position: absolute;
             top: -8vh;
-            color: #dc2626;
-            text-shadow: 0 0 6px rgba(255, 255, 255, 0.95);
-            animation-name: snowFall;
+            text-shadow: 0 1px 6px rgba(255, 255, 255, 0.95);
+            animation-name: festiveFloat;
             animation-timing-function: linear;
             animation-iteration-count: infinite;
             user-select: none;
             will-change: transform;
+        }
+
+        /* Cute Non-Intrusive Festive Cartoon Mascots (100% click-through, hidden on <1200px & X-ray Console) */
+        #festiveMascotStage {
+            display: none;
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            user-select: none;
+            z-index: 25;
+            overflow: hidden;
+        }
+        html[data-theme="christmas"] #festiveMascotStage,
+        html[data-theme="songkran"] #festiveMascotStage {
+            display: block;
+        }
+        .festive-mascot-group {
+            display: none;
+        }
+        html[data-theme="christmas"] #mascotGroupChristmas {
+            display: block;
+        }
+        html[data-theme="songkran"] #mascotGroupSongkran {
+            display: block;
+        }
+        @media (max-width: 1199px) {
+            #festiveMascotStage {
+                display: none !important;
+            }
+        }
+        @keyframes mascotGentleBob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1.5deg); }
+        }
+        @keyframes mascotGentleBobAlt {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-5px) rotate(-1.5deg); }
+        }
+        .mascot-bob {
+            animation: mascotGentleBob 3.8s ease-in-out infinite;
+            filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.12));
+        }
+        .mascot-bob-alt {
+            animation: mascotGentleBobAlt 4.2s ease-in-out infinite;
+            filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.12));
+        }
+        .mascot-speech-pill {
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 1.2;
+            padding: 3px 8px;
+            border-radius: 999px;
+            white-space: nowrap;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
         }
 
         /* Reduce Motion Preference */
@@ -599,31 +1091,26 @@
             transition-duration: 0.001ms !important;
             scroll-behavior: auto !important;
         }
-        html[data-reduce-motion="true"] #christmasSnowLayer {
+        html[data-reduce-motion="true"] #festiveDecorLayer {
             display: none !important;
         }
 
-        /* Reliable active-state borders for Settings cards across all themes */
+        /* Reliable active-state borders for Settings cards across all themes & accents */
         .theme-choice-card[aria-pressed="true"],
+        .accent-choice-btn[aria-pressed="true"],
         .font-choice-btn[aria-pressed="true"],
         .lang-choice-btn[aria-pressed="true"] {
-            border-color: #0284c7 !important;
-            background-color: rgba(224, 242, 254, 0.45) !important;
-            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
-        }
-        .theme-choice-card[data-theme-choice="christmas"][aria-pressed="true"],
-        html[data-theme="christmas"] .font-choice-btn[aria-pressed="true"],
-        html[data-theme="christmas"] .lang-choice-btn[aria-pressed="true"] {
-            border-color: #dc2626 !important;
-            background-color: rgba(254, 226, 226, 0.55) !important;
-            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
+            border-color: var(--accent-600) !important;
+            background-color: rgba(var(--accent-rgb), 0.10) !important;
+            box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.16);
         }
         html[data-theme="dark"] .theme-choice-card[aria-pressed="true"],
+        html[data-theme="dark"] .accent-choice-btn[aria-pressed="true"],
         html[data-theme="dark"] .font-choice-btn[aria-pressed="true"],
         html[data-theme="dark"] .lang-choice-btn[aria-pressed="true"] {
-            border-color: #38bdf8 !important;
-            background-color: rgba(14, 165, 233, 0.16) !important;
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+            border-color: var(--accent-400) !important;
+            background-color: rgba(var(--accent-light-rgb), 0.16) !important;
+            box-shadow: 0 0 0 3px rgba(var(--accent-light-rgb), 0.20);
         }
         /* Keep header crisp & unclipped when user selects Large / Extra Large font sizes */
         html[data-font-size="lg"] #headerModelBadge,
@@ -634,14 +1121,19 @@
         }
     </style>
     <script>
-        /* Apply saved theme, font size, and motion preference before first paint to prevent FOUC */
+        /* Apply saved theme, accent, font size, and motion preference before first paint to prevent FOUC */
         (function() {
             try {
                 const raw = localStorage.getItem('bone_detect_settings_v1');
                 if (!raw) return;
                 const prefs = JSON.parse(raw);
-                if (prefs.theme && ['light', 'dark', 'christmas'].includes(prefs.theme)) {
+                const validThemes = ['light', 'dark', 'cream', 'christmas', 'songkran'];
+                const validAccents = ['blue', 'green', 'orange', 'red', 'purple'];
+                if (prefs.theme && validThemes.includes(prefs.theme)) {
                     document.documentElement.setAttribute('data-theme', prefs.theme);
+                }
+                if (prefs.accent && validAccents.includes(prefs.accent)) {
+                    document.documentElement.setAttribute('data-accent', prefs.accent);
                 }
                 const sizeMap = { sm: '14px', md: '16px', lg: '18px', xl: '20px' };
                 if (prefs.fontSize && sizeMap[prefs.fontSize]) {
@@ -660,8 +1152,202 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sky-100 selection:text-sky-900">
 
-    <!-- Christmas Snowfall Layer (Visible only in Christmas Theme) -->
-    <div id="christmasSnowLayer" aria-hidden="true"></div>
+    <!-- Cute Festive Floating Particles (Christmas Snowflakes / Songkran Water & Blossoms) -->
+    <div id="festiveDecorLayer" aria-hidden="true"></div>
+
+    <!-- Cute Non-Intrusive Festive Cartoon Mascots (Desktop margins only, 100% click-through, auto-hidden in X-ray Viewer) -->
+    <div id="festiveMascotStage" aria-hidden="true">
+        <!-- 🎄 CHRISTMAS CUTE CARTOON DUO: Chibi Santa (Bottom-Left) + Chibi Snowman (Bottom-Right) -->
+        <div id="mascotGroupChristmas" class="festive-mascot-group">
+            <!-- Bottom-Left: Kawaii Chibi Santa -->
+            <div class="fixed left-3 bottom-3 flex flex-col items-center">
+                <span class="mascot-speech-pill mb-1 border" style="background:#FFF1F2; border-color:#FDA4AF; color:#BE123C;">Ho Ho Ho! 🎄</span>
+                <svg class="mascot-bob w-[88px] h-[88px] 2xl:w-[104px] 2xl:h-[104px]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Soft snow shadow -->
+                    <ellipse cx="60" cy="112" rx="34" ry="5" fill="#FECDD3" fill-opacity="0.65"/>
+                    <!-- Cozy red coat body -->
+                    <path d="M32 90 C32 76 44 72 60 72 C76 72 88 76 88 90 L90 107 C90 110 86 112 60 112 C34 112 30 110 30 107 Z" fill="#E11D48" stroke="#9F1239" stroke-width="2"/>
+                    <!-- Coat white trim & belt -->
+                    <rect x="54" y="76" width="12" height="35" rx="5" fill="#FFFFFF"/>
+                    <rect x="31" y="92" width="58" height="7" rx="3" fill="#3B1D26"/>
+                    <rect x="52" y="90.5" width="16" height="10" rx="2.5" fill="#FBBF24" stroke="#B45309" stroke-width="1.6"/>
+                    <rect x="56" y="93" width="8" height="5" rx="1" fill="#3B1D26"/>
+                    <!-- Left waving arm with mini gift -->
+                    <path d="M34 84 Q20 78 22 68" stroke="#E11D48" stroke-width="9" stroke-linecap="round"/>
+                    <circle cx="21" cy="67" r="5" fill="#FFFFFF" stroke="#FDA4AF" stroke-width="1.5"/>
+                    <!-- Cute green gift box beside Santa -->
+                    <rect x="85" y="90" width="22" height="20" rx="4" fill="#10B981" stroke="#047857" stroke-width="1.8"/>
+                    <rect x="94" y="90" width="4" height="20" fill="#FBBF24"/>
+                    <rect x="85" y="98" width="22" height="4" fill="#FBBF24"/>
+                    <path d="M96 90 C92 84 87 86 91 90 M96 90 C100 84 105 86 101 90" stroke="#FBBF24" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Chibi head -->
+                    <circle cx="60" cy="56" r="26" fill="#FFE2CC" stroke="#F5B895" stroke-width="1.8"/>
+                    <!-- Fluffy white cloud beard -->
+                    <path d="M35 62 C33 73 41 82 50 81 C53 86 67 86 70 81 C79 82 87 73 85 62 C80 68 72 67 60 67 C48 67 40 68 35 62 Z" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.6"/>
+                    <!-- Santa Hat -->
+                    <path d="M33 46 C36 22 64 14 84 26 C92 31 97 38 96 46 C89 42 84 41 84 45 Z" fill="#E11D48" stroke="#9F1239" stroke-width="1.8" stroke-linejoin="round"/>
+                    <rect x="30" y="42" width="60" height="10" rx="5" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>
+                    <circle cx="96" cy="46" r="6.5" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>
+                    <!-- Big shiny kawaii eyes -->
+                    <circle cx="49" cy="56" r="4.2" fill="#2D1B22"/>
+                    <circle cx="47.5" cy="54.3" r="1.6" fill="#FFFFFF"/>
+                    <circle cx="50.6" cy="57.4" r="0.8" fill="#FFFFFF"/>
+                    <circle cx="71" cy="56" r="4.2" fill="#2D1B22"/>
+                    <circle cx="69.5" cy="54.3" r="1.6" fill="#FFFFFF"/>
+                    <circle cx="72.6" cy="57.4" r="0.8" fill="#FFFFFF"/>
+                    <!-- Rosy cheeks -->
+                    <ellipse cx="40.5" cy="61.5" rx="5" ry="3" fill="#FDA4AF" fill-opacity="0.8"/>
+                    <ellipse cx="79.5" cy="61.5" rx="5" ry="3" fill="#FDA4AF" fill-opacity="0.8"/>
+                    <!-- Cute button nose & happy smile -->
+                    <circle cx="60" cy="61" r="3" fill="#FB7185"/>
+                    <path d="M55 66 Q60 70 65 66" stroke="#9F1239" stroke-width="1.8" stroke-linecap="round"/>
+                    <!-- Tiny golden sparkle -->
+                    <path d="M22 30 L24 35 L29 37 L24 39 L22 44 L20 39 L15 37 L20 35 Z" fill="#FBBF24"/>
+                </svg>
+            </div>
+
+            <!-- Bottom-Right: Kawaii Chibi Snowman -->
+            <div class="fixed right-3 bottom-3 flex flex-col items-center">
+                <svg class="mascot-bob-alt w-[82px] h-[82px] 2xl:w-[96px] 2xl:h-[96px]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="60" cy="112" rx="30" ry="5" fill="#BAE6FD" fill-opacity="0.55"/>
+                    <!-- Twig arms -->
+                    <path d="M36 82 L18 70 M22 73 L17 65" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M84 82 L100 68" stroke="#92400E" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Glowing golden star held in hand -->
+                    <path d="M101 55 L103.5 61.5 L110.5 62 L105 66.5 L106.8 73 L101 69.2 L95.2 73 L97 66.5 L91.5 62 L98.5 61.5 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.2"/>
+                    <!-- Bottom snowball -->
+                    <circle cx="60" cy="89" r="23" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+                    <!-- Buttons -->
+                    <circle cx="60" cy="84" r="3" fill="#E11D48"/>
+                    <circle cx="60" cy="94" r="3" fill="#10B981"/>
+                    <!-- Head snowball -->
+                    <circle cx="60" cy="52" r="21" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="2"/>
+                    <!-- Cozy pine-green scarf -->
+                    <rect x="41" y="67" width="38" height="8" rx="4" fill="#10B981" stroke="#047857" stroke-width="1.5"/>
+                    <path d="M68 72 L75 88 L66 89 L62 73 Z" fill="#10B981" stroke="#047857" stroke-width="1.4"/>
+                    <line x1="65" y1="81" x2="73" y2="80" stroke="#FBBF24" stroke-width="2.5"/>
+                    <!-- Cute red knit beanie -->
+                    <path d="M40 42 C41 26 79 26 80 42 Z" fill="#E11D48" stroke="#9F1239" stroke-width="1.8"/>
+                    <rect x="38" y="39" width="44" height="7" rx="3.5" fill="#10B981" stroke="#047857" stroke-width="1.5"/>
+                    <circle cx="60" cy="24" r="6" fill="#FFFFFF" stroke="#FECDD3" stroke-width="1.5"/>
+                    <!-- Shiny kawaii eyes -->
+                    <circle cx="51" cy="52" r="3.8" fill="#1E293B"/>
+                    <circle cx="49.7" cy="50.6" r="1.4" fill="#FFFFFF"/>
+                    <circle cx="69" cy="52" r="3.8" fill="#1E293B"/>
+                    <circle cx="67.7" cy="50.6" r="1.4" fill="#FFFFFF"/>
+                    <!-- Rosy cheeks -->
+                    <ellipse cx="43.5" cy="57" rx="4.5" ry="2.6" fill="#FDA4AF" fill-opacity="0.8"/>
+                    <ellipse cx="76.5" cy="57" rx="4.5" ry="2.6" fill="#FDA4AF" fill-opacity="0.8"/>
+                    <!-- Cute carrot nose & smile -->
+                    <path d="M59 55 L69 57.5 L59 60 Z" fill="#F97316" stroke="#EA580C" stroke-width="1"/>
+                    <path d="M54 62 Q60 66 66 62" stroke="#475569" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- 💦 SONGKRAN CUTE CARTOON DUO: Kawaii Baby Thai Elephant (Bottom-Left) + Floral-Shirt Bear (Bottom-Right) -->
+        <div id="mascotGroupSongkran" class="festive-mascot-group">
+            <!-- Bottom-Left: Kawaii Baby Thai Songkran Elephant (น้องช้างเล่นน้ำสงกรานต์) -->
+            <div class="fixed left-3 bottom-3 flex flex-col items-center">
+                <span class="mascot-speech-pill mb-1 border" style="background:#FEFCE8; border-color:#FACC15; color:#0369A1;">สุขสันต์สงกรานต์! 💦</span>
+                <svg class="mascot-bob w-[92px] h-[92px] 2xl:w-[108px] 2xl:h-[108px]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="58" cy="112" rx="34" ry="5" fill="#7DD3FC" fill-opacity="0.5"/>
+                    <!-- Big floppy baby elephant ears -->
+                    <ellipse cx="27" cy="57" rx="17" ry="21" transform="rotate(-12 27 57)" fill="#7DD3FC" stroke="#0284C7" stroke-width="2"/>
+                    <ellipse cx="28" cy="58" rx="10" ry="13" transform="rotate(-12 28 58)" fill="#FBCFE8"/>
+                    <ellipse cx="89" cy="57" rx="17" ry="21" transform="rotate(12 89 57)" fill="#7DD3FC" stroke="#0284C7" stroke-width="2"/>
+                    <ellipse cx="88" cy="58" rx="10" ry="13" transform="rotate(12 88 58)" fill="#FBCFE8"/>
+                    <!-- Chubby body + Songkran Floral Shirt (เสื้อลายดอก) -->
+                    <path d="M35 84 C35 73 46 70 58 70 C70 70 81 73 81 84 L83 107 C83 111 76 112 58 112 C40 112 33 111 33 107 Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="1.8"/>
+                    <!-- Cute tiny flowers printed on Songkran shirt -->
+                    <circle cx="46" cy="88" r="3.2" fill="#F472B6"/>
+                    <circle cx="46" cy="88" r="1.2" fill="#FFFFFF"/>
+                    <circle cx="69" cy="86" r="3.2" fill="#34D399"/>
+                    <circle cx="69" cy="86" r="1.2" fill="#FFFFFF"/>
+                    <circle cx="58" cy="99" r="3.5" fill="#38BDF8"/>
+                    <circle cx="58" cy="99" r="1.3" fill="#FEF08A"/>
+                    <circle cx="44" cy="102" r="2.6" fill="#FB923C"/>
+                    <circle cx="72" cy="101" r="2.6" fill="#F472B6"/>
+                    <!-- Cute baby elephant feet -->
+                    <ellipse cx="44" cy="109" rx="9" ry="5.5" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.6"/>
+                    <ellipse cx="72" cy="109" rx="9" ry="5.5" fill="#BAE6FD" stroke="#0284C7" stroke-width="1.6"/>
+                    <!-- Round chibi elephant head -->
+                    <circle cx="58" cy="56" r="25" fill="#BAE6FD" stroke="#0284C7" stroke-width="2"/>
+                    <!-- Golden Dok Khun Flower tucked behind ear -->
+                    <g transform="translate(35, 34)">
+                        <ellipse cx="-6" cy="3" rx="5" ry="2.6" transform="rotate(-25 -6 3)" fill="#34D399"/>
+                        <circle cx="0" cy="-5" r="4" fill="#FACC15"/>
+                        <circle cx="5" cy="-1.5" r="4" fill="#FACC15"/>
+                        <circle cx="3" cy="4.5" r="4" fill="#FACC15"/>
+                        <circle cx="-3" cy="4.5" r="4" fill="#FACC15"/>
+                        <circle cx="-5" cy="-1.5" r="4" fill="#FACC15"/>
+                        <circle cx="0" cy="0" r="3" fill="#F97316"/>
+                    </g>
+                    <!-- Big shiny kawaii eyes -->
+                    <circle cx="47" cy="54" r="4.2" fill="#0F354C"/>
+                    <circle cx="45.6" cy="52.4" r="1.6" fill="#FFFFFF"/>
+                    <circle cx="48.5" cy="55.3" r="0.8" fill="#FFFFFF"/>
+                    <circle cx="69" cy="54" r="4.2" fill="#0F354C"/>
+                    <circle cx="67.6" cy="52.4" r="1.6" fill="#FFFFFF"/>
+                    <circle cx="70.5" cy="55.3" r="0.8" fill="#FFFFFF"/>
+                    <!-- Rosy cheeks -->
+                    <ellipse cx="39.5" cy="60.5" rx="4.8" ry="2.8" fill="#F9A8D4" fill-opacity="0.85"/>
+                    <ellipse cx="76.5" cy="60.5" rx="4.8" ry="2.8" fill="#F9A8D4" fill-opacity="0.85"/>
+                    <!-- Playful upturned baby trunk spraying sparkling water droplets -->
+                    <path d="M58 60 C58 72 72 74 83 66 C87 63 89 58 87 55" stroke="#7DD3FC" stroke-width="9" stroke-linecap="round"/>
+                    <path d="M58 60 C58 72 72 74 83 66 C87 63 89 58 87 55" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Sparkling Songkran water droplets -->
+                    <path d="M96 42 C96 42 101 48 101 51 C101 53.8 98.8 56 96 56 C93.2 56 91 53.8 91 51 C91 48 96 42 96 42 Z" fill="#22D3EE" stroke="#0284C7" stroke-width="1.3"/>
+                    <circle cx="107" cy="40" r="3.2" fill="#38BDF8" fill-opacity="0.85"/>
+                    <circle cx="106" cy="54" r="2.4" fill="#67E8F9"/>
+                    <path d="M90 32 L91.5 35.5 L95 37 L91.5 38.5 L90 42 L88.5 38.5 L85 37 L88.5 35.5 Z" fill="#FACC15"/>
+                </svg>
+            </div>
+
+            <!-- Bottom-Right: Kawaii Songkran Bear in Floral Shirt & Sunglasses holding Water Gun -->
+            <div class="fixed right-3 bottom-3 flex flex-col items-center">
+                <svg class="mascot-bob-alt w-[84px] h-[84px] 2xl:w-[98px] 2xl:h-[98px]" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <ellipse cx="62" cy="112" rx="30" ry="5" fill="#7DD3FC" fill-opacity="0.45"/>
+                    <!-- Round bear ears -->
+                    <circle cx="40" cy="36" r="10.5" fill="#F5C784" stroke="#B45309" stroke-width="1.8"/>
+                    <circle cx="40" cy="36" r="5.5" fill="#FBCFE8"/>
+                    <circle cx="84" cy="36" r="10.5" fill="#F5C784" stroke="#B45309" stroke-width="1.8"/>
+                    <circle cx="84" cy="36" r="5.5" fill="#FBCFE8"/>
+                    <!-- Cute aqua floral shirt body -->
+                    <path d="M38 86 C38 75 49 72 62 72 C75 72 86 75 86 86 L88 107 C88 110 80 112 62 112 C44 112 36 110 36 107 Z" fill="#38BDF8" stroke="#0369A1" stroke-width="1.8"/>
+                    <!-- Shirt tropical flowers -->
+                    <circle cx="51" cy="89" r="3.2" fill="#FACC15"/>
+                    <circle cx="74" cy="91" r="3.2" fill="#F472B6"/>
+                    <circle cx="63" cy="101" r="3.2" fill="#FFFFFF"/>
+                    <circle cx="63" cy="101" r="1.2" fill="#FACC15"/>
+                    <!-- Cute mini pastel water gun held on left -->
+                    <rect x="14" y="79" width="24" height="10" rx="4" fill="#F472B6" stroke="#BE185D" stroke-width="1.5"/>
+                    <rect x="24" y="88" width="7" height="10" rx="2.5" fill="#FACC15" stroke="#B45309" stroke-width="1.4"/>
+                    <rect x="17" y="74" width="13" height="6" rx="3" fill="#22D3EE" stroke="#0284C7" stroke-width="1.3"/>
+                    <circle cx="9" cy="81" r="2.6" fill="#38BDF8"/>
+                    <circle cx="5" cy="86" r="2" fill="#67E8F9"/>
+                    <!-- Bear chibi head -->
+                    <circle cx="62" cy="56" r="24" fill="#FDE0B6" stroke="#B45309" stroke-width="1.8"/>
+                    <!-- Cool pastel pink sunglasses perched on head -->
+                    <rect x="43" y="34" width="16" height="10" rx="4.5" fill="#38BDF8" stroke="#EC4899" stroke-width="2.2"/>
+                    <rect x="65" y="34" width="16" height="10" rx="4.5" fill="#38BDF8" stroke="#EC4899" stroke-width="2.2"/>
+                    <line x1="59" y1="39" x2="65" y2="39" stroke="#EC4899" stroke-width="2.2"/>
+                    <!-- Big shiny kawaii eyes -->
+                    <circle cx="52" cy="56" r="3.8" fill="#3B1D26"/>
+                    <circle cx="50.8" cy="54.6" r="1.4" fill="#FFFFFF"/>
+                    <circle cx="72" cy="56" r="3.8" fill="#3B1D26"/>
+                    <circle cx="70.8" cy="54.6" r="1.4" fill="#FFFFFF"/>
+                    <!-- Rosy cheeks -->
+                    <ellipse cx="44" cy="61.5" rx="4.5" ry="2.6" fill="#FDA4AF" fill-opacity="0.8"/>
+                    <ellipse cx="80" cy="61.5" rx="4.5" ry="2.6" fill="#FDA4AF" fill-opacity="0.8"/>
+                    <!-- Cute bear snout & smile -->
+                    <ellipse cx="62" cy="63.5" rx="8.5" ry="6.5" fill="#FFFBEB"/>
+                    <ellipse cx="62" cy="61" rx="3.2" ry="2.2" fill="#78350F"/>
+                    <path d="M58 65.5 Q60 68 62 65.5 Q64 68 66 65.5" stroke="#78350F" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+        </div>
+    </div>
 
     <!-- Toast Notification Container (Shared across Auth & Main App) -->
     <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -843,8 +1529,9 @@
         <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
             <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-6 h-14 sm:h-20 flex items-center justify-between gap-2 sm:gap-2.5">
                 <!-- Brand & Title -->
-                <div id="headerBrandBlock" class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-hidden">
-                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-medical-600 to-medical-900 flex items-center justify-center text-white shadow-md shadow-sky-600/20 shrink-0">
+                <div id="headerBrandBlock" class="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 overflow-visible">
+                    <div class="relative w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-medical-600 to-medical-900 flex items-center justify-center text-white shadow-md shadow-sky-600/20 shrink-0">
+                        <span id="brandFestiveSticker" class="hidden absolute -top-2 -right-2 text-sm leading-none drop-shadow-xs select-none pointer-events-none" aria-hidden="true">🎄</span>
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
                             <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
@@ -975,8 +1662,18 @@
         </header>
 
         <!-- ==================== VIEW 1: X-RAY WORKSPACE ==================== -->
-        <main id="workspaceView" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <main id="workspaceView" class="flex-1 w-full mx-auto p-0 flex flex-col min-h-0 overflow-hidden">
+            <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
+            <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0">
+                <iframe id="fdrConsoleFrame"
+                        src="/fujifilm?embed=1"
+                        onload="syncThemeToFdrFrame()"
+                        title="Fujifilm FDR Console Advance — Bone Detect AI Digital Radiography Viewer"
+                        class="w-full h-full min-h-[760px] lg:min-h-0 block border-0"></iframe>
+            </div>
+
+            <!-- Classic Bone Detect AI Workspace (Instant 1-Click Switch) -->
+            <div id="classicWorkspaceGrid" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
 
                 <!-- LEFT CONTROL PANEL (4 Columns) -->
                 <section class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
@@ -1784,112 +2481,250 @@
                 </button>
             </div>
 
-            <!-- 1. Website Theme Picker -->
-            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <!-- 1. Website Theme & Accent Color Pair Picker -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
                         <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
                             <i data-lucide="palette" class="w-5 h-5 text-medical-600"></i>
-                            <span data-i18n="settingsThemeTitle">ธีมเว็บไซต์ (Appearance &amp; Theme)</span>
+                            <span data-i18n="settingsThemeTitle">ธีมเว็บไซต์และคู่สี (Theme &amp; Accent Color)</span>
                         </h3>
-                        <p data-i18n="settingsThemeDesc" class="text-xs text-slate-500 mt-0.5">เลือกโทนสีของเว็บไซต์ที่สบายตาหรือเหมาะกับช่วงเทศกาล</p>
+                        <p data-i18n="settingsThemeDesc" class="text-xs text-slate-500 mt-0.5">เลือกธีมพื้นหลัง (ขาว / ดำ / ครีม / คริสต์มาส / สงกรานต์) และจับคู่สีหลัก 5 สีได้อิสระ</p>
                     </div>
-                    <span id="activeThemePill" class="px-2.5 py-1 rounded-full text-xs font-bold bg-sky-50 text-medical-700 border border-sky-200">ธีมสว่าง</span>
+                    <span id="activeThemePill" class="px-3 py-1 rounded-full text-xs font-bold bg-sky-50 text-medical-700 border border-sky-200">ธีมขาว • สีฟ้า</span>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Light Theme Card -->
+                <!-- Base Theme Grid (White / Dark / Cream / Christmas / Songkran) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <!-- White / Light Theme Card -->
                     <button type="button" data-theme-choice="light" onclick="setAppSetting('theme', 'light')"
-                        class="theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-4 transition-all hover:border-medical-500 focus:outline-none">
-                        <div class="theme-preview-fixed rounded-xl border border-slate-200 overflow-hidden mb-3 h-24 p-2.5 flex flex-col justify-between" style="background: #F8FAFC;">
-                            <div class="theme-preview-fixed flex items-center justify-between rounded-lg px-2 py-1" style="background: #FFFFFF; border: 1px solid #E2E8F0;">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded" style="background: #0284C7;"></span>
-                                    <span class="w-12 h-1.5 rounded-full" style="background: #0F172A;"></span>
+                        class="theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-3 transition-all hover:border-medical-500 focus:outline-none">
+                        <div class="theme-preview-fixed rounded-xl border border-slate-200 overflow-hidden mb-2.5 h-20 p-2 flex flex-col justify-between" style="background: #F8FAFC;">
+                            <div class="theme-preview-fixed flex items-center justify-between rounded-md px-1.5 py-1" style="background: #FFFFFF; border: 1px solid #E2E8F0;">
+                                <div class="flex items-center gap-1">
+                                    <span class="w-2.5 h-2.5 rounded-xs" style="background: var(--accent-600);"></span>
+                                    <span class="w-9 h-1.5 rounded-full" style="background: #0F172A;"></span>
                                 </div>
-                                <span class="w-8 h-2.5 rounded-full" style="background: #E0F2FE;"></span>
+                                <span class="w-6 h-2 rounded-full" style="background: var(--accent-100);"></span>
                             </div>
-                            <div class="grid grid-cols-3 gap-1.5">
-                                <div class="col-span-1 h-10 rounded-lg" style="background: #FFFFFF; border: 1px solid #E2E8F0;"></div>
-                                <div class="col-span-2 h-10 rounded-lg p-1.5 flex flex-col justify-between" style="background: #FFFFFF; border: 1px solid #E2E8F0;">
-                                    <span class="w-14 h-1.5 rounded-full" style="background: #0284C7;"></span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <div class="col-span-1 h-8 rounded-md" style="background: #FFFFFF; border: 1px solid #E2E8F0;"></div>
+                                <div class="col-span-2 h-8 rounded-md p-1.5 flex flex-col justify-between" style="background: #FFFFFF; border: 1px solid #E2E8F0;">
+                                    <span class="w-10 h-1.5 rounded-full" style="background: var(--accent-600);"></span>
                                     <span class="w-full h-1.5 rounded-full" style="background: #CBD5E1;"></span>
                                 </div>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span data-i18n="themeLightName" class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                                ☀️ ธีมสว่าง (Light)
-                            </span>
-                            <span class="theme-active-check hidden w-5 h-5 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
-                                <i data-lucide="check" class="w-3 h-3"></i>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span data-i18n="themeLightName" class="text-[13px] font-bold text-slate-900 truncate">☀️ ธีมขาว</span>
+                            <span class="theme-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
                             </span>
                         </div>
-                        <p data-i18n="themeLightDesc" class="text-xs text-slate-500 mt-1">โทนสีขาว-ฟ้าคลินิก สะอาดตา อ่านง่ายในที่สว่าง</p>
+                        <p data-i18n="themeLightDesc" class="text-[11px] text-slate-500 mt-1 leading-snug">ขาวสะอาดตา คมชัด อ่านง่ายในที่สว่าง</p>
                     </button>
 
                     <!-- Dark Theme Card -->
                     <button type="button" data-theme-choice="dark" onclick="setAppSetting('theme', 'dark')"
-                        class="theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-4 transition-all hover:border-medical-500 focus:outline-none">
-                        <div class="theme-preview-fixed rounded-xl border border-slate-700 overflow-hidden mb-3 h-24 p-2.5 flex flex-col justify-between" style="background: #0B1120;">
-                            <div class="theme-preview-fixed flex items-center justify-between rounded-lg px-2 py-1" style="background: #111827; border: 1px solid #334155;">
-                                <div class="flex items-center gap-1.5">
-                                    <span class="w-3 h-3 rounded" style="background: #38BDF8;"></span>
-                                    <span class="w-12 h-1.5 rounded-full" style="background: #F1F5F9;"></span>
+                        class="theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-3 transition-all hover:border-medical-500 focus:outline-none">
+                        <div class="theme-preview-fixed rounded-xl border border-slate-700 overflow-hidden mb-2.5 h-20 p-2 flex flex-col justify-between" style="background: #0B1120;">
+                            <div class="theme-preview-fixed flex items-center justify-between rounded-md px-1.5 py-1" style="background: #111827; border: 1px solid #334155;">
+                                <div class="flex items-center gap-1">
+                                    <span class="w-2.5 h-2.5 rounded-xs" style="background: var(--accent-400);"></span>
+                                    <span class="w-9 h-1.5 rounded-full" style="background: #F1F5F9;"></span>
                                 </div>
-                                <span class="w-8 h-2.5 rounded-full" style="background: #1E293B;"></span>
+                                <span class="w-6 h-2 rounded-full" style="background: #1E293B; border: 1px solid var(--accent-500);"></span>
                             </div>
-                            <div class="grid grid-cols-3 gap-1.5">
-                                <div class="col-span-1 h-10 rounded-lg" style="background: #1E293B; border: 1px solid #334155;"></div>
-                                <div class="col-span-2 h-10 rounded-lg p-1.5 flex flex-col justify-between" style="background: #111827; border: 1px solid #334155;">
-                                    <span class="w-14 h-1.5 rounded-full" style="background: #38BDF8;"></span>
+                            <div class="grid grid-cols-3 gap-1">
+                                <div class="col-span-1 h-8 rounded-md" style="background: #1E293B; border: 1px solid #334155;"></div>
+                                <div class="col-span-2 h-8 rounded-md p-1.5 flex flex-col justify-between" style="background: #111827; border: 1px solid #334155;">
+                                    <span class="w-10 h-1.5 rounded-full" style="background: var(--accent-400);"></span>
                                     <span class="w-full h-1.5 rounded-full" style="background: #475569;"></span>
                                 </div>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span data-i18n="themeDarkName" class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                                🌙 ธีมมืด (Dark Mode)
-                            </span>
-                            <span class="theme-active-check hidden w-5 h-5 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
-                                <i data-lucide="check" class="w-3 h-3"></i>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span data-i18n="themeDarkName" class="text-[13px] font-bold text-slate-900 truncate">🌙 ธีมดำ</span>
+                            <span class="theme-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
                             </span>
                         </div>
-                        <p data-i18n="themeDarkDesc" class="text-xs text-slate-500 mt-1">ลดแสงจ้า ถนอมสายตา เหมาะกับการดูฟิล์ม X-ray</p>
+                        <p data-i18n="themeDarkDesc" class="text-[11px] text-slate-500 mt-1 leading-snug">ลดแสงจ้า ถนอมสายตา เหมาะกับดูฟิล์ม</p>
                     </button>
 
-                    <!-- Christmas Theme Card -->
-                    <button type="button" data-theme-choice="christmas" onclick="setAppSetting('theme', 'christmas')"
-                        class="theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-4 transition-all hover:border-rose-500 focus:outline-none">
-                        <div class="theme-preview-fixed rounded-xl border border-rose-200 overflow-hidden mb-3 h-24 flex flex-col justify-between relative" style="background: linear-gradient(135deg, #FEF2F2 0%, #F0FDF4 100%);">
-                            <div class="h-1.5 w-full" style="background: repeating-linear-gradient(-45deg, #DC2626 0 8px, #FFFFFF 8px 13px, #15803D 13px 21px, #F59E0B 21px 25px);"></div>
-                            <div class="p-2 pt-1 flex flex-col justify-between flex-1">
-                                <div class="theme-preview-fixed flex items-center justify-between rounded-lg px-2 py-1" style="background: #FFFFFF; border: 1px solid #FECACA;">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="w-3 h-3 rounded" style="background: #DC2626;"></span>
-                                        <span class="w-12 h-1.5 rounded-full" style="background: #991B1B;"></span>
-                                    </div>
-                                    <span class="text-[9px] leading-none">🎄❄️</span>
+                    <!-- Cream Theme Card -->
+                    <button type="button" data-theme-choice="cream" onclick="setAppSetting('theme', 'cream')"
+                        class="theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-3 transition-all hover:border-medical-500 focus:outline-none">
+                        <div class="theme-preview-fixed rounded-xl overflow-hidden mb-2.5 h-20 p-2 flex flex-col justify-between" style="background: #F6F0E4; border: 1px solid #E2D6C1;">
+                            <div class="theme-preview-fixed flex items-center justify-between rounded-md px-1.5 py-1" style="background: #FFFDF8; border: 1px solid #E2D6C1;">
+                                <div class="flex items-center gap-1">
+                                    <span class="w-2.5 h-2.5 rounded-xs" style="background: var(--accent-600);"></span>
+                                    <span class="w-9 h-1.5 rounded-full" style="background: #2C241B;"></span>
                                 </div>
-                                <div class="grid grid-cols-3 gap-1.5 mt-1.5">
-                                    <div class="col-span-1 h-8 rounded-lg" style="background: #FFFFFF; border: 1px solid #BBF7D0;"></div>
-                                    <div class="col-span-2 h-8 rounded-lg p-1.5 flex flex-col justify-between" style="background: #FFFFFF; border: 1px solid #FECACA;">
-                                        <span class="w-14 h-1.5 rounded-full" style="background: #15803D;"></span>
-                                        <span class="w-full h-1.5 rounded-full" style="background: #FDE68A;"></span>
+                                <span class="w-6 h-2 rounded-full" style="background: #EFE7D8; border: 1px solid var(--accent-300);"></span>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1">
+                                <div class="col-span-1 h-8 rounded-md" style="background: #FFFDF8; border: 1px solid #E2D6C1;"></div>
+                                <div class="col-span-2 h-8 rounded-md p-1.5 flex flex-col justify-between" style="background: #FFFDF8; border: 1px solid #E2D6C1;">
+                                    <span class="w-10 h-1.5 rounded-full" style="background: var(--accent-600);"></span>
+                                    <span class="w-full h-1.5 rounded-full" style="background: #D8C9AE;"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span data-i18n="themeCreamName" class="text-[13px] font-bold text-slate-900 truncate">📜 ธีมสีครีม</span>
+                            <span class="theme-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                            </span>
+                        </div>
+                        <p data-i18n="themeCreamDesc" class="text-[11px] text-slate-500 mt-1 leading-snug">ครีมอุ่นละมุน อ่านสบายสายตายาวนาน</p>
+                    </button>
+
+                    <!-- Cute Christmas Theme Card (Signature Festival Palette) -->
+                    <button type="button" data-theme-choice="christmas" onclick="setAppSetting('theme', 'christmas')"
+                        class="theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-3 transition-all hover:border-medical-500 focus:outline-none">
+                        <div class="theme-preview-fixed rounded-xl overflow-hidden mb-2.5 h-20 flex flex-col justify-between" style="background: linear-gradient(135deg, #FFF1F2 0%, #ECFDF5 100%); border: 1px solid #FECDD3;">
+                            <div class="h-1.5 w-full shrink-0" style="background: repeating-linear-gradient(-45deg, #E11D48 0 7px, #FFFFFF 7px 11px, #10B981 11px 18px, #FBBF24 18px 22px);"></div>
+                            <div class="p-1.5 flex flex-col justify-between flex-1">
+                                <div class="theme-preview-fixed flex items-center justify-between rounded-md px-1.5 py-0.5" style="background: #FFFFFF; border: 1px solid #FECDD3;">
+                                    <div class="flex items-center gap-1">
+                                        <span class="w-2.5 h-2.5 rounded-xs" style="background: #E11D48;"></span>
+                                        <span class="w-7 h-1.5 rounded-full" style="background: #881337;"></span>
+                                    </div>
+                                    <span class="text-[9px] leading-none">🎅🎄❄️</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <div class="col-span-1 h-7 rounded-md flex items-center justify-center text-[10px]" style="background: #DCFCE7; border: 1px solid #86EFAC;">🎁</div>
+                                    <div class="col-span-2 h-7 rounded-md p-1 flex flex-col justify-between" style="background: #FFFFFF; border: 1px solid #FECDD3;">
+                                        <span class="w-9 h-1.5 rounded-full" style="background: #10B981;"></span>
+                                        <span class="w-full h-1.5 rounded-full" style="background: #FBBF24;"></span>
                                     </div>
                                 </div>
                             </div>
                         </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span data-i18n="themeChristmasName" class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                                🎄 เทศกาลคริสต์มาส (Christmas)
-                            </span>
-                            <span class="theme-active-check hidden w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shrink-0">
-                                <i data-lucide="check" class="w-3 h-3"></i>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span data-i18n="themeChristmasName" class="text-[13px] font-bold text-slate-900 truncate">🎄 คริสต์มาส</span>
+                            <span class="theme-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
                             </span>
                         </div>
-                        <p data-i18n="themeChristmasDesc" class="text-xs text-slate-500 mt-1">โทนแดง-เขียว-ทองอบอุ่น พร้อมเอฟเฟกต์หิมะโปรยปราย</p>
+                        <p data-i18n="themeChristmasDesc" class="text-[11px] text-slate-500 mt-1 leading-snug">แดงเบอร์รี่-เขียวสน-ทองดาว พร้อมหิมะน่ารัก</p>
                     </button>
+
+                    <!-- Cute Songkran Theme Card (Signature Festival Palette) -->
+                    <button type="button" data-theme-choice="songkran" onclick="setAppSetting('theme', 'songkran')"
+                        class="theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-3 transition-all hover:border-medical-500 focus:outline-none">
+                        <div class="theme-preview-fixed rounded-xl overflow-hidden mb-2.5 h-20 flex flex-col justify-between" style="background: linear-gradient(135deg, #E0F7FF 0%, #FEFCE8 55%, #FDF2F8 100%); border: 1px solid #BAE6FD;">
+                            <div class="h-1.5 w-full shrink-0" style="background: repeating-linear-gradient(-45deg, #22D3EE 0 8px, #FACC15 8px 14px, #F472B6 14px 19px, #34D399 19px 24px);"></div>
+                            <div class="p-1.5 flex flex-col justify-between flex-1">
+                                <div class="theme-preview-fixed flex items-center justify-between rounded-md px-1.5 py-0.5" style="background: #FFFFFF; border: 1px solid #BAE6FD;">
+                                    <div class="flex items-center gap-1">
+                                        <span class="w-2.5 h-2.5 rounded-xs" style="background: #0284C7;"></span>
+                                        <span class="w-7 h-1.5 rounded-full" style="background: #0369A1;"></span>
+                                    </div>
+                                    <span class="text-[9px] leading-none">💦🌼🌸</span>
+                                </div>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <div class="col-span-1 h-7 rounded-md flex items-center justify-center text-[10px]" style="background: #FEF9C3; border: 1px solid #FDE047;">🌼</div>
+                                    <div class="col-span-2 h-7 rounded-md p-1 flex flex-col justify-between" style="background: #FFFFFF; border: 1px solid #BAE6FD;">
+                                        <span class="w-9 h-1.5 rounded-full" style="background: #06B6D4;"></span>
+                                        <span class="w-full h-1.5 rounded-full" style="background: #F472B6;"></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span data-i18n="themeSongkranName" class="text-[13px] font-bold text-slate-900 truncate">💦 สงกรานต์</span>
+                            <span class="theme-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                            </span>
+                        </div>
+                        <p data-i18n="themeSongkranDesc" class="text-[11px] text-slate-500 mt-1 leading-snug">ฟ้าสายน้ำ-เหลืองดอกคูน-ชมพูบัว สดใสน่ารัก</p>
+                    </button>
+                </div>
+
+                <!-- Cute Signature Festival Note (Shown ONLY for Christmas / Songkran instead of Accent Picker) -->
+                <div id="festiveThemeNote" class="hidden pt-4 border-t border-slate-200">
+                    <div id="festiveThemeBanner" class="rounded-2xl border p-3.5 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span id="festiveNoteEmoji" class="theme-preview-fixed w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0 shadow-xs">🎄</span>
+                            <div class="min-w-0">
+                                <p id="festiveNoteTitle" class="text-xs sm:text-sm font-bold text-slate-900">ชุดสีพิเศษประจำเทศกาล</p>
+                                <p id="festiveNoteDesc" class="text-[11px] text-slate-600 mt-0.5">-</p>
+                            </div>
+                        </div>
+                        <div id="festivePaletteDots" class="flex items-center gap-1.5 shrink-0"></div>
+                    </div>
+                </div>
+
+                <!-- Accent Color Pair Picker (Shown ONLY for White / Dark / Cream themes) -->
+                <div id="accentPickerSection" class="pt-4 border-t border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                                <i data-lucide="swatch-book" class="w-4 h-4 text-medical-600"></i>
+                                <span data-i18n="settingsAccentTitle">เลือกคู่สีประจำธีม (Accent Color)</span>
+                            </h4>
+                            <p data-i18n="settingsAccentDesc" class="text-xs text-slate-500 mt-0.5">ปรับสีปุ่ม แถบเครื่องมือ และไฮไลต์ทั้งหมดให้เข้ากับธีมที่คุณเลือก</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+                        <button type="button" data-accent-choice="blue" onclick="setAppSetting('accent', 'blue')"
+                            class="accent-choice-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/70 transition-all text-left">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="theme-preview-fixed w-6 h-6 rounded-full shrink-0 shadow-xs ring-2 ring-white/80" style="background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%);"></span>
+                                <span data-i18n="accentBlue" class="text-xs font-bold text-slate-800 truncate">สีฟ้า</span>
+                            </div>
+                            <span class="accent-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" data-accent-choice="green" onclick="setAppSetting('accent', 'green')"
+                            class="accent-choice-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/70 transition-all text-left">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="theme-preview-fixed w-6 h-6 rounded-full shrink-0 shadow-xs ring-2 ring-white/80" style="background: linear-gradient(135deg, #34D399 0%, #059669 100%);"></span>
+                                <span data-i18n="accentGreen" class="text-xs font-bold text-slate-800 truncate">สีเขียว</span>
+                            </div>
+                            <span class="accent-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" data-accent-choice="orange" onclick="setAppSetting('accent', 'orange')"
+                            class="accent-choice-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/70 transition-all text-left">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="theme-preview-fixed w-6 h-6 rounded-full shrink-0 shadow-xs ring-2 ring-white/80" style="background: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);"></span>
+                                <span data-i18n="accentOrange" class="text-xs font-bold text-slate-800 truncate">สีส้ม</span>
+                            </div>
+                            <span class="accent-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" data-accent-choice="red" onclick="setAppSetting('accent', 'red')"
+                            class="accent-choice-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/70 transition-all text-left">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="theme-preview-fixed w-6 h-6 rounded-full shrink-0 shadow-xs ring-2 ring-white/80" style="background: linear-gradient(135deg, #F87171 0%, #DC2626 100%);"></span>
+                                <span data-i18n="accentRed" class="text-xs font-bold text-slate-800 truncate">สีแดง</span>
+                            </div>
+                            <span class="accent-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                            </span>
+                        </button>
+
+                        <button type="button" data-accent-choice="purple" onclick="setAppSetting('accent', 'purple')"
+                            class="accent-choice-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/70 transition-all text-left">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="theme-preview-fixed w-6 h-6 rounded-full shrink-0 shadow-xs ring-2 ring-white/80" style="background: linear-gradient(135deg, #A78BFA 0%, #7C3AED 100%);"></span>
+                                <span data-i18n="accentPurple" class="text-xs font-bold text-slate-800 truncate">สีม่วง</span>
+                            </div>
+                            <span class="accent-active-check hidden w-4 h-4 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0">
+                                <i data-lucide="check" class="w-2.5 h-2.5"></i>
+                            </span>
+                        </button>
+                    </div>
                 </div>
             </div>
 
@@ -2067,7 +2902,7 @@
                     <label class="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 cursor-pointer">
                         <div>
                             <span data-i18n="settingsMotionTitle" class="block text-sm font-bold text-slate-800">ลดแอนิเมชันและเอฟเฟกต์เคลื่อนไหว</span>
-                            <span data-i18n="settingsMotionDesc" class="block text-xs text-slate-500 mt-0.5">ปิดหิมะตกและลดการเคลื่อนไหวเพื่อความสบายตาหรือประหยัดแบตเตอรี่</span>
+                            <span data-i18n="settingsMotionDesc" class="block text-xs text-slate-500 mt-0.5">ลดการเคลื่อนไหวและเอฟเฟกต์แอนิเมชันเพื่อความสบายตาหรือประหยัดแบตเตอรี่</span>
                         </div>
                         <input type="checkbox" id="settingReduceMotionToggle" onchange="setAppSetting('reduceMotion', this.checked)"
                             class="w-5 h-5 rounded accent-sky-600 shrink-0 cursor-pointer">
@@ -2298,6 +3133,13 @@
                 </button>
             </div>
             <div class="p-5 space-y-4 overflow-y-auto">
+                <div id="quickSharePreviewWrap" class="hidden flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <img id="quickSharePreviewImg" src="" alt="Preview" class="w-16 h-16 rounded-lg object-contain bg-black border border-slate-300 shrink-0" />
+                    <div class="min-w-0 flex-1">
+                        <p id="quickSharePreviewName" class="text-xs font-bold text-slate-900 truncate">-</p>
+                        <p id="quickSharePreviewMeta" class="text-[11px] font-mono text-slate-500 mt-0.5 truncate">-</p>
+                    </div>
+                </div>
                 <div>
                     <label for="quickShareNoteInput" class="block text-xs font-bold text-slate-700 mb-1.5">ข้อความเพิ่มเติม (ไม่บังคับ)</label>
                     <input type="text" id="quickShareNoteInput" maxlength="500"
@@ -2312,20 +3154,31 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: SHARED SCAN DETAIL VIEWER ==================== -->
-    <div id="sharedScanDetailModal" onclick="if (event.target === this) closeSharedScanDetailModal()"
-        class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
-            <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                    <h3 id="sharedDetailTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">รายละเอียดผลการตรวจที่แชร์</h3>
-                    <p id="sharedDetailSubtitle" class="text-xs font-mono text-slate-500 truncate">-</p>
+    <!-- ==================== MODAL: SHARED SCAN FULLSCREEN INTERACTIVE VIEWER ==================== -->
+    <div id="sharedScanDetailModal"
+        class="hidden fixed inset-0 z-50 bg-[#090C10] flex flex-col w-full h-[100dvh]">
+        <div id="sharedDetailHeaderBar" class="shrink-0 px-3 sm:px-5 py-2.5 border-b border-slate-200 bg-white flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-lg bg-medical-600 text-white flex items-center justify-center shrink-0">
+                    <i data-lucide="scan-eye" class="w-4 h-4"></i>
                 </div>
-                <button type="button" onclick="closeSharedScanDetailModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 shrink-0">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
+                <div class="min-w-0">
+                    <h3 id="sharedDetailTitle" class="text-sm sm:text-base font-bold text-slate-900 truncate">ผลตรวจ X-ray แบบเต็มจอ</h3>
+                    <p id="sharedDetailSubtitle" class="text-[11px] font-mono text-slate-500 truncate">-</p>
+                </div>
             </div>
-            <div id="sharedDetailBody" class="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50/50"></div>
+            <button type="button" id="closeSharedDetailBtn" onclick="closeSharedScanDetailModal()"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs shrink-0 transition-colors"
+                title="ปิดหน้าต่างดูภาพเต็มจอ (Esc)">
+                <i data-lucide="x" class="w-4 h-4"></i>
+                <span>ปิดหน้าต่าง</span>
+            </button>
+        </div>
+        <div id="sharedDetailBody" class="flex-1 min-h-0 w-full relative bg-[#090C10]">
+            <iframe id="sharedFdrViewerFrame"
+                    src="about:blank"
+                    title="Shared Radiograph Interactive DR Viewer"
+                    class="w-full h-full block border-0"></iframe>
         </div>
     </div>
 
@@ -2511,6 +3364,7 @@
 
         const DEFAULT_APP_SETTINGS = {
             theme: 'light',
+            accent: 'blue',
             fontSize: 'md',
             language: 'th',
             defaultConfPct: 30,
@@ -2520,6 +3374,9 @@
             enableToasts: true,
             reduceMotion: false
         };
+
+        const VALID_THEMES = ['light', 'dark', 'cream', 'christmas', 'songkran'];
+        const VALID_ACCENTS = ['blue', 'green', 'orange', 'red', 'purple'];
 
         const FONT_SIZE_MAP = { sm: '14px', md: '16px', lg: '18px', xl: '20px' };
 
@@ -2547,17 +3404,30 @@
                 settingsTitle: 'การตั้งค่าทั่วไปของระบบ',
                 settingsSubtitle: 'ปรับแต่งธีมเว็บไซต์ ขนาดตัวอักษร ภาษา การแสดงผลภาพ X-ray และการแจ้งเตือนตามสไตล์การใช้งานของคุณ',
                 settingsResetBtn: 'คืนค่าเริ่มต้นทั้งหมด',
-                settingsThemeTitle: 'ธีมเว็บไซต์ (Appearance & Theme)',
-                settingsThemeDesc: 'เลือกโทนสีของเว็บไซต์ที่สบายตาหรือเหมาะกับช่วงเทศกาล',
-                themeLightName: '☀️ ธีมสว่าง (Light)',
-                themeLightDesc: 'โทนสีขาว-ฟ้าคลินิก สะอาดตา อ่านง่ายในที่สว่าง',
-                themeDarkName: '🌙 ธีมมืด (Dark Mode)',
-                themeDarkDesc: 'ลดแสงจ้า ถนอมสายตา เหมาะกับการดูฟิล์ม X-ray',
-                themeChristmasName: '🎄 เทศกาลคริสต์มาส (Christmas)',
-                themeChristmasDesc: 'โทนแดง-เขียว-ทองอบอุ่น พร้อมเอฟเฟกต์หิมะโปรยปราย',
-                themePill_light: 'ธีมสว่าง',
-                themePill_dark: 'ธีมมืด',
+                settingsThemeTitle: 'ธีมเว็บไซต์และคู่สี (Theme & Accent Color)',
+                settingsThemeDesc: 'เลือกธีมพื้นหลัง (ขาว / ดำ / ครีม / คริสต์มาส / สงกรานต์) และจับคู่สีหลัก 5 สีได้อิสระ',
+                themeLightName: '☀️ ธีมขาว',
+                themeLightDesc: 'ขาวสะอาดตา คมชัด อ่านง่ายในที่สว่าง',
+                themeDarkName: '🌙 ธีมดำ',
+                themeDarkDesc: 'ลดแสงจ้า ถนอมสายตา เหมาะกับดูฟิล์ม',
+                themeCreamName: '📜 ธีมสีครีม',
+                themeCreamDesc: 'ครีมอุ่นละมุน อ่านสบายสายตายาวนาน',
+                themeChristmasName: '🎄 คริสต์มาส',
+                themeChristmasDesc: 'แดงเบอร์รี่-เขียวสน-ทองดาว พร้อมหิมะน่ารัก',
+                themeSongkranName: '💦 สงกรานต์',
+                themeSongkranDesc: 'ฟ้าสายน้ำ-เหลืองดอกคูน-ชมพูบัว สดใสน่ารัก',
+                themePill_light: 'ธีมขาว',
+                themePill_dark: 'ธีมดำ',
+                themePill_cream: 'ธีมสีครีม',
                 themePill_christmas: '🎄 คริสต์มาส',
+                themePill_songkran: '💦 สงกรานต์',
+                settingsAccentTitle: 'เลือกคู่สีประจำธีม (Accent Color)',
+                settingsAccentDesc: 'ปรับสีปุ่ม แถบเครื่องมือ และไฮไลต์ทั้งหมดให้เข้ากับธีมที่คุณเลือก',
+                accentBlue: 'สีฟ้า',
+                accentGreen: 'สีเขียว',
+                accentOrange: 'สีส้ม',
+                accentRed: 'สีแดง',
+                accentPurple: 'สีม่วง',
                 settingsFontTitle: 'ขนาดตัวอักษร (Font Size)',
                 settingsFontDesc: 'ปรับขนาดข้อความทั้งเว็บไซต์ให้อ่านง่ายตามความถนัด',
                 fontSmall: 'เล็ก',
@@ -2585,7 +3455,7 @@
                 settingsToastsTitle: 'เปิดการแจ้งเตือนแบบป๊อปอัพ (Toast)',
                 settingsToastsDesc: 'แสดงข้อความสถานะมุมขวาล่างเมื่อบันทึกหรือวิเคราะห์สำเร็จ',
                 settingsMotionTitle: 'ลดแอนิเมชันและเอฟเฟกต์เคลื่อนไหว',
-                settingsMotionDesc: 'ปิดหิมะตกและลดการเคลื่อนไหวเพื่อความสบายตาหรือประหยัดแบตเตอรี่',
+                settingsMotionDesc: 'ลดการเคลื่อนไหวและเอฟเฟกต์แอนิเมชันเพื่อความสบายตาหรือประหยัดแบตเตอรี่',
                 wsCardUpload: '1. นำเข้าภาพเอกซเรย์ (X-Ray Input)',
                 wsCardParams: '2. ตั้งค่าเกณฑ์การตรวจจับ (AI Parameters)',
                 wsAnalyzeBtn: 'วิเคราะห์ภาพ X-ray',
@@ -2615,17 +3485,30 @@
                 settingsTitle: 'General Settings',
                 settingsSubtitle: 'Customize website theme, font size, interface language, X-ray viewer defaults, and notifications',
                 settingsResetBtn: 'Reset All to Default',
-                settingsThemeTitle: 'Appearance & Theme',
-                settingsThemeDesc: 'Choose a visual theme comfortable for your eyes or celebrate the holiday season',
-                themeLightName: '☀️ Light Medical',
-                themeLightDesc: 'Clean clinical white & sky-blue palette for bright environments',
-                themeDarkName: '🌙 Dark Mode',
-                themeDarkDesc: 'Low-glare dark workspace ideal for reading radiographs in dim rooms',
-                themeChristmasName: '🎄 Christmas Festive',
-                themeChristmasDesc: 'Warm crimson, evergreen & gold accents with gentle falling snow',
-                themePill_light: 'Light Theme',
-                themePill_dark: 'Dark Mode',
+                settingsThemeTitle: 'Theme & Accent Color',
+                settingsThemeDesc: 'Choose a base theme (White / Dark / Cream / Christmas / Songkran) paired with any of 5 accent colors',
+                themeLightName: '☀️ White',
+                themeLightDesc: 'Clean crisp white for bright clinical spaces',
+                themeDarkName: '🌙 Dark',
+                themeDarkDesc: 'Low-glare dark workspace for radiographs',
+                themeCreamName: '📜 Cream',
+                themeCreamDesc: 'Warm ivory cream for long reading sessions',
+                themeChristmasName: '🎄 Christmas',
+                themeChristmasDesc: 'Cozy pastel snow & cute holiday flakes',
+                themeSongkranName: '💦 Songkran',
+                themeSongkranDesc: 'Cute tropical splashes & golden blossoms',
+                themePill_light: 'White',
+                themePill_dark: 'Dark',
+                themePill_cream: 'Cream',
                 themePill_christmas: '🎄 Christmas',
+                themePill_songkran: '💦 Songkran',
+                settingsAccentTitle: 'Accent Color Pair',
+                settingsAccentDesc: 'Customize buttons, active tools, sliders, and highlights for your chosen theme',
+                accentBlue: 'Blue',
+                accentGreen: 'Green',
+                accentOrange: 'Orange',
+                accentRed: 'Red',
+                accentPurple: 'Purple',
                 settingsFontTitle: 'Font Size',
                 settingsFontDesc: 'Adjust text scale across the entire application for comfortable reading',
                 fontSmall: 'Small',
@@ -2653,7 +3536,7 @@
                 settingsToastsTitle: 'Enable Toast Notifications',
                 settingsToastsDesc: 'Show bottom-right status banners when saving or completing analysis',
                 settingsMotionTitle: 'Reduce Motion & Animations',
-                settingsMotionDesc: 'Disable snowfall particles and minimize UI animations for comfort',
+                settingsMotionDesc: 'Minimize UI animations and transition effects for visual comfort',
                 wsCardUpload: '1. Upload Radiograph (X-Ray Input)',
                 wsCardParams: '2. Detection Threshold & Radiographic Tools',
                 wsAnalyzeBtn: 'Analyze X-Ray',
@@ -3022,6 +3905,7 @@
             state.token = token;
             state.currentUser = user;
             safeStorageSet(AUTH_TOKEN_KEY, token);
+            syncAuthToFdrFrame();
 
             syncHeaderUserProfile(user);
             const navAdminBtn = document.getElementById('navAdminBtn');
@@ -3058,6 +3942,9 @@
             if (state.isFullscreenViewer) {
                 toggleViewerFullscreen(false);
             }
+            if (state.isFdrEmbedFullscreen) {
+                setFdrEmbedFullscreen(false, true);
+            }
             stopPresenceHeartbeat();
             stopAdminPolling();
             try {
@@ -3073,6 +3960,8 @@
 
             state.token = '';
             state.currentUser = null;
+            syncAuthToFdrFrame();
+            syncFdrBodyClass();
             state.adminOverview = null;
             state.friendsData = null;
             state.activeChatFriendId = null;
@@ -3170,6 +4059,10 @@
             if (view !== 'workspace' && state.isFullscreenViewer) {
                 toggleViewerFullscreen(false);
             }
+            if (view !== 'workspace' && state.isFdrEmbedFullscreen) {
+                setFdrEmbedFullscreen(false, true);
+            }
+            syncFdrBodyClass();
             if (view !== 'friends') {
                 stopChatPolling();
             }
@@ -3244,6 +4137,7 @@
         // ==================== INITIALIZATION ====================
         window.addEventListener('DOMContentLoaded', async () => {
             loadAppSettings();
+            initWorkspaceMode();
             setupSettingsHandlers();
             setupUploadHandlers();
             setupCanvasPanHandlers();
@@ -3802,10 +4696,59 @@
                 return;
             }
             const baseName = state.uploadedFileName ? state.uploadedFileName.replace(/\.[^.]+$/, '') : 'xray';
-            const canvas = document.getElementById('xrayCanvas');
+            const srcCanvas = document.getElementById('xrayCanvas');
+            const expCanvas = document.createElement('canvas');
+            expCanvas.width = srcCanvas.width;
+            expCanvas.height = srcCanvas.height;
+            const ectx = expCanvas.getContext('2d');
+            ectx.fillStyle = '#090D16';
+            ectx.fillRect(0, 0, expCanvas.width, expCanvas.height);
+            ectx.drawImage(srcCanvas, 0, 0);
+
+            if (appSettings.showXrayHud) {
+                const lines = [
+                    'MODALITY: DX / CR RADIOGRAPH',
+                    document.getElementById('hudImageDim')?.textContent || 'RES: - px',
+                    document.getElementById('hudFilterState')?.textContent || 'FILTER: STANDARD',
+                ];
+                ectx.save();
+                ectx.font = '600 11px Inter, monospace';
+                const maxW = Math.max(...lines.map(l => ectx.measureText(l).width));
+                const boxW = maxW + 20;
+                const boxH = lines.length * 16 + 14;
+                ectx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                ectx.strokeStyle = 'rgba(30, 41, 59, 0.9)';
+                ectx.lineWidth = 1;
+                ectx.beginPath();
+                ectx.roundRect(12, 12, boxW, boxH, 8);
+                ectx.fill();
+                ectx.stroke();
+
+                ectx.fillStyle = 'rgba(125, 211, 252, 0.92)';
+                ectx.textBaseline = 'top';
+                lines.forEach((line, idx) => {
+                    ectx.fillText(line, 22, 19 + idx * 16);
+                });
+
+                // Top-Right R Marker
+                const marker = document.getElementById('xrayMarkerOverlay')?.textContent?.trim() || 'R';
+                ectx.font = '700 16px Inter, monospace';
+                const mw = Math.max(32, ectx.measureText(marker).width + 18);
+                ectx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                ectx.beginPath();
+                ectx.roundRect(expCanvas.width - 12 - mw, 12, mw, 30, 6);
+                ectx.fill();
+                ectx.stroke();
+                ectx.fillStyle = '#E2E8F0';
+                ectx.textAlign = 'center';
+                ectx.textBaseline = 'middle';
+                ectx.fillText(marker, expCanvas.width - 12 - mw / 2, 27);
+                ectx.restore();
+            }
+
             const a = document.createElement('a');
-            a.href = canvas.toDataURL('image/png');
-            a.download = `${baseName}_detected.png`;
+            a.href = expCanvas.toDataURL('image/png');
+            a.download = `${baseName}_detected${appSettings.showXrayHud ? '_dicom' : ''}.png`;
             document.body.appendChild(a);
             a.click();
             a.remove();
@@ -4361,38 +5304,88 @@
         }
 
         // ==================== SHARED RECORD CARD RENDERER ====================
+        function openRecordForEditInWorkspace(record) {
+            if (!record) return;
+            state.pendingEditRecord = record;
+            switchAppView('workspace');
+            const dispatchEdit = () => {
+                const frame = document.getElementById('fdrConsoleFrame');
+                if (!frame || !state.pendingEditRecord) return;
+                try {
+                    frame.contentWindow?.postMessage(
+                        {
+                            type: 'fdr-load-study-for-edit',
+                            record: state.pendingEditRecord,
+                            theme: appSettings.theme,
+                            accent: appSettings.accent,
+                        },
+                        window.location.origin
+                    );
+                    state.pendingEditRecord = null;
+                } catch { /* wait for fdr-console-ready */ }
+            };
+            requestAnimationFrame(() => setTimeout(dispatchEdit, 60));
+        }
+
+        async function deleteMyHistoryRecord(recordId) {
+            if (!confirm('ยืนยันการลบประวัติผลตรวจนี้หรือไม่?')) return;
+            try {
+                const res = await fetch(`${API_BASE_URL}/history/${recordId}`, {
+                    method: 'DELETE',
+                    headers: authHeaders()
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'ลบรายการไม่สำเร็จ');
+                showToast('ลบประวัติผลตรวจเรียบร้อยแล้ว', 'info');
+                loadMyHistory();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
         function buildScanRecordCard(record, canDelete = false) {
             const card = document.createElement('div');
             card.className = 'bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden';
 
-            const preds = Array.isArray(record.predictions) ? record.predictions : [];
-            const hasFracture = preds.length > 0;
-            const maxPct = preds.length > 0 ? Math.round(Math.max(...preds.map(p => p.confidence)) * 100) : 0;
+            const seriesItems = Array.isArray(record.series_items) && record.series_items.length > 0
+                ? record.series_items
+                : null;
+            const seriesCount = seriesItems ? seriesItems.length : 1;
+            const initialPreds = Array.isArray(record.predictions) ? record.predictions : [];
+            const totalDetections = Number(record.count ?? initialPreds.length);
+            const hasFracture = totalDetections > 0;
+            const maxPct = record.max_confidence
+                ? Math.round(Number(record.max_confidence) * 100)
+                : (initialPreds.length > 0 ? Math.round(Math.max(...initialPreds.map(p => p.confidence)) * 100) : 0);
 
             card.innerHTML = `
                 <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
                     <div class="min-w-0">
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
                             <span class="rec-badge px-2 py-0.5 rounded text-[11px] font-bold"></span>
+                            ${seriesCount > 1 ? `<span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-100 text-medical-800 border border-sky-200">ซี่รี่ ${seriesCount} ภาพ</span>` : ''}
                             <h4 class="rec-filename text-sm font-bold text-slate-900 truncate"></h4>
                         </div>
                         <p class="rec-meta text-xs text-slate-500 font-mono mt-0.5"></p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
-                            พบ ${preds.length} จุด${hasFracture ? ` (สูงสุด ${maxPct}%)` : ''}
+                            พบ ${totalDetections} จุด${hasFracture ? ` (สูงสุด ${maxPct}%)` : ''}
                         </span>
+                        ${!canDelete ? `<button type="button" class="rec-edit-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-medical-600 hover:bg-medical-700 text-white text-xs font-bold shadow-2xs transition-colors" title="เปิดซี่รี่นี้ใน Fujifilm Console เพื่อแก้ไขผลตรวจ"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>เปิดแก้ไขผลตรวจ</span></button>` : ''}
                         ${!canDelete ? `<button type="button" class="rec-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors" title="แชร์ผลตรวจนี้ให้เพื่อน"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>แชร์</span></button>` : ''}
+                        ${!canDelete ? `<button type="button" class="rec-my-delete-btn p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200" title="ลบรายการนี้"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                         ${canDelete ? `<button type="button" class="rec-delete-btn p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200" title="ลบรายการนี้"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                     </div>
                 </div>
+                ${seriesCount > 1 ? `<div class="rec-series-strip px-4 py-2.5 bg-slate-900 border-b border-slate-800 flex items-center gap-2 overflow-x-auto"></div>` : ''}
                 <div class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-950">
                     <div class="rounded-xl overflow-hidden border border-slate-800 bg-black">
-                        <div class="px-2.5 py-1 bg-slate-900 text-[11px] font-semibold text-slate-300 border-b border-slate-800">ภาพต้นฉบับ</div>
+                        <div class="rec-orig-title px-2.5 py-1 bg-slate-900 text-[11px] font-semibold text-slate-300 border-b border-slate-800">ภาพต้นฉบับ</div>
                         <img class="rec-orig w-full h-56 object-contain" alt="Original X-ray" />
                     </div>
                     <div class="rounded-xl overflow-hidden border border-slate-800 bg-black">
-                        <div class="px-2.5 py-1 bg-slate-900 text-[11px] font-semibold text-sky-300 border-b border-slate-800">ภาพผลวิเคราะห์ (Bounding Box)</div>
+                        <div class="rec-ann-title px-2.5 py-1 bg-slate-900 text-[11px] font-semibold text-sky-300 border-b border-slate-800">ภาพผลวิเคราะห์ (QA / Bounding Box)</div>
                         <img class="rec-ann w-full h-56 object-contain" alt="Annotated X-ray" />
                     </div>
                 </div>
@@ -4406,33 +5399,90 @@
             badge.textContent = hasFracture ? 'พบความผิดปกติ' : 'ไม่พบรอยหัก';
 
             card.querySelector('.rec-filename').textContent = record.filename || `scan_${record.id}.jpg`;
-            card.querySelector('.rec-meta').textContent = `${formatThaiDateTime(record.created_at)} • ${record.image_size?.width || '-'}×${record.image_size?.height || '-'} px • conf=${record.conf_used}`;
-            card.querySelector('.rec-orig').src = record.original_data_url;
-            card.querySelector('.rec-ann').src = record.annotated_data_url;
+            card.querySelector('.rec-meta').textContent = `${formatThaiDateTime(record.created_at)} • ${seriesCount > 1 ? `${seriesCount} ภาพในซี่รี่ • ` : ''}${record.image_size?.width || '-'}×${record.image_size?.height || '-'} px • conf=${record.conf_used}`;
 
+            const origImg = card.querySelector('.rec-orig');
+            const annImg = card.querySelector('.rec-ann');
+            const origTitle = card.querySelector('.rec-orig-title');
+            const annTitle = card.querySelector('.rec-ann-title');
             const predsBox = card.querySelector('.rec-preds-box');
-            if (preds.length === 0) {
-                predsBox.innerHTML = `<p class="text-xs text-slate-500">ไม่พบตำแหน่งรอยกระดูกหักที่ค่าความเชื่อมั่น ≥ ${Math.round((record.conf_used || 0.3) * 100)}%</p>`;
-            } else {
-                preds.forEach((p, idx) => {
-                    const row = document.createElement('div');
-                    row.className = 'flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
-                    const pct = (Number(p.confidence || 0) * 100).toFixed(1);
-                    const classKey = String(p.class_name || '').toLowerCase();
-                    const labelTh = CLASS_LABELS_TH[classKey] || p.class_name;
-                    const xyxy = Array.isArray(p.bbox) ? p.bbox.map(v => Math.round(v)).join(', ') : '-';
-                    row.innerHTML = `
-                        <span class="rec-pred-name font-semibold text-slate-800"></span>
-                        <span class="rec-pred-meta font-mono text-slate-600"></span>
+
+            const renderPreviewItem = (item, idxLabel = '') => {
+                origImg.src = item.original_data_url || record.original_data_url;
+                annImg.src = item.annotated_data_url || record.annotated_data_url;
+                origTitle.textContent = idxLabel ? `ภาพต้นฉบับ (${idxLabel} ${item.filename || ''})` : 'ภาพต้นฉบับ';
+                annTitle.textContent = idxLabel ? `ภาพผลวิเคราะห์ (${idxLabel} • ${item.projection || 'LOWER LIMB'} • ${item.marker || 'R'})` : 'ภาพผลวิเคราะห์ (QA / Bounding Box)';
+
+                const preds = Array.isArray(item.predictions) ? item.predictions : [];
+                predsBox.innerHTML = '';
+                if (preds.length === 0) {
+                    predsBox.innerHTML = `<p class="text-xs text-slate-500">ไม่พบตำแหน่งรอยกระดูกหักที่ค่าความเชื่อมั่น ≥ ${Math.round((item.conf_used || record.conf_used || 0.3) * 100)}%</p>`;
+                } else {
+                    preds.forEach((p, idx) => {
+                        const row = document.createElement('div');
+                        row.className = 'flex flex-wrap items-center justify-between gap-2 text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2';
+                        const pct = (Number(p.confidence || 0) * 100).toFixed(1);
+                        const classKey = String(p.class_name || '').toLowerCase();
+                        const labelTh = CLASS_LABELS_TH[classKey] || p.class_name;
+                        const xyxy = Array.isArray(p.bbox) ? p.bbox.map(v => Math.round(v)).join(', ') : '-';
+                        row.innerHTML = `
+                            <span class="rec-pred-name font-semibold text-slate-800"></span>
+                            <span class="rec-pred-meta font-mono text-slate-600"></span>
+                        `;
+                        row.querySelector('.rec-pred-name').textContent = `#${idx + 1} ${labelTh} (${p.class_name})`;
+                        row.querySelector('.rec-pred-meta').textContent = `${pct}% • xyxy: [${xyxy}]`;
+                        predsBox.appendChild(row);
+                    });
+                }
+            };
+
+            if (seriesItems && seriesItems.length > 1) {
+                const strip = card.querySelector('.rec-series-strip');
+                const setActiveSeriesIdx = (selIdx) => {
+                    strip.querySelectorAll('button.series-pill-thumb').forEach((b, bIdx) => {
+                        const active = bIdx === selIdx;
+                        b.className = `series-pill-thumb flex items-center gap-1.5 px-2 py-1 rounded-lg border text-left shrink-0 transition-all ${
+                            active
+                                ? 'bg-slate-800 border-sky-400 text-white shadow-xs'
+                                : 'bg-slate-950 border-slate-700 text-slate-300 hover:border-slate-500'
+                        }`;
+                    });
+                    renderPreviewItem(seriesItems[selIdx], `#${selIdx + 1}`);
+                };
+                seriesItems.forEach((it, sIdx) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'series-pill-thumb';
+                    const pCount = Array.isArray(it.predictions) ? it.predictions.length : 0;
+                    const dot = pCount > 0 ? 'bg-rose-500' : 'bg-emerald-400';
+                    b.innerHTML = `
+                        <img src="${it.annotated_data_url || it.original_data_url}" class="w-8 h-8 rounded object-cover bg-black border border-slate-700 shrink-0" alt="Series #${sIdx + 1}">
+                        <div class="min-w-0 max-w-[120px]">
+                            <div class="flex items-center gap-1 text-[10px] font-mono font-bold">
+                                <span class="w-1.5 h-1.5 rounded-full ${dot} shrink-0"></span>
+                                <span>#${sIdx + 1}</span>
+                            </div>
+                            <div class="series-item-fn text-[10px] truncate opacity-85"></div>
+                        </div>
                     `;
-                    row.querySelector('.rec-pred-name').textContent = `#${idx + 1} ${labelTh} (${p.class_name})`;
-                    row.querySelector('.rec-pred-meta').textContent = `${pct}% • xyxy: [${xyxy}]`;
-                    predsBox.appendChild(row);
+                    b.querySelector('.series-item-fn').textContent = it.filename || `img_${sIdx + 1}`;
+                    b.addEventListener('click', () => setActiveSeriesIdx(sIdx));
+                    strip.appendChild(b);
+                });
+                setActiveSeriesIdx(0);
+            } else {
+                renderPreviewItem({
+                    original_data_url: record.original_data_url,
+                    annotated_data_url: record.annotated_data_url,
+                    predictions: initialPreds,
+                    conf_used: record.conf_used,
                 });
             }
 
             if (!canDelete) {
+                card.querySelector('.rec-edit-btn')?.addEventListener('click', () => openRecordForEditInWorkspace(record));
                 card.querySelector('.rec-share-btn')?.addEventListener('click', () => openQuickShareModal(record.id, record));
+                card.querySelector('.rec-my-delete-btn')?.addEventListener('click', () => deleteMyHistoryRecord(record.id));
             }
             if (canDelete) {
                 card.querySelector('.rec-delete-btn').addEventListener('click', () => deleteAdminRecord(record.id));
@@ -4455,7 +5505,7 @@
                     container.innerHTML = `
                         <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
                             <p class="text-sm font-semibold text-slate-700">ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray</p>
-                            <p class="text-xs text-slate-500 mt-1">อัปโหลดและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” เพื่อบันทึกประวัติอัตโนมัติ</p>
+                            <p class="text-xs text-slate-500 mt-1">นำเข้าและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” แล้วกดปุ่ม “บันทึกผลตรวจ” เพื่อบันทึกเป็นซี่รี่ลงประวัติ</p>
                         </div>
                     `;
                     return;
@@ -5641,6 +6691,17 @@
             const wasNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
             box.innerHTML = '';
 
+            // Collect all shared X-ray scans in this chat as a navigable Series
+            const chatSeries = [];
+            const seenSeriesIds = new Set();
+            messages.forEach(m => {
+                if (m.shared_record && m.shared_record.id != null && !seenSeriesIds.has(m.shared_record.id)) {
+                    seenSeriesIds.add(m.shared_record.id);
+                    chatSeries.push(m.shared_record);
+                }
+            });
+            state.activeChatSharedRecords = chatSeries;
+
             if (messages.length === 0) {
                 box.innerHTML = `
                     <div class="h-full flex flex-col items-center justify-center text-center py-12">
@@ -5688,7 +6749,7 @@
                                     : 'bg-sky-50 hover:bg-sky-100 text-medical-800 border border-sky-200'
                             }">
                                 <i data-lucide="expand" class="w-3.5 h-3.5"></i>
-                                <span>ดูภาพต้นฉบับและผลวิเคราะห์เต็ม</span>
+                                <span>เปิดดูเต็มจอ &amp; ปรับแต่งภาพ</span>
                             </button>
                         </div>
                     `;
@@ -5703,7 +6764,7 @@
                         ? preds.slice(0, 2).map(p => `${CLASS_LABELS_TH[String(p.class_name || '').toLowerCase()] || p.class_name} ${(Number(p.confidence || 0) * 100).toFixed(0)}%`).join(' • ')
                         : `ไม่พบตำแหน่งกระดูกหัก (conf=${rec.conf_used})`;
 
-                    const openDetail = () => openSharedScanDetailModal(rec);
+                    const openDetail = () => openSharedScanDetailModal(rec, state.activeChatSharedRecords);
                     scanCard.querySelector('.shared-thumb').addEventListener('click', openDetail);
                     scanCard.querySelector('.shared-open-btn').addEventListener('click', openDetail);
                     bubble.appendChild(scanCard);
@@ -5863,6 +6924,19 @@
             document.getElementById('quickShareScanLabel').textContent = recordObj?.filename
                 ? `ไฟล์: ${recordObj.filename}`
                 : `ผลตรวจรหัส #${recordId}`;
+
+            const prevWrap = document.getElementById('quickSharePreviewWrap');
+            if (prevWrap) {
+                if (recordObj && recordObj.annotated_data_url) {
+                    const preds = Array.isArray(recordObj.predictions) ? recordObj.predictions : [];
+                    document.getElementById('quickSharePreviewImg').src = recordObj.annotated_data_url;
+                    document.getElementById('quickSharePreviewName').textContent = recordObj.filename || `scan_${recordId}.jpg`;
+                    document.getElementById('quickSharePreviewMeta').textContent = `พบ ${preds.length} ตำแหน่ง • ${recordObj.image_size?.width || '-'}×${recordObj.image_size?.height || '-'} px`;
+                    prevWrap.classList.remove('hidden');
+                } else {
+                    prevWrap.classList.add('hidden');
+                }
+            }
             const modal = document.getElementById('quickShareModal');
             const list = document.getElementById('quickShareFriendsList');
             modal.classList.remove('hidden');
@@ -5950,23 +7024,83 @@
             }
         }
 
-        // ---- Shared Scan Full Detail Viewer Modal ----
-        function openSharedScanDetailModal(record) {
+        // ---- Shared Scan Fullscreen Interactive DR Viewer Modal ----
+        function updateSharedDetailHeader(record) {
+            if (!record) return;
+            const preds = Array.isArray(record.predictions) ? record.predictions : [];
+            const ownerLabel = record.owner_full_name || record.owner_username || state.currentUser?.username || '-';
+            const titleEl = document.getElementById('sharedDetailTitle');
+            const subEl = document.getElementById('sharedDetailSubtitle');
+            if (titleEl) titleEl.textContent = `ผลตรวจ X-ray: ${record.filename || '#' + record.id}`;
+            if (subEl) subEl.textContent = `เจ้าของเคส: ${ownerLabel} • ${formatThaiDateTime(record.created_at)} • ${record.image_size?.width || '-'}×${record.image_size?.height || '-'} px • พบ ${preds.length} จุด`;
+        }
+
+        function dispatchPendingSharedRecord() {
+            const frame = document.getElementById('sharedFdrViewerFrame');
+            if (!frame || !state.pendingSharedRecord) return;
+            try {
+                frame.contentWindow?.postMessage(
+                    {
+                        type: 'fdr-load-shared-record',
+                        record: state.pendingSharedRecord,
+                        records: Array.isArray(state.pendingSharedRecords) && state.pendingSharedRecords.length
+                            ? state.pendingSharedRecords
+                            : [state.pendingSharedRecord],
+                        theme: appSettings.theme,
+                        accent: appSettings.accent,
+                    },
+                    window.location.origin
+                );
+            } catch { /* ignore */ }
+        }
+
+        function openSharedScanDetailModal(record, seriesRecords = null) {
             const modal = document.getElementById('sharedScanDetailModal');
-            const body = document.getElementById('sharedDetailBody');
-            document.getElementById('sharedDetailTitle').textContent = `ผลตรวจ X-ray: ${record.filename || '#' + record.id}`;
-            const ownerLabel = record.owner_full_name || record.owner_username || '-';
-            document.getElementById('sharedDetailSubtitle').textContent = `เจ้าของเคส: ${ownerLabel} • ${formatThaiDateTime(record.created_at)} • ${record.image_size?.width || '-'}×${record.image_size?.height || '-'} px`;
-            body.innerHTML = '';
-            body.appendChild(buildScanRecordCard(record, false));
-            // Hide redundant share button inside detail preview card
-            body.querySelector('.rec-share-btn')?.classList.add('hidden');
+            const frame = document.getElementById('sharedFdrViewerFrame');
+            const headerBar = document.getElementById('sharedDetailHeaderBar');
+            state.pendingSharedRecord = record;
+            state.pendingSharedRecords = (Array.isArray(seriesRecords) && seriesRecords.length > 0)
+                ? seriesRecords
+                : [record];
+            state.isSharedFdrFullscreen = false;
+
+            updateSharedDetailHeader(record);
+
+            if (headerBar) headerBar.classList.remove('hidden');
             modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            document.body.classList.add('fdr-console-active');
+
+            const targetUrl = '/fujifilm?embed=1&viewer=shared';
+            if (frame.getAttribute('data-loaded-shared') === '1') {
+                try {
+                    frame.contentWindow?.postMessage({ type: 'fdr-exit-fullscreen' }, window.location.origin);
+                } catch { /* ignore */ }
+                dispatchPendingSharedRecord();
+            } else {
+                frame.onload = () => {
+                    frame.setAttribute('data-loaded-shared', '1');
+                    dispatchPendingSharedRecord();
+                };
+                frame.src = targetUrl;
+            }
             lucide.createIcons();
         }
 
         function closeSharedScanDetailModal() {
-            document.getElementById('sharedScanDetailModal').classList.add('hidden');
+            const modal = document.getElementById('sharedScanDetailModal');
+            if (!modal || modal.classList.contains('hidden')) return;
+            const frame = document.getElementById('sharedFdrViewerFrame');
+            try {
+                frame?.contentWindow?.postMessage({ type: 'fdr-exit-fullscreen' }, window.location.origin);
+            } catch { /* ignore */ }
+            document.getElementById('sharedDetailHeaderBar')?.classList.remove('hidden');
+            modal.classList.add('hidden');
+            state.pendingSharedRecord = null;
+            state.pendingSharedRecords = null;
+            state.isSharedFdrFullscreen = false;
+            document.body.style.overflow = '';
+            syncFdrBodyClass();
         }
 
         // ==================== MODAL & TOAST HELPERS ====================
@@ -6002,6 +7136,17 @@
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {
+                if (state.isSharedFdrFullscreen) {
+                    const frame = document.getElementById('sharedFdrViewerFrame');
+                    try {
+                        frame?.contentWindow?.postMessage({ type: 'fdr-exit-fullscreen' }, window.location.origin);
+                    } catch { /* ignore */ }
+                    return;
+                }
+                if (state.isFdrEmbedFullscreen) {
+                    setFdrEmbedFullscreen(false, true);
+                    return;
+                }
                 if (state.isFullscreenViewer) {
                     toggleViewerFullscreen(false);
                     return;
@@ -6012,6 +7157,92 @@
                 }
                 closeShareScanPickerModal();
                 closeQuickShareModal();
+                closeSharedScanDetailModal();
+            }
+        });
+
+        // ==================== FUJIFILM FDR CONSOLE MODE & BRIDGE ====================
+        const WORKSPACE_MODE_KEY = 'bone_detect_workspace_mode';
+
+        function initWorkspaceMode() {
+            safeLocalRemove(WORKSPACE_MODE_KEY);
+            setWorkspaceMode('fujifilm', false);
+        }
+
+        function syncFdrBodyClass() {
+            const isFdrVisible = Boolean(
+                state.currentUser &&
+                state.activeView === 'workspace'
+            );
+            document.body.classList.toggle('fdr-console-active', isFdrVisible);
+        }
+
+        function setWorkspaceMode(_mode = 'fujifilm', _persist = false) {
+            state.workspaceMode = 'fujifilm';
+            const fdrContainer = document.getElementById('fdrEmbedContainer');
+            const classicGrid = document.getElementById('classicWorkspaceGrid');
+            const wsMain = document.getElementById('workspaceView');
+
+            if (fdrContainer) fdrContainer.classList.remove('hidden');
+            if (classicGrid) classicGrid.classList.add('hidden');
+            if (wsMain) {
+                wsMain.className = 'flex-1 w-full mx-auto p-0 flex flex-col min-h-0 overflow-hidden';
+            }
+            syncFdrBodyClass();
+        }
+
+        function setFdrEmbedFullscreen(active, notifyChild = false) {
+            const container = document.getElementById('fdrEmbedContainer');
+            state.isFdrEmbedFullscreen = Boolean(active);
+            if (container) {
+                container.classList.toggle('fdr-embed-fullscreen', state.isFdrEmbedFullscreen);
+            }
+            document.body.style.overflow = state.isFdrEmbedFullscreen ? 'hidden' : '';
+            if (notifyChild && !state.isFdrEmbedFullscreen) {
+                const frame = document.getElementById('fdrConsoleFrame');
+                try {
+                    frame?.contentWindow?.postMessage({ type: 'fdr-exit-fullscreen' }, window.location.origin);
+                } catch { /* ignore */ }
+            }
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.origin !== window.location.origin) return;
+            const data = event.data || {};
+            if (data.type === 'fdr-fullscreen') {
+                setFdrEmbedFullscreen(Boolean(data.active), false);
+            } else if (data.type === 'fdr-scan-saved' && data.recordId) {
+                state.latestRecordId = data.recordId;
+            } else if (data.type === 'fdr-share-record' && data.recordId) {
+                if (state.isFdrEmbedFullscreen) {
+                    setFdrEmbedFullscreen(false, true);
+                }
+                openQuickShareModal(data.recordId, data.record || null);
+            } else if (data.type === 'fdr-console-ready') {
+                syncThemeToFdrFrame();
+                if (state.pendingEditRecord) {
+                    const frame = document.getElementById('fdrConsoleFrame');
+                    try {
+                        frame?.contentWindow?.postMessage(
+                            {
+                                type: 'fdr-load-study-for-edit',
+                                record: state.pendingEditRecord,
+                                theme: appSettings.theme,
+                                accent: appSettings.accent,
+                            },
+                            window.location.origin
+                        );
+                        state.pendingEditRecord = null;
+                    } catch { /* ignore */ }
+                }
+            } else if (data.type === 'fdr-shared-viewer-ready') {
+                dispatchPendingSharedRecord();
+            } else if (data.type === 'fdr-shared-fullscreen') {
+                state.isSharedFdrFullscreen = Boolean(data.active);
+                document.getElementById('sharedDetailHeaderBar')?.classList.toggle('hidden', state.isSharedFdrFullscreen);
+            } else if (data.type === 'fdr-shared-active-changed' && data.record) {
+                updateSharedDetailHeader(data.record);
+            } else if (data.type === 'fdr-close-shared') {
                 closeSharedScanDetailModal();
             }
         });
@@ -6037,7 +7268,8 @@
             } catch {
                 appSettings = { ...DEFAULT_APP_SETTINGS };
             }
-            if (!['light', 'dark', 'christmas'].includes(appSettings.theme)) appSettings.theme = 'light';
+            if (!VALID_THEMES.includes(appSettings.theme)) appSettings.theme = 'light';
+            if (!VALID_ACCENTS.includes(appSettings.accent)) appSettings.accent = 'blue';
             if (!FONT_SIZE_MAP[appSettings.fontSize]) appSettings.fontSize = 'md';
             if (!['th', 'en'].includes(appSettings.language)) appSettings.language = 'th';
             applyAppSettings();
@@ -6047,29 +7279,49 @@
             safeLocalSet(APP_SETTINGS_KEY, JSON.stringify(appSettings));
         }
 
-        function ensureSnowflakesBuilt() {
-            const layer = document.getElementById('christmasSnowLayer');
-            if (!layer || layer.childElementCount > 0) return;
-            const glyphs = ['❄', '❅', '❄', '•', '✦'];
-            const colors = ['#60a5fa', '#93c5fd', '#38bdf8', '#f87171', '#f59e0b'];
-            for (let i = 0; i < 28; i++) {
-                const flake = document.createElement('span');
-                flake.className = 'snowflake-particle';
-                flake.textContent = glyphs[i % glyphs.length];
-                const leftPct = (i * 3.55 + (i % 3) * 1.3) % 98;
-                const sizePx = 11 + (i % 5) * 2.5;
-                const durSec = 8.5 + (i % 7) * 1.4;
-                const delaySec = -((i * 1.3) % durSec);
-                const driftPx = ((i % 2 === 0 ? 1 : -1) * (18 + (i % 4) * 14));
-                const opacity = (0.45 + (i % 4) * 0.12).toFixed(2);
-                flake.style.left = `${leftPct.toFixed(1)}%`;
-                flake.style.fontSize = `${sizePx}px`;
-                flake.style.color = colors[i % colors.length];
-                flake.style.animationDuration = `${durSec.toFixed(1)}s`;
-                flake.style.animationDelay = `${delaySec.toFixed(1)}s`;
-                flake.style.setProperty('--snow-drift', `${driftPx}px`);
-                flake.style.setProperty('--snow-opacity', opacity);
-                layer.appendChild(flake);
+        function ensureFestiveDecorBuilt(theme) {
+            const layer = document.getElementById('festiveDecorLayer');
+            if (!layer) return;
+            if (theme !== 'christmas' && theme !== 'songkran') {
+                layer.innerHTML = '';
+                layer.removeAttribute('data-festive-mode');
+                return;
+            }
+            if (layer.getAttribute('data-festive-mode') === theme && layer.childElementCount > 0) return;
+            layer.innerHTML = '';
+            layer.setAttribute('data-festive-mode', theme);
+
+            const configs = {
+                christmas: {
+                    glyphs: ['❄️', '🎄', '🎅', '🎁', '⭐', '⛄', '❄️', '✨'],
+                    colors: ['#E11D48', '#10B981', '#F59E0B', '#60A5FA', '#FB7185'],
+                    count: 26,
+                },
+                songkran: {
+                    glyphs: ['💧', '💦', '🫧', '🌼', '🌸', '🌺', '☀️', '✨'],
+                    colors: ['#06B6D4', '#FACC15', '#F472B6', '#34D399', '#38BDF8'],
+                    count: 26,
+                }
+            };
+            const cfg = configs[theme];
+            for (let i = 0; i < cfg.count; i++) {
+                const p = document.createElement('span');
+                p.className = 'festive-particle';
+                p.textContent = cfg.glyphs[i % cfg.glyphs.length];
+                const leftPct = (i * 4.15 + (i % 3) * 1.4) % 97;
+                const sizePx = 12 + (i % 4) * 3;
+                const durSec = 9 + (i % 6) * 1.5;
+                const delaySec = -((i * 1.4) % durSec);
+                const driftPx = (i % 2 === 0 ? 1 : -1) * (16 + (i % 4) * 12);
+                const opacity = (0.42 + (i % 4) * 0.11).toFixed(2);
+                p.style.left = `${leftPct.toFixed(1)}%`;
+                p.style.fontSize = `${sizePx}px`;
+                p.style.color = cfg.colors[i % cfg.colors.length];
+                p.style.animationDuration = `${durSec.toFixed(1)}s`;
+                p.style.animationDelay = `${delaySec.toFixed(1)}s`;
+                p.style.setProperty('--decor-drift', `${driftPx}px`);
+                p.style.setProperty('--decor-opacity', opacity);
+                layer.appendChild(p);
             }
         }
 
@@ -6093,23 +7345,40 @@
             }
         }
 
+        function syncAuthToFdrFrame() {
+            const frame = document.getElementById('fdrConsoleFrame');
+            try {
+                frame?.contentWindow?.postMessage({ type: 'fdr-auth-sync', token: state.token || '' }, window.location.origin);
+            } catch { /* ignore */ }
+        }
+
+        function syncThemeToFdrFrame() {
+            const frame = document.getElementById('fdrConsoleFrame');
+            const sharedFrame = document.getElementById('sharedFdrViewerFrame');
+            try {
+                const msg = { type: 'fdr-theme-sync', theme: appSettings.theme, accent: appSettings.accent };
+                frame?.contentWindow?.postMessage(msg, window.location.origin);
+                sharedFrame?.contentWindow?.postMessage(msg, window.location.origin);
+            } catch { /* ignore */ }
+            syncAuthToFdrFrame();
+        }
+
         function applyAppSettings() {
             const root = document.documentElement;
-            if (appSettings.theme === 'light') {
-                root.removeAttribute('data-theme');
-            } else {
-                root.setAttribute('data-theme', appSettings.theme);
-            }
+            const theme = VALID_THEMES.includes(appSettings.theme) ? appSettings.theme : 'light';
+            const accent = VALID_ACCENTS.includes(appSettings.accent) ? appSettings.accent : 'blue';
+            appSettings.theme = theme;
+            appSettings.accent = accent;
+            root.setAttribute('data-theme', theme);
+            root.setAttribute('data-accent', accent);
+            ensureFestiveDecorBuilt(theme);
+            syncThemeToFdrFrame();
             root.style.fontSize = FONT_SIZE_MAP[appSettings.fontSize] || '16px';
             root.setAttribute('data-font-size', appSettings.fontSize);
             if (appSettings.reduceMotion) {
                 root.setAttribute('data-reduce-motion', 'true');
             } else {
                 root.removeAttribute('data-reduce-motion');
-            }
-
-            if (appSettings.theme === 'christmas') {
-                ensureSnowflakesBuilt();
             }
 
             // Apply X-ray HUD overlay preference
@@ -6151,17 +7420,101 @@
 
         function syncSettingsUI() {
             const dict = I18N_DICT[appSettings.language] || I18N_DICT.th;
+            const isFestive = appSettings.theme === 'christmas' || appSettings.theme === 'songkran';
             const themePill = document.getElementById('activeThemePill');
             if (themePill) {
-                themePill.textContent = dict[`themePill_${appSettings.theme}`] || dict.themePill_light;
+                const themeName = dict[`themePill_${appSettings.theme}`] || dict.themePill_light;
+                if (isFestive) {
+                    themePill.textContent = themeName;
+                } else {
+                    const accentKey = `accent${appSettings.accent.charAt(0).toUpperCase()}${appSettings.accent.slice(1)}`;
+                    const accentName = dict[accentKey] || dict.accentBlue;
+                    themePill.textContent = `${themeName} • ${accentName}`;
+                }
+            }
+
+            // Cute corner sticker on Header Brand Logo for Festive Themes
+            const brandSticker = document.getElementById('brandFestiveSticker');
+            if (brandSticker) {
+                if (appSettings.theme === 'christmas') {
+                    brandSticker.textContent = '🎅';
+                    brandSticker.classList.remove('hidden');
+                } else if (appSettings.theme === 'songkran') {
+                    brandSticker.textContent = '🌼';
+                    brandSticker.classList.remove('hidden');
+                } else {
+                    brandSticker.classList.add('hidden');
+                }
+            }
+
+            // Show Accent Picker ONLY for White / Dark / Cream; show signature Festival Banner for Christmas / Songkran
+            const accentSection = document.getElementById('accentPickerSection');
+            const festiveNote = document.getElementById('festiveThemeNote');
+            if (accentSection) accentSection.classList.toggle('hidden', isFestive);
+            if (festiveNote) {
+                festiveNote.classList.toggle('hidden', !isFestive);
+                if (isFestive) {
+                    const isEn = appSettings.language === 'en';
+                    const banner = document.getElementById('festiveThemeBanner');
+                    const emojiEl = document.getElementById('festiveNoteEmoji');
+                    const titleEl = document.getElementById('festiveNoteTitle');
+                    const descEl = document.getElementById('festiveNoteDesc');
+                    const dotsEl = document.getElementById('festivePaletteDots');
+                    if (appSettings.theme === 'christmas') {
+                        if (banner) {
+                            banner.style.background = 'linear-gradient(135deg, #FFF1F2 0%, #ECFDF5 60%, #FEFCE8 100%)';
+                            banner.style.borderColor = '#FDA4AF';
+                        }
+                        if (emojiEl) {
+                            emojiEl.style.background = '#FFE4E6';
+                            emojiEl.innerHTML = `<svg class="w-8 h-8" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="36" r="16" fill="#FFE2CC"/><path d="M16 39 C15 47 21 53 32 53 C43 53 49 47 48 39 C44 43 38 42 32 42 C26 42 20 43 16 39 Z" fill="#FFFFFF"/><path d="M16 29 C19 13 36 8 48 16 C53 20 55 25 54 29 Z" fill="#E11D48"/><rect x="14" y="26" width="36" height="7" rx="3.5" fill="#FFFFFF"/><circle cx="54" cy="29" r="4.5" fill="#FFFFFF"/><circle cx="26" cy="36" r="2.6" fill="#2D1B22"/><circle cx="25" cy="35" r="1" fill="#FFF"/><circle cx="38" cy="36" r="2.6" fill="#2D1B22"/><circle cx="37" cy="35" r="1" fill="#FFF"/><ellipse cx="21" cy="40" rx="3" ry="1.8" fill="#FDA4AF"/><ellipse cx="43" cy="40" rx="3" ry="1.8" fill="#FDA4AF"/><circle cx="32" cy="39" r="2" fill="#FB7185"/></svg>`;
+                        }
+                        if (titleEl) titleEl.textContent = isEn ? 'Merry Christmas Signature Palette 🎄❄️' : 'ธีมคริสต์มาสน่ารัก — ชุดสีพิเศษประจำเทศกาล 🎄❄️';
+                        if (descEl) descEl.textContent = isEn
+                            ? 'Auto-styled with Berry Red, Pine Green & Starlight Gold plus cute Chibi Santa & Snowman mascots (click-through, hidden during X-ray viewing).'
+                            : 'ชุดสีแดงเบอร์รี่ • เขียวต้นสน • ทองดาวหิมะ พร้อมการ์ตูนซานต้าจิ๋วและตุ๊กตาหิมะ (คลิกทะลุได้และซ่อนอัตโนมัติขณะดูฟิล์ม X-ray)';
+                        if (dotsEl) {
+                            dotsEl.innerHTML = ['#E11D48', '#10B981', '#FBBF24', '#FDA4AF'].map(c =>
+                                `<span class="theme-preview-fixed w-5 h-5 rounded-full ring-2 ring-white shadow-xs" style="background:${c}"></span>`
+                            ).join('');
+                        }
+                    } else {
+                        if (banner) {
+                            banner.style.background = 'linear-gradient(135deg, #E0F7FF 0%, #FEFCE8 55%, #FDF2F8 100%)';
+                            banner.style.borderColor = '#7DD3FC';
+                        }
+                        if (emojiEl) {
+                            emojiEl.style.background = '#FEF9C3';
+                            emojiEl.innerHTML = `<svg class="w-8 h-8" viewBox="0 0 64 64" fill="none"><ellipse cx="14" cy="34" rx="10" ry="13" fill="#7DD3FC"/><ellipse cx="14.5" cy="35" rx="6" ry="8" fill="#FBCFE8"/><ellipse cx="50" cy="34" rx="10" ry="13" fill="#7DD3FC"/><ellipse cx="49.5" cy="35" rx="6" ry="8" fill="#FBCFE8"/><circle cx="32" cy="34" r="16" fill="#BAE6FD"/><circle cx="19" cy="20" r="3.5" fill="#FACC15"/><circle cx="24" cy="18" r="3.5" fill="#FACC15"/><circle cx="22" cy="23" r="3.5" fill="#FACC15"/><circle cx="21.5" cy="20.5" r="2.2" fill="#F97316"/><circle cx="26" cy="33" r="2.6" fill="#0F354C"/><circle cx="25" cy="32" r="1" fill="#FFF"/><circle cx="38" cy="33" r="2.6" fill="#0F354C"/><circle cx="37" cy="32" r="1" fill="#FFF"/><ellipse cx="21" cy="38" rx="3" ry="1.8" fill="#F9A8D4"/><ellipse cx="43" cy="38" rx="3" ry="1.8" fill="#F9A8D4"/><path d="M32 37 C32 45 41 47 48 41" stroke="#38BDF8" stroke-width="5.5" stroke-linecap="round"/><circle cx="54" cy="34" r="2.8" fill="#22D3EE"/></svg>`;
+                        }
+                        if (titleEl) titleEl.textContent = isEn ? 'Happy Songkran Signature Palette 💦🌼' : 'ธีมสงกรานต์น่ารัก — ชุดสีพิเศษประจำเทศกาล 💦🌼';
+                        if (descEl) descEl.textContent = isEn
+                            ? 'Auto-styled with Splash Aqua, Dok Khun Gold & Lotus Pink plus cute Baby Elephant & Floral-Bear mascots (click-through, hidden during X-ray viewing).'
+                            : 'ชุดสีฟ้าสายน้ำ • เหลืองดอกคูน • ชมพูกลีบบัว พร้อมการ์ตูนน้องช้างเล่นน้ำและน้องหมีเสื้อลายดอก (คลิกทะลุได้และซ่อนอัตโนมัติขณะดูฟิล์ม X-ray)';
+                        if (dotsEl) {
+                            dotsEl.innerHTML = ['#06B6D4', '#FACC15', '#F472B6', '#34D399'].map(c =>
+                                `<span class="theme-preview-fixed w-5 h-5 rounded-full ring-2 ring-white shadow-xs" style="background:${c}"></span>`
+                            ).join('');
+                        }
+                    }
+                }
             }
 
             document.querySelectorAll('.theme-choice-card').forEach(card => {
                 const choice = card.getAttribute('data-theme-choice');
                 const isActive = choice === appSettings.theme;
-                card.className = 'theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-4 transition-all hover:border-medical-500 focus:outline-none';
+                card.className = 'theme-choice-card text-left rounded-2xl border-2 border-slate-200 p-3 transition-all hover:border-medical-500 focus:outline-none';
                 card.setAttribute('aria-pressed', isActive ? 'true' : 'false');
                 const check = card.querySelector('.theme-active-check');
+                if (check) check.classList.toggle('hidden', !isActive);
+            });
+
+            document.querySelectorAll('.accent-choice-btn').forEach(btn => {
+                const choice = btn.getAttribute('data-accent-choice');
+                const isActive = choice === appSettings.accent;
+                btn.className = 'accent-choice-btn flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border-2 border-slate-200 bg-slate-50/70 hover:border-medical-400 transition-all text-left';
+                btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                const check = btn.querySelector('.accent-active-check');
                 if (check) check.classList.toggle('hidden', !isActive);
             });
 
@@ -6218,10 +7571,19 @@
 
             if (key === 'theme') {
                 const labels = appSettings.language === 'en'
-                    ? { light: 'Light Theme', dark: 'Dark Mode', christmas: 'Christmas Festive Theme 🎄' }
-                    : { light: 'ธีมสว่าง', dark: 'ธีมมืด (Dark Mode)', christmas: 'ธีมเทศกาลคริสต์มาส 🎄' };
+                    ? { light: 'White Theme', dark: 'Dark Theme', cream: 'Cream Theme', christmas: 'Cute Christmas Theme 🎄', songkran: 'Cute Songkran Theme 💦' }
+                    : { light: 'ธีมขาว', dark: 'ธีมดำ', cream: 'ธีมสีครีม', christmas: 'ธีมคริสต์มาสน่ารัก 🎄', songkran: 'ธีมสงกรานต์น่ารัก 💦' };
                 showToast(
                     appSettings.language === 'en' ? `Switched to ${labels[value]}` : `เปลี่ยนเป็น${labels[value]}แล้ว`,
+                    'success',
+                    true
+                );
+            } else if (key === 'accent') {
+                const labels = appSettings.language === 'en'
+                    ? { blue: 'Blue', green: 'Green', orange: 'Orange', red: 'Red', purple: 'Purple' }
+                    : { blue: 'สีฟ้า', green: 'สีเขียว', orange: 'สีส้ม', red: 'สีแดง', purple: 'สีม่วง' };
+                showToast(
+                    appSettings.language === 'en' ? `Accent color set to ${labels[value]}` : `เปลี่ยนคู่สีเป็น${labels[value]}แล้ว`,
                     'success',
                     true
                 );
