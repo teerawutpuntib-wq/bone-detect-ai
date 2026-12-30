@@ -1649,36 +1649,7 @@
                     </div>
                 </div>
 
-                <!-- 2. Fujifilm Exposure & Image Quality Telemetry (S-Value / L-Value / GA / GS) -->
-                <div class="p-3 border-b border-fuji-border">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                            <i data-lucide="activity" class="w-3.5 h-3.5 text-fuji-cyan"></i>
-                            EXPOSURE / QA METRICS
-                        </span>
-                        <span id="qaRangeStatus" class="text-[10px] font-mono font-bold text-slate-500">STANDBY</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-1.5 font-mono">
-                        <div class="bg-fuji-bg border border-fuji-border rounded-md px-2.5 py-1.5">
-                            <div class="text-[10px] text-slate-500">S-VALUE (EST.)</div>
-                            <div id="metricSValue" class="text-sm font-bold text-fuji-bright">---</div>
-                        </div>
-                        <div class="bg-fuji-bg border border-fuji-border rounded-md px-2.5 py-1.5">
-                            <div class="text-[10px] text-slate-500">L-VALUE (LAT.)</div>
-                            <div id="metricLValue" class="text-sm font-bold text-fuji-cyan">---</div>
-                        </div>
-                        <div class="bg-fuji-bg border border-fuji-border rounded-md px-2.5 py-1.5">
-                            <div class="text-[10px] text-slate-500">GA (CONTRAST)</div>
-                            <div id="metricGA" class="text-xs font-bold text-slate-200">1.00</div>
-                        </div>
-                        <div class="bg-fuji-bg border border-fuji-border rounded-md px-2.5 py-1.5">
-                            <div class="text-[10px] text-slate-500">GS (DENSITY)</div>
-                            <div id="metricGS" class="text-xs font-bold text-slate-200">+0.00</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3. AI Fracture Detection Panel -->
+                <!-- 2. AI Fracture Detection Panel -->
                 <div class="p-3 flex-1 flex flex-col min-h-0">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
@@ -2321,13 +2292,6 @@
             const analyzeBtn = document.getElementById('fdrAnalyzeBtn');
             if (analyzeBtn) analyzeBtn.disabled = true;
             document.getElementById('headerStudyFilename').textContent = 'No Radiograph Loaded';
-            document.getElementById('metricSValue').textContent = '---';
-            document.getElementById('metricLValue').textContent = '---';
-            const qaBadge = document.getElementById('qaRangeStatus');
-            if (qaBadge) {
-                qaBadge.textContent = 'STANDBY';
-                qaBadge.className = 'text-[10px] font-mono font-bold text-slate-500';
-            }
             updateEditCaseBanner();
             renderStudyThumbs();
             updateShareBtnVisibility();
@@ -2434,16 +2398,6 @@
                     { type: 'fdr-shared-active-changed', record: study.rawRecord },
                     window.location.origin
                 );
-            }
-            document.getElementById('metricSValue').textContent = study.sValue;
-            document.getElementById('metricLValue').textContent = study.lValue.toFixed(2);
-            const qaBadge = document.getElementById('qaRangeStatus');
-            if (study.sValue >= 150 && study.sValue <= 450) {
-                qaBadge.textContent = 'OPTIMAL';
-                qaBadge.className = 'text-[10px] font-mono font-bold text-fuji-bright';
-            } else {
-                qaBadge.textContent = 'CHECK QA';
-                qaBadge.className = 'text-[10px] font-mono font-bold text-fuji-amber';
             }
 
             renderStudyThumbs();
@@ -3169,14 +3123,9 @@
         // ==================== HUD & CONTROL SYNCHRONIZATION ====================
         function updateHudText() {
             const study = getActiveStudy();
-            const ga = (state.contrast / 100).toFixed(2);
-            const gsNum = ((state.brightness - 100) / 100);
-            const gs = `${gsNum >= 0 ? '+' : ''}${gsNum.toFixed(2)}`;
             const ww = Math.max(20, Math.round(256 / (state.contrast / 100)));
             const wl = Math.round(128 * (2 - state.brightness / 100));
 
-            document.getElementById('metricGA').textContent = ga;
-            document.getElementById('metricGS').textContent = gs;
             document.getElementById('hudProjectionLine').textContent = `VIEW: ${state.projection}`;
             document.getElementById('headerProjectionBadge').textContent = `LOWER LIMB • ${state.projection}`;
             document.getElementById('hudTimestampLine').textContent = `DATE: ${study ? study.createdAt : '--'}`;
