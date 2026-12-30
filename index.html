@@ -478,6 +478,11 @@
         #mobileNavBar {
             background: #FFFFFF !important;
             border-top: 1px solid #EAE8E1 !important;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        #mobileNavBar::-webkit-scrollbar {
+            display: none;
         }
         #mobileNavPillTrack {
             background: #F6F6F4 !important;
@@ -485,6 +490,7 @@
             border-radius: 9999px !important;
             padding: 4px !important;
             gap: 3px !important;
+            max-width: 100%;
         }
         #mobileNavBar button {
             border-radius: 9999px !important;
@@ -526,6 +532,45 @@
             max-width: 110px;
             opacity: 1;
             transform: translateX(0);
+        }
+        /* Compact Phone Sizing (< 480px): Prevent Right-Edge Header Clipping & Fit All 7 Expanding Pills Cleanly */
+        @media (max-width: 479px) {
+            #headerBrandBlock h1 {
+                font-size: 13.5px !important;
+            }
+            #headerUserPill {
+                padding: 4px 8px !important;
+                gap: 5px !important;
+            }
+            #currentUserDisplay {
+                max-width: 62px !important;
+                font-size: 12px !important;
+            }
+            #currentUserRoleBadge {
+                display: none !important;
+            }
+            #headerInfoBtn {
+                width: 32px !important;
+                height: 32px !important;
+            }
+            #headerLogoutBtn {
+                padding: 7px 10px !important;
+            }
+            #mobileNavPillTrack {
+                padding: 3px !important;
+                gap: 2px !important;
+            }
+            #mobileNavBar button {
+                height: 34px !important;
+                padding: 0 8px !important;
+            }
+            #mobileNavBar button.nav-pill-active {
+                padding: 0 11px !important;
+                gap: 5px !important;
+            }
+            #mobileNavBar button .nav-tab-label {
+                font-size: 11.5px;
+            }
         }
 
         /* Soft Elevated Bento Cards (Crextio Translucent Warm-White Surfaces) */
@@ -1057,7 +1102,7 @@
 
         <!-- ==================== 1. HEADER / NAVBAR (LUMEN FULL-WIDTH STYLE) ==================== -->
         <header class="w-full bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
-            <div class="w-full px-3 sm:px-4 xl:px-5 h-14 sm:h-16 flex items-center justify-between gap-2 xl:gap-4">
+            <div class="w-full px-2.5 sm:px-4 xl:px-5 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-3 xl:gap-4">
                 <!-- Left: Clean Brand Logo & Title (Click to Return Home) -->
                 <div id="headerBrandBlock" onclick="switchAppView('home')" class="flex items-center gap-2 shrink-0 cursor-pointer select-none" title="กลับหน้าหลัก">
                     <div class="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-medical-600 to-medical-900 flex items-center justify-center text-white shadow-sm shrink-0">
@@ -1207,12 +1252,12 @@
         <!-- ==================== VIEW 0: HOME / VISUAL TUTORIAL & INTRODUCTION ==================== -->
         <section id="homeView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
             <!-- 1. HERO BENTO BANNER: แนะนำเว็บ Bone Detect AI + ภาพประกอบ Workstation -->
-            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 lg:p-10 overflow-hidden relative">
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-10 items-center">
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-8 lg:p-10 overflow-hidden relative">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
                     <!-- Left Copy & CTAs -->
-                    <div class="lg:col-span-6 space-y-5">
-                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FBEDB9] border border-[#EED47A] text-[#000000] text-xs font-bold">
-                            <span class="w-2 h-2 rounded-full bg-[#000000]"></span>
+                    <div class="lg:col-span-6 space-y-4 sm:space-y-5">
+                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FBEDB9] border border-[#EED47A] text-[#000000] text-[11px] sm:text-xs font-bold">
+                            <span class="w-2 h-2 rounded-full bg-[#000000] shrink-0"></span>
                             <span>ระบบช่วยวิเคราะห์ภาพ X-ray กระดูกด้วย AI • YOLO26</span>
                         </div>
 
@@ -1220,44 +1265,44 @@
                             <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#000000] tracking-tight leading-tight">
                                 ยินดีต้อนรับสู่ <span class="underline decoration-[#FFD85E] decoration-4 underline-offset-4">Bone Detect AI</span>
                             </h2>
-                            <p class="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                            <p class="text-xs sm:text-[15px] text-slate-600 leading-relaxed">
                                 แพลตฟอร์มเว็บแอปพลิเคชันสำหรับ <strong>ตรวจจับรอยกระดูกหักจากภาพถ่ายรังสีเอกซเรย์</strong> ด้วยโมเดลปัญญาประดิษฐ์ <strong>YOLO26 (ONNX Runtime)</strong> ผสานหน้าจอ <strong>Radiography Viewer</strong> ระดับมืออาชีพ ปรับแสง-คอนทราสต์ ครอปภาพ วัดระยะ-วัดมุม บันทึกประวัติเป็นซี่รี่ และแชร์ผลตรวจให้เพื่อนร่วมงานเปิดดูแบบอินเทอร์แอกทีฟได้ทันที
                             </p>
                         </div>
 
                         <!-- Primary Action Buttons -->
-                        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
                             <button type="button" id="homeHeroCtaBtn" onclick="switchAppView('workspace')"
-                                class="inline-flex items-center gap-2 px-5 py-3 rounded-full text-sm font-bold transition-all">
+                                class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-full text-xs sm:text-sm font-bold transition-all">
                                 <i data-lucide="scan-line" class="w-4 h-4"></i>
                                 <span>เริ่มวิเคราะห์ภาพ X-ray</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                             <button type="button" id="homeHeroGuideBtn" onclick="document.getElementById('homeGuideSteps')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-                                class="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-bold transition-all">
+                                class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-4 sm:py-3 rounded-full text-xs sm:text-sm font-bold transition-all">
                                 <i data-lucide="book-open" class="w-4 h-4"></i>
                                 <span>ดูวิธีใช้งาน 4 ขั้นตอน</span>
                             </button>
                             <button type="button" id="homeHeroHistoryBtn" onclick="switchAppView('history')"
-                                class="inline-flex items-center gap-2 px-4 py-3 rounded-full text-sm font-semibold transition-all">
+                                class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-4 sm:py-3 rounded-full text-xs sm:text-sm font-semibold transition-all">
                                 <i data-lucide="history" class="w-4 h-4"></i>
                                 <span>ประวัติของฉัน</span>
                             </button>
                         </div>
 
                         <!-- 3 Key Capability Highlights -->
-                        <div class="grid grid-cols-3 gap-2.5 pt-2">
-                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3">
-                                <div class="text-xs font-extrabold text-[#000000] font-mono">YOLO26</div>
-                                <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">ตรวจจับรอยหักพร้อมระบุค่าความเชื่อมั่น</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
+                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3 flex sm:block items-center justify-between gap-3">
+                                <div class="text-xs font-extrabold text-[#000000] font-mono shrink-0">YOLO26</div>
+                                <div class="text-[11px] text-slate-600 sm:mt-0.5 leading-snug text-right sm:text-left">ตรวจจับรอยหักพร้อมระบุค่าความเชื่อมั่น</div>
                             </div>
-                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3">
-                                <div class="text-xs font-extrabold text-[#000000] font-mono">DR VIEWER</div>
-                                <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">ปรับ W/L, BONE+, EDGE, ครอป &amp; วัดมุม</div>
+                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3 flex sm:block items-center justify-between gap-3">
+                                <div class="text-xs font-extrabold text-[#000000] font-mono shrink-0">DR VIEWER</div>
+                                <div class="text-[11px] text-slate-600 sm:mt-0.5 leading-snug text-right sm:text-left">ปรับ W/L, BONE+, EDGE, ครอป &amp; วัดมุม</div>
                             </div>
-                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3">
-                                <div class="text-xs font-extrabold text-[#000000] font-mono">CLOUD SYNC</div>
-                                <div class="text-[11px] text-slate-600 mt-0.5 leading-snug">บันทึกประวัติซี่รี่ &amp; แชร์แชทเต็มจอ</div>
+                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3 flex sm:block items-center justify-between gap-3">
+                                <div class="text-xs font-extrabold text-[#000000] font-mono shrink-0">CLOUD SYNC</div>
+                                <div class="text-[11px] text-slate-600 sm:mt-0.5 leading-snug text-right sm:text-left">บันทึกประวัติซี่รี่ &amp; แชร์แชทเต็มจอ</div>
                             </div>
                         </div>
                     </div>
@@ -5267,7 +5312,7 @@
                 <div class="p-3 sm:p-4 bg-slate-950">
                     <div class="rounded-xl overflow-hidden border border-slate-800 bg-black">
                         <div class="rec-ann-title px-3 py-1.5 bg-[#181817] text-[11px] font-semibold text-[#FFD85E] border-b border-slate-800">ภาพผลวิเคราะห์ล่าสุด</div>
-                        <img class="rec-ann w-full h-56 sm:h-64 object-contain bg-black" alt="Latest Saved Analysis X-ray" />
+                        <img class="rec-ann w-full h-48 sm:h-56 lg:h-64 object-contain bg-black" alt="Latest Saved Analysis X-ray" />
                     </div>
                 </div>
                 <div class="p-4 space-y-2 rec-preds-box"></div>

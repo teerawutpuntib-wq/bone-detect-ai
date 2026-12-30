@@ -267,8 +267,8 @@
             }
             #viewportStage {
                 order: 1;
-                flex: 0 0 46%;
-                min-height: 210px;
+                flex: 0 0 48%;
+                min-height: 230px;
             }
             #mobileConsoleTabs {
                 order: 2;
@@ -312,7 +312,7 @@
                 width: 88px !important;
                 height: 100%;
                 border-top: none !important;
-                border-right: 1px solid #2A3647 !important;
+                border-right: 1px solid #E5E3DA !important;
                 padding-left: env(safe-area-inset-left);
                 padding-bottom: env(safe-area-inset-bottom);
             }
@@ -328,24 +328,47 @@
                 flex: 0 0 226px !important;
                 height: 100%;
                 border-top: none !important;
-                border-left: 1px solid #2A3647 !important;
+                border-left: 1px solid #E5E3DA !important;
                 padding-right: env(safe-area-inset-right);
                 padding-bottom: max(12px, env(safe-area-inset-bottom));
             }
         }
-        /* iPad Portrait (640px-1023px, flat media query for 100% iOS 14-18 compatibility): larger viewport + 2-column QA rack */
+        /* iPad Landscape (1024px-1279px): Slimmer Side Rails to Give Radiograph Stage >55% Viewport Width */
+        @media (min-width: 1024px) and (max-width: 1279px) {
+            #leftStudyPanel {
+                width: 236px !important;
+            }
+            #rightQaPanel {
+                width: 222px !important;
+            }
+        }
+        /* iPad Portrait (640px-1023px, flat media query for 100% iOS 14-18 compatibility): Generous Canvas + Balanced 2-Column Console */
         @media (min-width: 640px) and (max-width: 1023px) {
             #viewportStage {
-                flex: 0 0 51%;
-                min-height: 320px;
+                flex: 0 0 53%;
+                min-height: 340px;
+            }
+            #fdrApp:not(.fdr-fullscreen)[data-mobile-tab="study"] #leftStudyPanel {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                align-items: start;
+            }
+            #fdrApp:not(.fdr-fullscreen)[data-mobile-tab="study"] #leftStudyPanel > div:first-child {
+                border-bottom: none !important;
+                border-right: 1px solid #E5E3DA !important;
+                min-height: 100%;
             }
             #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 align-items: start;
             }
-            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd) {
-                border-right: 1px solid #2A3647;
+            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(1) {
+                border-right: 1px solid #E5E3DA !important;
+            }
+            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(3) {
+                grid-column: 1 / -1;
+                border-right: none !important;
             }
         }
         /* Phone Landscape (non-fullscreen, flat media query): Side-by-side Canvas + Vertical Tab Rail + Scrollable Panel */
@@ -368,7 +391,7 @@
                 padding: 6px 4px;
                 border-top: none !important;
                 border-bottom: none !important;
-                border-left: 1px solid #2A3647;
+                border-left: 1px solid #E5E3DA;
                 justify-content: flex-start;
             }
             #fdrApp:not(.fdr-fullscreen) #mobileConsoleTabs button {
@@ -385,13 +408,21 @@
                 order: 3;
                 width: 264px !important;
                 flex: 0 0 264px !important;
-                border-left: 1px solid #2A3647 !important;
+                border-left: 1px solid #E5E3DA !important;
                 height: 100%;
+            }
+            #fdrApp:not(.fdr-fullscreen)[data-mobile-tab="study"] #leftStudyPanel {
+                display: flex !important;
+            }
+            #fdrApp:not(.fdr-fullscreen)[data-mobile-tab="study"] #leftStudyPanel > div:first-child {
+                border-right: none !important;
+                border-bottom: 1px solid #E5E3DA !important;
+                min-height: auto;
             }
             #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap {
                 display: block !important;
             }
-            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd) {
+            #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(1) {
                 border-right: none !important;
             }
         }
@@ -414,6 +445,9 @@
                 height: 24px !important;
                 font-size: 10px !important;
             }
+            #rightQaSectionsWrap > div {
+                padding: 10px 12px !important;
+            }
             #fdrApp.fdr-fullscreen #fsMobileTopBar {
                 display: flex !important;
                 padding-top: max(6px, env(safe-area-inset-top));
@@ -429,7 +463,7 @@
                 flex-direction: row !important;
                 align-items: center;
                 border-right: none !important;
-                border-bottom: 1px solid #2A3647 !important;
+                border-bottom: 1px solid #E5E3DA !important;
                 padding: 0 !important;
             }
             #fdrApp.fdr-fullscreen #fsSeriesHeader,
@@ -486,7 +520,7 @@
                 height: auto !important;
                 max-height: 45dvh !important;
                 border-left: none !important;
-                border-top: 1px solid #2A3647 !important;
+                border-top: 1px solid #E5E3DA !important;
                 overflow-y: auto !important;
                 padding-bottom: max(12px, env(safe-area-inset-bottom));
             }
@@ -904,35 +938,35 @@
             </div>
         </div>
 
-        <!-- ==================== TOP FUJIFILM CONSOLE HEADER BAR ==================== -->
-        <header class="shrink-0 h-12 bg-fuji-panel border-b border-fuji-border px-3 flex items-center justify-between gap-2 z-30">
-            <!-- Left: Fujifilm-style FDR Brand & Study Strip -->
+        <!-- ==================== TOP VIEWER CONSOLE HEADER BAR ==================== -->
+        <header class="shrink-0 h-12 bg-fuji-panel border-b border-fuji-border px-2.5 sm:px-3 flex items-center justify-between gap-2 z-30">
+            <!-- Left: Viewer Console Brand & Study Strip -->
             <div class="flex items-center gap-2 sm:gap-2.5 min-w-0 overflow-hidden">
-                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <span class="w-1.5 h-7 rounded-full bg-fuji-green shadow-[0_0_10px_rgba(0,201,120,0.6)] shrink-0"></span>
-                    <div class="leading-tight min-w-0">
-                        <div class="flex items-center gap-1.5 min-w-0">
-                            <span class="font-mono font-bold text-xs sm:text-sm tracking-wider text-white truncate">VIEWER CONSOLE</span>
-                            <span class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-fuji-green/20 text-fuji-bright border border-fuji-green/40 shrink-0">ADVANCE</span>
-</div>
-                        <p class="hidden sm:block text-[10px] text-slate-400 font-mono">BONE DETECT AI • DIGITAL RADIOGRAPHY QA</p>
+                    <div class="leading-tight shrink-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-mono font-bold text-xs sm:text-sm tracking-wider text-white whitespace-nowrap shrink-0">VIEWER CONSOLE</span>
+                            <span class="hidden xl:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-fuji-green/20 text-fuji-bright border border-fuji-green/40 shrink-0">ADVANCE</span>
+                        </div>
+                        <p class="hidden xl:block text-[10px] text-slate-400 font-mono whitespace-nowrap">BONE DETECT AI • DIGITAL RADIOGRAPHY QA</p>
                     </div>
                 </div>
 
-                <div class="hidden md:flex items-center gap-2 pl-3 ml-1 border-l border-fuji-border text-xs min-w-0">
-                    <span class="px-2 py-0.5 rounded bg-fuji-surface border border-fuji-border font-mono text-[11px] text-fuji-cyan shrink-0" id="headerProjectionBadge">LOWER LIMB • TIBIA/FIB</span>
-                    <span id="headerStudyFilename" class="font-mono text-slate-300 truncate max-w-[210px]">No Radiograph Loaded</span>
+                <div class="hidden md:flex items-center gap-2 pl-2.5 ml-0.5 border-l border-fuji-border text-xs min-w-0">
+                    <span class="px-2 py-0.5 rounded bg-fuji-surface border border-fuji-border font-mono text-[11px] text-fuji-cyan whitespace-nowrap shrink-0" id="headerProjectionBadge">LOWER LIMB • TIBIA/FIB</span>
+                    <span id="headerStudyFilename" class="hidden lg:inline-block font-mono text-slate-300 truncate max-w-[165px] xl:max-w-[220px]">No Radiograph Loaded</span>
                 </div>
             </div>
 
             <!-- Right: Detector Status, AI Analyze CTA, Fullscreen & Classic Link -->
             <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <!-- Detector / Engine Status Indicator (Authentic FDR D-EVO style) -->
+                <!-- Detector / Engine Status Indicator (Dot on iPad md..lg, Full Label on xl+) -->
                 <button type="button" id="detectorStatusBtn" onclick="checkBackendHealth()"
-                    class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-fuji-surface border border-fuji-border text-[11px] font-mono text-slate-300 hover:border-fuji-green/60 transition-colors"
+                    class="hidden md:inline-flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 xl:py-1 rounded-md bg-fuji-surface border border-fuji-border text-[11px] font-mono text-slate-300 hover:border-fuji-green/60 transition-colors shrink-0"
                     title="สถานะ AI Detector Engine (คลิกเพื่อตรวจสอบ)">
-                    <span id="detectorDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                    <span id="detectorLabel">CHECKING...</span>
+                    <span id="detectorDot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                    <span id="detectorLabel" class="hidden xl:inline whitespace-nowrap">CHECKING...</span>
                 </button>
 
                 <!-- Primary AI Fracture Detection CTA -->
@@ -1263,7 +1297,7 @@
                 <div id="toolHintPill" class="shrink-0 h-7 bg-fuji-panel border-t border-fuji-border px-3 flex items-center justify-between gap-3 text-[11px] font-mono text-slate-400">
                     <div class="flex items-center gap-1.5 min-w-0 truncate">
                         <span class="w-2 h-2 rounded-full bg-[#FFD85E] border border-[#000000] shrink-0"></span>
-                        <span id="toolHintText" class="truncate text-slate-300">W/L Mode: ลากแนวนอนปรับ Contrast (WW) • ลากแนวตั้งปรับ Brightness (WL)</span>
+                        <span id="toolHintText" class="truncate text-slate-300">W/L: ลากแนวนอน Contrast • แนวตั้ง Brightness</span>
                     </div>
                     <span class="hidden md:inline text-[10px] text-slate-500 shrink-0">คลิกขวา = W/L • Scroll = ซูม • Esc = ออกเต็มจอ</span>
                 </div>
