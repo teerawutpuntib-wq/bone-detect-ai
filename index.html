@@ -1668,6 +1668,102 @@
             min-width: 36px;
             min-height: 36px;
         }
+        /* Inline Valid/Invalid Status Badge Inside Email Inputs */
+        .email-status-badge {
+            position: absolute;
+            top: 50%;
+            right: 14px;
+            transform: translateY(-50%) scale(0.85);
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #FFFFFF;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+        }
+        .email-status-badge svg {
+            width: 12px;
+            height: 12px;
+            stroke-width: 3;
+        }
+        .email-status-badge.is-pass {
+            background-color: #22C55E;
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+        }
+        .email-status-badge.is-fail {
+            background-color: #EF4444;
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+        }
+        /* Password Requirement Checklist (Matching Reference Image: Green Check / Red Cross) */
+        .pw-rules-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 2px 4px;
+        }
+        .pw-rule-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 13px;
+            font-weight: 500;
+            line-height: 1.35;
+            color: #75746E;
+            transition: color 0.18s ease;
+        }
+        .pw-rule-icon {
+            width: 19px;
+            height: 19px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background-color: #E5E3DA;
+            color: #FFFFFF;
+            transition: background-color 0.2s ease, transform 0.18s ease;
+        }
+        .pw-rule-icon svg {
+            width: 11px;
+            height: 11px;
+            stroke-width: 3;
+        }
+        .pw-rule-item.is-pass {
+            color: #15803D;
+            font-weight: 600;
+        }
+        .pw-rule-item.is-pass .pw-rule-icon {
+            background-color: #22C55E;
+            transform: scale(1.04);
+        }
+        .pw-rule-item.is-fail {
+            color: #DC2626;
+            font-weight: 600;
+        }
+        .pw-rule-item.is-fail .pw-rule-icon {
+            background-color: #EF4444;
+        }
+        input.pw-input-invalid,
+        #authScreen .auth-input.pw-input-invalid,
+        #emailAuthModal .auth-input.pw-input-invalid,
+        #forgotPasswordModal .auth-input.pw-input-invalid {
+            border-color: #EF4444 !important;
+            background-color: #FFFBFB !important;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.14) !important;
+        }
+        input.pw-input-valid,
+        #authScreen .auth-input.pw-input-valid,
+        #emailAuthModal .auth-input.pw-input-valid,
+        #forgotPasswordModal .auth-input.pw-input-valid {
+            border-color: #22C55E !important;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.14) !important;
+        }
         /* Smooth Tactile Press Feedback Across All Standard Buttons */
         #mainAppShell button:not(:disabled):active,
         #authScreen button:not(:disabled):active {
@@ -1813,7 +1909,8 @@
                     </span>
                     <input type="text" id="loginUsername" required autocomplete="username" aria-label="อีเมล (Email) หรือบัญชีแอดมิน"
                         placeholder="อีเมลของคุณ (Email) หรือบัญชีแอดมิน"
-                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
+                    <span id="loginEmailStatusBadge" class="email-status-badge" aria-hidden="true"></span>
                 </div>
 
                 <div class="relative">
@@ -1855,7 +1952,8 @@
                     </span>
                     <input type="email" id="regEmail" required autocomplete="email" aria-label="อีเมลสำหรับลงทะเบียน (Email)"
                         placeholder="อีเมลสำหรับลงทะเบียน (name@example.com)"
-                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
+                    <span id="regEmailStatusBadge" class="email-status-badge" aria-hidden="true"></span>
                 </div>
 
                 <div class="relative">
@@ -1871,8 +1969,8 @@
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
                         <i data-lucide="key-round" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="password" id="regPassword" required minlength="4" autocomplete="new-password" aria-label="ตั้งรหัสผ่าน (Password)"
-                        placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)"
+                    <input type="password" id="regPassword" required autocomplete="new-password" aria-label="ตั้งรหัสผ่าน (Password)"
+                        placeholder="ตั้งรหัสผ่าน (อย่างน้อย 8 ตัวอักษร)"
                         class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <button type="button" onclick="togglePasswordVisibility('regPassword', this)"
                         class="auth-eye-btn absolute inset-y-0 right-0 w-11 flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน">
@@ -1880,14 +1978,17 @@
                     </button>
                 </div>
 
+                <div id="regPasswordRules" class="pw-rules-list" aria-live="polite"></div>
+
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
                         <i data-lucide="shield-check" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="password" id="regConfirmPassword" required minlength="4" autocomplete="new-password" aria-label="ยืนยันรหัสผ่าน"
+                    <input type="password" id="regConfirmPassword" required autocomplete="new-password" aria-label="ยืนยันรหัสผ่าน"
                         placeholder="ยืนยันรหัสผ่านอีกครั้ง"
                         class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
+                <div id="regConfirmMatchMsg" class="hidden pw-rules-list" aria-live="polite"></div>
 
                 <div class="pt-1">
                     <button type="submit" id="registerSubmitBtn"
@@ -3404,16 +3505,18 @@
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-600">
                             </div>
                             <div>
-                                <label for="profNewPassword" class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
-                                <input type="password" id="profNewPassword" required minlength="4"
-                                    placeholder="กรอกรหัสผ่านใหม่"
+                                <label for="profNewPassword" class="block text-xs font-semibold text-slate-600 mb-1">รหัสผ่านใหม่</label>
+                                <input type="password" id="profNewPassword" required
+                                    placeholder="ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-600">
+                                <div id="profNewPasswordRules" class="pw-rules-list mt-2" aria-live="polite"></div>
                             </div>
                             <div>
                                 <label for="profConfirmNewPassword" class="block text-xs font-semibold text-slate-600 mb-1">ยืนยันรหัสผ่านใหม่</label>
-                                <input type="password" id="profConfirmNewPassword" required minlength="4"
+                                <input type="password" id="profConfirmNewPassword" required
                                     placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
                                     class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-600">
+                                <div id="profConfirmMatchMsg" class="hidden pw-rules-list mt-1.5" aria-live="polite"></div>
                             </div>
                             <button type="submit" id="changePasswordBtn"
                                 class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-1.5">
@@ -3986,7 +4089,8 @@
                     </span>
                     <input type="email" id="emailLoginInput" required autocomplete="email"
                         placeholder="อีเมลของคุณ (เช่น name@example.com)"
-                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
+                    <span id="emailLoginStatusBadge" class="email-status-badge" aria-hidden="true"></span>
                 </div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
@@ -4025,7 +4129,8 @@
                     </span>
                     <input type="email" id="emailRegInput" required autocomplete="email"
                         placeholder="อีเมลสำหรับสมัคร (เช่น name@example.com)"
-                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
+                    <span id="emailRegStatusBadge" class="email-status-badge" aria-hidden="true"></span>
                 </div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
@@ -4039,22 +4144,24 @@
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
                         <i data-lucide="key-round" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="password" id="emailRegPassword" required minlength="4" autocomplete="new-password"
-                        placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)"
+                    <input type="password" id="emailRegPassword" required autocomplete="new-password"
+                        placeholder="ตั้งรหัสผ่าน (อย่างน้อย 8 ตัวอักษร)"
                         class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <button type="button" onclick="togglePasswordVisibility('emailRegPassword', this)"
                         class="auth-eye-btn absolute inset-y-0 right-0 w-11 flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน">
                         <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
                     </button>
                 </div>
+                <div id="emailRegPasswordRules" class="pw-rules-list" aria-live="polite"></div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
                         <i data-lucide="shield-check" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="password" id="emailRegConfirm" required minlength="4" autocomplete="new-password"
+                    <input type="password" id="emailRegConfirm" required autocomplete="new-password"
                         placeholder="ยืนยันรหัสผ่านอีกครั้ง"
                         class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
+                <div id="emailRegConfirmMatchMsg" class="hidden pw-rules-list" aria-live="polite"></div>
                 <div class="pt-1">
                     <button type="submit" id="emailRegisterSubmitBtn"
                         class="relative w-full h-[52px] px-6 rounded-full font-bold text-[15px] active:scale-[0.99] transition-all flex items-center justify-center">
@@ -4116,7 +4223,8 @@
                     </span>
                     <input type="email" id="fpEmailInput" required autocomplete="email"
                         placeholder="อีเมลที่ใช้ลงทะเบียน (name@example.com)"
-                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
+                    <span id="fpEmailStatusBadge" class="email-status-badge" aria-hidden="true"></span>
                 </div>
                 <button type="submit" id="fpSendOtpBtn"
                     class="relative w-full h-[52px] px-6 rounded-full font-bold text-[15px] active:scale-[0.99] transition-all flex items-center justify-center">
@@ -4169,22 +4277,24 @@
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
                         <i data-lucide="lock" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="password" id="fpNewPassword" required minlength="4" autocomplete="new-password"
-                        placeholder="ตั้งรหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)"
+                    <input type="password" id="fpNewPassword" required autocomplete="new-password"
+                        placeholder="ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)"
                         class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <button type="button" onclick="togglePasswordVisibility('fpNewPassword', this)"
                         class="auth-eye-btn absolute inset-y-0 right-0 w-11 flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน">
                         <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
                     </button>
                 </div>
+                <div id="fpNewPasswordRules" class="pw-rules-list" aria-live="polite"></div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
                         <i data-lucide="shield-check" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="password" id="fpConfirmPassword" required minlength="4" autocomplete="new-password"
+                    <input type="password" id="fpConfirmPassword" required autocomplete="new-password"
                         placeholder="ยืนยันรหัสผ่านใหม่อีกครั้ง"
                         class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
+                <div id="fpConfirmMatchMsg" class="hidden pw-rules-list" aria-live="polite"></div>
                 <div class="pt-1">
                     <button type="submit" id="fpResetSubmitBtn"
                         class="relative w-full h-[52px] px-6 rounded-full font-bold text-[15px] active:scale-[0.99] transition-all flex items-center justify-center">
@@ -4962,6 +5072,159 @@
             lucide.createIcons();
         }
 
+        // ==================== PASSWORD STRENGTH RULES CHECKLIST ====================
+        const PASSWORD_RULES = [
+            { id: 'len', label: 'อย่างน้อย 8 ตัวอักษร', test: (pw) => pw.length >= 8 },
+            { id: 'alpha', label: 'มีตัวอักษรภาษาอังกฤษ (A-Z, a-z)', test: (pw) => /[A-Za-z]/.test(pw) },
+            { id: 'num', label: 'มีตัวเลข (0-9)', test: (pw) => /[0-9]/.test(pw) },
+        ];
+        const _PW_ICON_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-6.5"/></svg>';
+        const _PW_ICON_X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
+        const _PW_ICON_DOT = '<span style="width:6px;height:6px;border-radius:9999px;background:#FFFFFF;display:block;"></span>';
+
+        function evaluatePasswordRules(pw = '') {
+            const results = PASSWORD_RULES.map(r => ({ ...r, passed: r.test(pw) }));
+            const missing = results.filter(r => !r.passed).map(r => r.label);
+            return { results, valid: missing.length === 0, missing };
+        }
+
+        function updatePasswordRulesUI(inputId, containerId, forceShowErrors = false) {
+            const input = document.getElementById(inputId);
+            const container = document.getElementById(containerId);
+            if (!input || !container) return { valid: false, missing: [] };
+            const pw = input.value || '';
+            const engaged = forceShowErrors || pw.length > 0;
+            const check = evaluatePasswordRules(pw);
+
+            container.innerHTML = check.results.map(r => {
+                const stateCls = r.passed ? 'is-pass' : (engaged ? 'is-fail' : '');
+                const icon = r.passed ? _PW_ICON_CHECK : (engaged ? _PW_ICON_X : _PW_ICON_DOT);
+                return `<div class="pw-rule-item ${stateCls}"><span class="pw-rule-icon">${icon}</span><span>${r.label}</span></div>`;
+            }).join('');
+
+            input.classList.toggle('pw-input-valid', engaged && check.valid);
+            input.classList.toggle('pw-input-invalid', engaged && !check.valid);
+            return check;
+        }
+
+        function updateConfirmMatchUI(pwInputId, confirmInputId, msgId, forceShow = false) {
+            const pwEl = document.getElementById(pwInputId);
+            const confirmEl = document.getElementById(confirmInputId);
+            const msgEl = document.getElementById(msgId);
+            if (!pwEl || !confirmEl || !msgEl) return true;
+            const pw = pwEl.value || '';
+            const cpw = confirmEl.value || '';
+            const engaged = forceShow || cpw.length > 0;
+            if (!engaged) {
+                msgEl.classList.add('hidden');
+                msgEl.innerHTML = '';
+                confirmEl.classList.remove('pw-input-valid', 'pw-input-invalid');
+                return false;
+            }
+            const matched = cpw.length > 0 && pw === cpw;
+            msgEl.classList.remove('hidden');
+            msgEl.innerHTML = matched
+                ? `<div class="pw-rule-item is-pass"><span class="pw-rule-icon">${_PW_ICON_CHECK}</span><span>รหัสผ่านตรงกัน</span></div>`
+                : `<div class="pw-rule-item is-fail"><span class="pw-rule-icon">${_PW_ICON_X}</span><span>รหัสผ่านไม่ตรงกัน กรุณากรอกให้ตรงกัน</span></div>`;
+            confirmEl.classList.toggle('pw-input-valid', matched);
+            confirmEl.classList.toggle('pw-input-invalid', !matched);
+            // Smoothly resize auth form stage if visible so button never clips
+            const stage = confirmEl.closest('.auth-form-stage');
+            const activeForm = confirmEl.closest('form');
+            if (stage && activeForm && !activeForm.classList.contains('hidden')) {
+                stage.style.height = `${activeForm.scrollHeight}px`;
+            }
+            return matched;
+        }
+
+        function bindPasswordRulesWatchers() {
+            const pairs = [
+                ['regPassword', 'regPasswordRules', 'regConfirmPassword', 'regConfirmMatchMsg'],
+                ['emailRegPassword', 'emailRegPasswordRules', 'emailRegConfirm', 'emailRegConfirmMatchMsg'],
+                ['fpNewPassword', 'fpNewPasswordRules', 'fpConfirmPassword', 'fpConfirmMatchMsg'],
+                ['profNewPassword', 'profNewPasswordRules', 'profConfirmNewPassword', 'profConfirmMatchMsg'],
+            ];
+            pairs.forEach(([inputId, boxId, confirmId, msgId]) => {
+                const inp = document.getElementById(inputId);
+                const cf = document.getElementById(confirmId);
+                if (!inp) return;
+                updatePasswordRulesUI(inputId, boxId, false);
+                inp.addEventListener('input', () => {
+                    updatePasswordRulesUI(inputId, boxId, false);
+                    if (cf && cf.value.length > 0) updateConfirmMatchUI(inputId, confirmId, msgId, false);
+                });
+                inp.addEventListener('blur', () => {
+                    if (inp.value.length > 0) updatePasswordRulesUI(inputId, boxId, true);
+                });
+                if (cf) {
+                    cf.addEventListener('input', () => updateConfirmMatchUI(inputId, confirmId, msgId, false));
+                    cf.addEventListener('blur', () => {
+                        if (cf.value.length > 0) updateConfirmMatchUI(inputId, confirmId, msgId, true);
+                    });
+                }
+            });
+        }
+        const _EMAIL_FORMAT_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+        function updateEmailStatusUI(inputId, badgeId, allowPlainUsername = false, forceError = false) {
+            const input = document.getElementById(inputId);
+            const badge = document.getElementById(badgeId);
+            if (!input || !badge) return true;
+            const raw = (input.value || '').trim();
+            if (!raw) {
+                badge.className = 'email-status-badge';
+                badge.innerHTML = '';
+                input.classList.remove('pw-input-valid', 'pw-input-invalid');
+                return false;
+            }
+            const isValidEmail = _EMAIL_FORMAT_RE.test(raw);
+            if (isValidEmail) {
+                badge.className = 'email-status-badge is-pass';
+                badge.innerHTML = _PW_ICON_CHECK;
+                badge.title = 'รูปแบบอีเมลถูกต้อง';
+                input.classList.add('pw-input-valid');
+                input.classList.remove('pw-input-invalid');
+                return true;
+            }
+            // On Login input, plain admin usernames (without "@") stay clean neutral
+            if (allowPlainUsername && !raw.includes('@') && !forceError) {
+                badge.className = 'email-status-badge';
+                badge.innerHTML = '';
+                input.classList.remove('pw-input-valid', 'pw-input-invalid');
+                return true;
+            }
+            badge.className = 'email-status-badge is-fail';
+            badge.innerHTML = _PW_ICON_X;
+            badge.title = 'รูปแบบอีเมลไม่ถูกต้อง (เช่น name@example.com)';
+            input.classList.add('pw-input-invalid');
+            input.classList.remove('pw-input-valid');
+            return false;
+        }
+
+        function bindEmailStatusWatchers() {
+            const emailFields = [
+                ['loginUsername', 'loginEmailStatusBadge', true],
+                ['regEmail', 'regEmailStatusBadge', false],
+                ['emailLoginInput', 'emailLoginStatusBadge', false],
+                ['emailRegInput', 'emailRegStatusBadge', false],
+                ['fpEmailInput', 'fpEmailStatusBadge', false],
+            ];
+            emailFields.forEach(([inputId, badgeId, allowUsername]) => {
+                const inp = document.getElementById(inputId);
+                if (!inp) return;
+                updateEmailStatusUI(inputId, badgeId, allowUsername, false);
+                inp.addEventListener('input', () => updateEmailStatusUI(inputId, badgeId, allowUsername, false));
+                inp.addEventListener('blur', () => {
+                    if ((inp.value || '').trim().length > 0) {
+                        updateEmailStatusUI(inputId, badgeId, allowUsername, false);
+                    }
+                });
+            });
+        }
+        bindEmailStatusWatchers();
+
+        bindPasswordRulesWatchers();
+
         async function handleRegisterSubmit(event) {
             event.preventDefault();
             hideAuthAlert();
@@ -4975,12 +5238,15 @@
                 showAuthAlert('กรุณากรอกรูปแบบอีเมลให้ถูกต้อง (เช่น name@example.com)');
                 return;
             }
-            if (password.length < 4) {
-                showAuthAlert('รหัสผ่าน (Password) ต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
+            const pwCheck = updatePasswordRulesUI('regPassword', 'regPasswordRules', true);
+            if (!pwCheck.valid) {
+                showAuthAlert(`รหัสผ่านไม่ตรงตามเกณฑ์ กรุณาใส่: ${pwCheck.missing.join(', ')}`);
+                document.getElementById('regPassword')?.focus();
                 return;
             }
-            if (password !== confirmPassword) {
+            if (!updateConfirmMatchUI('regPassword', 'regConfirmPassword', 'regConfirmMatchMsg', true)) {
                 showAuthAlert('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน กรุณาตรวจสอบอีกครั้ง');
+                document.getElementById('regConfirmPassword')?.focus();
                 return;
             }
 
@@ -4998,6 +5264,9 @@
                     throw new Error(data.detail || 'ลงทะเบียนด้วยอีเมลไม่สำเร็จ');
                 }
                 document.getElementById('registerForm').reset();
+                updateEmailStatusUI('regEmail', 'regEmailStatusBadge', false, false);
+                updatePasswordRulesUI('regPassword', 'regPasswordRules', false);
+                updateConfirmMatchUI('regPassword', 'regConfirmPassword', 'regConfirmMatchMsg', false);
                 completeAuthentication(data.token, data.user, `ลงทะเบียนสำเร็จ ยินดีต้อนรับ (${data.user.email || data.user.username})`, true);
             } catch (err) {
                 showAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
@@ -5332,12 +5601,15 @@
             hideFpAlert();
             const new_password = document.getElementById('fpNewPassword').value;
             const confirmPw = document.getElementById('fpConfirmPassword').value;
-            if (new_password.length < 4) {
-                showFpAlert('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
+            const pwCheck = updatePasswordRulesUI('fpNewPassword', 'fpNewPasswordRules', true);
+            if (!pwCheck.valid) {
+                showFpAlert(`รหัสผ่านใหม่ไม่ตรงตามเกณฑ์ กรุณาใส่: ${pwCheck.missing.join(', ')}`);
+                document.getElementById('fpNewPassword')?.focus();
                 return;
             }
-            if (new_password !== confirmPw) {
+            if (!updateConfirmMatchUI('fpNewPassword', 'fpConfirmPassword', 'fpConfirmMatchMsg', true)) {
                 showFpAlert('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน');
+                document.getElementById('fpConfirmPassword')?.focus();
                 return;
             }
             const btn = document.getElementById('fpResetSubmitBtn');
@@ -5471,12 +5743,15 @@
             const full_name = document.getElementById('emailRegNameInput').value.trim();
             const password = document.getElementById('emailRegPassword').value;
             const confirmPw = document.getElementById('emailRegConfirm').value;
-            if (password.length < 4) {
-                showEmailAuthAlert('รหัสผ่านต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
+            const pwCheck = updatePasswordRulesUI('emailRegPassword', 'emailRegPasswordRules', true);
+            if (!pwCheck.valid) {
+                showEmailAuthAlert(`รหัสผ่านไม่ตรงตามเกณฑ์ กรุณาใส่: ${pwCheck.missing.join(', ')}`);
+                document.getElementById('emailRegPassword')?.focus();
                 return;
             }
-            if (password !== confirmPw) {
+            if (!updateConfirmMatchUI('emailRegPassword', 'emailRegConfirm', 'emailRegConfirmMatchMsg', true)) {
                 showEmailAuthAlert('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+                document.getElementById('emailRegConfirm')?.focus();
                 return;
             }
             const btn = document.getElementById('emailRegisterSubmitBtn');
@@ -5490,6 +5765,9 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'สมัครสมาชิกด้วยอีเมลไม่สำเร็จ');
                 document.getElementById('emailRegisterForm').reset();
+                updateEmailStatusUI('emailRegInput', 'emailRegStatusBadge', false, false);
+                updatePasswordRulesUI('emailRegPassword', 'emailRegPasswordRules', false);
+                updateConfirmMatchUI('emailRegPassword', 'emailRegConfirm', 'emailRegConfirmMatchMsg', false);
                 closeEmailAuthModal();
                 completeAuthentication(data.token, data.user, `สมัครและเข้าใช้งานด้วยอีเมลสำเร็จ (${data.user.email || data.user.username})`, true);
             } catch (err) {
@@ -8162,8 +8440,15 @@
             const newPassword = document.getElementById('profNewPassword').value;
             const confirmPassword = document.getElementById('profConfirmNewPassword').value;
 
-            if (newPassword !== confirmPassword) {
+            const pwCheck = updatePasswordRulesUI('profNewPassword', 'profNewPasswordRules', true);
+            if (!pwCheck.valid) {
+                showToast(`รหัสผ่านใหม่ไม่ตรงตามเกณฑ์ กรุณาใส่: ${pwCheck.missing.join(', ')}`, 'error');
+                document.getElementById('profNewPassword')?.focus();
+                return;
+            }
+            if (!updateConfirmMatchUI('profNewPassword', 'profConfirmNewPassword', 'profConfirmMatchMsg', true)) {
                 showToast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'error');
+                document.getElementById('profConfirmNewPassword')?.focus();
                 return;
             }
 
@@ -8181,6 +8466,8 @@
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'เปลี่ยนรหัสผ่านไม่สำเร็จ');
                 document.getElementById('changePasswordForm').reset();
+                updatePasswordRulesUI('profNewPassword', 'profNewPasswordRules', false);
+                updateConfirmMatchUI('profNewPassword', 'profConfirmNewPassword', 'profConfirmMatchMsg', false);
                 showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว', 'success');
             } catch (err) {
                 showToast(err.message, 'error');

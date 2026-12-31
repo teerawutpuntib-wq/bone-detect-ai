@@ -1292,6 +1292,22 @@ def _is_valid_email(email: str) -> bool:
     return bool(_EMAIL_RE.match(email.strip()))
 
 
+def _validate_strong_password(password: str) -> None:
+    """Enforce password policy: >= 8 chars, at least 1 English letter, and at least 1 digit."""
+    missing: list[str] = []
+    if len(password) < 8:
+        missing.append("อย่างน้อย 8 ตัวอักษร")
+    if not re.search(r"[A-Za-z]", password):
+        missing.append("ตัวอักษรภาษาอังกฤษ (A-Z, a-z)")
+    if not re.search(r"[0-9]", password):
+        missing.append("ตัวเลข (0-9)")
+    if missing:
+        raise HTTPException(
+            status_code=400,
+            detail=f"รหัสผ่านไม่ตรงตามเกณฑ์ กรุณาใส่: {', '.join(missing)}",
+        )
+
+
 def _mask_email(email: str) -> str:
     clean = email.strip()
     if "@" not in clean:
@@ -1791,6 +1807,7 @@ async def register_with_email(payload: EmailRegisterRequest) -> AuthResponse:
     email = payload.email.strip().lower()
     if not _is_valid_email(email):
         raise HTTPException(status_code=400, detail="รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง")
+    _validate_strong_password(payload.password)
     full_name = payload.full_name.strip()[:120]
 
     with get_db_connection() as conn:
@@ -1945,8 +1962,7 @@ async def reset_password_with_otp(payload: ResetPasswordRequest) -> dict[str, An
     email = payload.email.strip().lower()
     if not _is_valid_email(email):
         raise HTTPException(status_code=400, detail="รูปแบบอีเมลไม่ถูกต้อง")
-    if len(payload.new_password) < 4:
-        raise HTTPException(status_code=400, detail="รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร")
+    _validate_strong_password(payload.new_password)
 
     with get_db_connection() as conn:
         otp_row, user_row = _validate_active_reset_otp(conn, email, payload.otp)
@@ -2458,6 +2474,7 @@ async def change_my_password(
     payload: PasswordChangeRequest,
     current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, str]:
+    _validate_strong_password(payload.new_password)
     with get_db_connection() as conn:
         row = conn.execute(
             "SELECT password FROM users WHERE id = ?",
