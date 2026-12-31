@@ -1823,6 +1823,23 @@
             border-color: #22C55E !important;
             box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.14) !important;
         }
+        /* Prevent small pill badges from ever squishing/wrapping into 2 lines on Mobile & iPad */
+        #homeView .step-pill,
+        #mainAppShell span.rounded-full.font-mono:not(.break-all),
+        #mainAppShell span.presence-pill,
+        #profileCardRoleBadge,
+        #profileCardGenderBadge {
+            white-space: nowrap !important;
+            flex-shrink: 0 !important;
+            line-height: 1.2 !important;
+        }
+        /* Balanced Thai heading wrapping & safe vertical clearance for tone marks */
+        #mainAppShell h2,
+        #mainAppShell h3,
+        #mainAppShell h4 {
+            text-wrap: balance;
+            line-height: 1.38;
+        }
         /* Smooth Tactile Press Feedback Across All Standard Buttons */
         #mainAppShell button:not(:disabled):active,
         #authScreen button:not(:disabled):active {
@@ -2196,7 +2213,7 @@
                         <div id="userRoleAvatar" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0 overflow-hidden">
                             <i data-lucide="user-check" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
                         </div>
-                        <span id="currentUserDisplay" class="max-w-[68px] sm:max-w-[96px] truncate font-mono">user</span>
+                        <span id="currentUserDisplay" class="max-w-[76px] sm:max-w-[116px] lg:max-w-[124px] truncate font-mono">user</span>
                         <span id="currentUserRoleBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0">ADMIN</span>
                     </button>
 
@@ -2278,7 +2295,7 @@
                     <div class="lg:col-span-6 space-y-4 sm:space-y-5">
                         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FBEDB9] border border-[#EED47A] text-[#000000] text-[12px] sm:text-[13px] font-bold">
                             <span class="w-2 h-2 rounded-full bg-[#000000] shrink-0"></span>
-                            <span>ระบบช่วยวิเคราะห์ภาพ X-ray กระดูกด้วย AI • YOLO26</span>
+                            <span>วิเคราะห์ภาพ X-ray ด้วย AI • YOLO26</span>
                         </div>
 
                         <div class="space-y-3">
@@ -2318,7 +2335,7 @@
                             </div>
                             <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3.5 flex sm:block items-center justify-between gap-3">
                                 <div class="text-[13px] font-extrabold text-[#000000] font-mono shrink-0">DR VIEWER</div>
-                                <div class="text-[12.5px] text-slate-600 sm:mt-1 leading-snug text-right sm:text-left">ปรับ W/L, BONE+, EDGE, ครอป &amp; วัดมุม</div>
+                                <div class="text-[12.5px] text-slate-600 sm:mt-1 leading-snug text-right sm:text-left">W/L, BONE+, EDGE, ครอป &amp; วัดมุม</div>
                             </div>
                             <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3.5 flex sm:block items-center justify-between gap-3">
                                 <div class="text-[13px] font-extrabold text-[#000000] font-mono shrink-0">CLOUD SYNC</div>
@@ -2530,9 +2547,9 @@
                         </div>
                         <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                             <div>
-                                <div class="flex items-center gap-2 mb-2">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFD85E] font-mono text-[11px] font-bold">STEP 01</span>
-                                    <h4 class="text-base font-extrabold text-[#000000]">นำเข้าภาพ X-ray และเลือกส่วนกระดูก</h4>
+                                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mb-2">
+                                    <span class="step-pill whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#000000] text-[#FFD85E] font-mono text-[11px] font-bold">STEP 01</span>
+                                    <h4 class="text-base font-extrabold text-[#000000] min-w-0 leading-snug">นำเข้าภาพ X-ray และเลือกส่วนกระดูก</h4>
                                 </div>
                                 <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                                     เข้าไปที่แท็บ <strong>วิเคราะห์ X-ray</strong> แล้วคลิกปุ่ม <strong>นำเข้าภาพ X-Ray (DR/CR)</strong> หรือลากไฟล์ภาพมาวางได้ทีละหลายภาพเพื่อสร้างเป็นซี่รี่ จากนั้นกดเลือกบริเวณกระดูกส่วนขา (<strong>HIP, FEMUR, KNEE, TIBIA/FIB, ANKLE, FOOT</strong>)
@@ -2595,9 +2612,9 @@
                         </div>
                         <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                             <div>
-                                <div class="flex items-center gap-2 mb-2">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFD85E] font-mono text-[11px] font-bold">STEP 02</span>
-                                    <h4 class="text-base font-extrabold text-[#000000]">ปรับแต่งภาพและเครื่องมือ QA</h4>
+                                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mb-2">
+                                    <span class="step-pill whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#000000] text-[#FFD85E] font-mono text-[11px] font-bold">STEP 02</span>
+                                    <h4 class="text-base font-extrabold text-[#000000] min-w-0 leading-snug">ปรับแต่งภาพและเครื่องมือ QA</h4>
                                 </div>
                                 <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                                     กดปุ่ม <strong>W/L ▾</strong> เพื่อเปิดแถบปรับความสว่าง-คอนทราสต์ (หรือลากบนภาพโดยตรง), เลือกโหมดคมชัด <strong>DV-II / BONE+ / EDGE</strong>, ใช้เครื่องมือ <strong>ครอปภาพ</strong> ตัดขอบเฉพาะบริเวณที่สนใจ, วัดระยะ-วัดมุม และคลิก <strong>R / L</strong> มุมขวาบนเพื่อสลับข้าง
@@ -2673,9 +2690,9 @@
                         </div>
                         <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                             <div>
-                                <div class="flex items-center gap-2 mb-2">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFD85E] font-mono text-[11px] font-bold">STEP 03</span>
-                                    <h4 class="text-base font-extrabold text-[#000000]">วิเคราะห์รอยกระดูกหักด้วย AI (YOLO26)</h4>
+                                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mb-2">
+                                    <span class="step-pill whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#000000] text-[#FFD85E] font-mono text-[11px] font-bold">STEP 03</span>
+                                    <h4 class="text-base font-extrabold text-[#000000] min-w-0 leading-snug">วิเคราะห์รอยกระดูกหักด้วย AI (YOLO26)</h4>
                                 </div>
                                 <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                                     กดปุ่ม <strong>AI วิเคราะห์รอยหัก</strong> ด้านบน รอตัวการ์ตูนโครงกระดูกเติมสีทองจนครบ 100% ระบบจะตีกรอบตำแหน่งที่พบพร้อมค่าความเชื่อมั่น (%) สามารถเลื่อนแถบ <strong>Confidence Threshold</strong> หรือกดปุ่ม <strong>AI Boxes</strong> เพื่อเปิด/ปิดกรอบได้ตลอดเวลา
@@ -2722,9 +2739,9 @@
                         </div>
                         <div class="p-5 flex-1 flex flex-col justify-between gap-3">
                             <div>
-                                <div class="flex items-center gap-2 mb-2">
-                                    <span class="px-2.5 py-0.5 rounded-full bg-[#16A34A] text-white font-mono text-[11px] font-bold">STEP 04</span>
-                                    <h4 class="text-base font-extrabold text-[#000000]">บันทึกผลตรวจ แก้ไขย้อนหลัง และแชร์ให้เพื่อน</h4>
+                                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 mb-2">
+                                    <span class="step-pill whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#16A34A] text-white font-mono text-[11px] font-bold">STEP 04</span>
+                                    <h4 class="text-base font-extrabold text-[#000000] min-w-0 leading-snug">บันทึกผลตรวจ แก้ไขย้อนหลัง และแชร์ให้เพื่อน</h4>
                                 </div>
                                 <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
                                     กดปุ่มสีเขียว <strong>บันทึกผลตรวจ</strong> เพื่อเก็บซี่รี่ภาพไว้ในแท็บ <strong>ประวัติ</strong> (คลิก <strong>เปิดแก้ไขผลตรวจ</strong> กลับมาปรับแก้ต่อได้) หรือกด <strong>ส่งให้เพื่อน</strong> เพื่อแชร์เคสทางแชทให้เพื่อนเปิดดูเต็มจอ ปรับแสง และเปิด/ปิดกรอบ AI ได้ทันที
@@ -2749,7 +2766,7 @@
                                 <p class="text-[11px] text-[#D4D2C9]">เมาส์และคีย์ลัดสำหรับหน้าจอ Radiography Viewer</p>
                             </div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full bg-[#303030] text-[#FFD85E] font-mono text-[10px] font-bold">DESKTOP</span>
+                        <span class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#303030] text-[#FFD85E] font-mono text-[10px] font-bold">DESKTOP</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                         <div class="rounded-2xl bg-[#2A2A28] border border-[#3B3B38] p-3">
@@ -2783,7 +2800,7 @@
                                 <p class="text-[11px] text-slate-500">รองรับระบบสัมผัสเต็มรูปแบบทั้งแนวตั้งและแนวนอน</p>
                             </div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full bg-[#F6F6F4] border border-[#E5E3DA] text-[#303030] font-mono text-[10px] font-bold">TOUCH</span>
+                        <span class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#F6F6F4] border border-[#E5E3DA] text-[#303030] font-mono text-[10px] font-bold">TOUCH</span>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                         <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3">
@@ -3294,7 +3311,7 @@
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
                         <i data-lucide="history" class="w-6 h-6 text-medical-600"></i>
-                        <span data-i18n="historyPageTitle">ประวัติการวิเคราะห์ภาพ X-ray ของฉัน</span>
+                        <span data-i18n="historyPageTitle">ประวัติผลตรวจ X-ray ของฉัน</span>
                     </h2>
                     <p class="text-sm text-slate-500 mt-0.5">รายการภาพเอกซเรย์และผลการตรวจจับที่บันทึกไว้ในบัญชีของคุณ</p>
                 </div>
@@ -4842,7 +4859,7 @@
                 wsCardParams: '2. ตั้งค่าเกณฑ์การตรวจจับ (AI Parameters)',
                 wsAnalyzeBtn: 'วิเคราะห์ภาพ X-ray',
                 profilePageTitle: 'ปรับแต่งโปรไฟล์และข้อมูลส่วนตัว',
-                historyPageTitle: 'ประวัติการวิเคราะห์ภาพ X-ray ของฉัน'
+                historyPageTitle: 'ประวัติผลตรวจ X-ray ของฉัน'
             },
             en: {
                 brandSubtitle: 'AI-Assisted Bone Fracture X-Ray Detection System',
