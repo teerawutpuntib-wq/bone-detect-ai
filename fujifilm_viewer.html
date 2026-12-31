@@ -909,6 +909,195 @@
         #btnSaveQaRecord svg {
             color: #FFFFFF !important;
         }
+
+        /* ==================== STANDARDIZED VIEWER BUTTONS & TYPOGRAPHY (ENTERPRISE CONSOLE) ==================== */
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        @media (min-width: 1280px) {
+            #leftStudyPanel {
+                width: 292px !important;
+            }
+            #rightQaPanel {
+                width: 274px !important;
+            }
+        }
+        @media (min-width: 1024px) and (max-width: 1279px) {
+            #leftStudyPanel {
+                width: 244px !important;
+            }
+            #rightQaPanel {
+                width: 242px !important;
+            }
+        }
+
+        /* Viewer Header Controls — Unified 36px Pill Height (Never override .hidden!) */
+        header #detectorStatusBtn:not(.hidden),
+        header #fdrAnalyzeBtn:not(.hidden),
+        header #fdrShareBtn:not(.hidden),
+        header #fdrFullscreenBtn:not(.hidden),
+        header #fdrBackHomeLink:not(.hidden) {
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 14px !important;
+            border-radius: 9999px !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        header #detectorStatusBtn.hidden,
+        header #fdrAnalyzeBtn.hidden,
+        header #fdrShareBtn.hidden,
+        header #fdrFullscreenBtn.hidden,
+        header #fdrBackHomeLink.hidden {
+            display: none !important;
+        }
+        header #fdrAnalyzeBtn {
+            font-weight: 700 !important;
+            padding: 0 16px !important;
+        }
+        header #headerProjectionBadge {
+            font-size: 11px !important;
+            padding: 4px 10px !important;
+            font-weight: 700 !important;
+        }
+        header #headerStudyFilename {
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
+        }
+
+        /* Section Kickers — Clean Tracked Medical Console Labels */
+        #leftStudyPanel .uppercase.tracking-wider,
+        #rightQaPanel .uppercase.tracking-wider {
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.06em !important;
+        }
+
+        /* Left Study Panel Controls & Readability Floor */
+        #btnNewStudy {
+            min-height: 28px !important;
+            padding: 0 9px !important;
+            font-size: 11px !important;
+            font-weight: 600 !important;
+            border-radius: 9999px !important;
+            white-space: nowrap !important;
+        }
+        #studyCountBadge {
+            font-size: 10px !important;
+            font-weight: 700 !important;
+            padding: 2px 7px !important;
+            white-space: nowrap !important;
+        }
+        #fdrDropZone {
+            padding: 14px 12px !important;
+            border-radius: 16px !important;
+        }
+        #fdrDropZone span.text-xs {
+            font-size: 13px !important;
+        }
+        #fdrDropZone p {
+            font-size: 11.5px !important;
+        }
+        .proj-btn.fdr-btn {
+            min-height: 32px !important;
+            border-radius: 10px !important;
+            font-size: 11px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.02em !important;
+        }
+        #aiStatusDetail {
+            font-size: 12.5px !important;
+            line-height: 1.5 !important;
+        }
+        #aiStatusBadge,
+        #aiCountBadge {
+            font-size: 11.5px !important;
+        }
+        #studyThumbList > p,
+        #fdrFindingsList > div {
+            font-size: 12px !important;
+            line-height: 1.45 !important;
+        }
+
+        /* Right QA Panel Controls — Consistent Heights & Tactile Shapes */
+        #rightQaPanel .tool-btn.fdr-btn {
+            min-height: 58px !important;
+            border-radius: 14px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            gap: 5px !important;
+        }
+        #rightQaPanel .proc-btn.fdr-btn {
+            min-height: 36px !important;
+            border-radius: 9999px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.02em !important;
+        }
+        #btnFdrInvert,
+        #btnClearMeasurements {
+            min-height: 36px !important;
+            border-radius: 9999px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+        #rightQaPanel .grid-cols-4 > button.fdr-btn,
+        #rightQaPanel .grid-cols-3:not(.grid-cols-3.gap-1\.5:has(.tool-btn)) > button.fdr-btn {
+            min-height: 34px !important;
+            border-radius: 9999px !important;
+            font-size: 12px !important;
+            font-weight: 700 !important;
+        }
+        /* QA 2x2 Grid + Download / Send Row — Unified 36px Pill Height & Crisp 12px Thai Text */
+        #rightQaPanel .grid-cols-2 > button.fdr-btn:not(.proc-btn),
+        #btnExportRadiograph,
+        #btnSendQaToChat {
+            min-height: 36px !important;
+            padding: 0 10px !important;
+            border-radius: 9999px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            white-space: nowrap !important;
+        }
+        #btnSendQaToChat {
+            font-weight: 700 !important;
+        }
+        #btnSaveQaRecord {
+            min-height: 44px !important;
+            padding: 0 18px !important;
+            border-radius: 9999px !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+        }
+        #fdrWindowDensitySection label,
+        #fdrWindowDensitySection .text-\[11px\] > span:first-child,
+        #fdrSharpBox .text-\[11px\],
+        #fdrEdgeBox .text-\[11px\] {
+            font-size: 11.75px !important;
+        }
+        #fdrWindowDensitySection button.w-7.h-7 {
+            width: 30px !important;
+            height: 30px !important;
+            font-size: 13px !important;
+        }
+        #toolHintPill {
+            height: 30px !important;
+            font-size: 11.5px !important;
+        }
+        #fdrCropBar button {
+            min-height: 32px !important;
+            padding: 0 12px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+        }
+        /* Smooth Tactile Press Feedback */
+        .fdr-btn:not(:disabled):active,
+        #fdrAnalyzeBtn:not(:disabled):active {
+            transform: scale(0.975);
+        }
     </style>
 </head>
 <body class="bg-fuji-bg text-slate-200">
@@ -1102,7 +1291,7 @@
                     <!-- Detected Fracture Findings List (Click to Focus on Radiograph) -->
                     <div id="fdrFindingsList" class="space-y-1.5 flex-1 overflow-y-auto fdr-scroll">
                         <div class="rounded-lg border border-dashed border-fuji-border p-3 text-center text-[11px] text-slate-500">
-                            รายการตำแหน่งรอยหักที่ AI ตรวจพบจะแสดงที่นี่
+                            ตำแหน่งรอยหักที่ AI ตรวจพบ<br>จะแสดงที่นี่
                         </div>
                     </div>
                 </div>
@@ -1417,6 +1606,20 @@
                             </div>
                         </div>
                     </div>
+
+                    <!-- Conditional Measurement Tools Drawer (Opened when Ruler or Angle is active) -->
+                    <div id="fdrMeasureActionsSection" class="hidden mt-2.5 pt-2.5 border-t border-fuji-border space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <span class="font-mono font-bold uppercase tracking-wider text-slate-400">MEASUREMENT</span>
+                            <span id="fdrMeasureCountText" class="font-mono font-semibold text-slate-300">0 เส้น</span>
+                        </div>
+                        <button type="button" id="btnClearMeasurements" onclick="clearMeasurements()"
+                            class="fdr-btn w-full rounded-full py-2 px-3 text-xs font-semibold flex items-center justify-center gap-1.5"
+                            title="ลบเส้นวัดระยะและมุมทั้งหมด">
+                            <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
+                            <span>ล้างเส้นวัด</span>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- 2. Fujifilm Image Processing Modes (Dynamic Visualization / GA / FNC / Invert) -->
@@ -1489,34 +1692,34 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button type="button" id="btnToggleBoxes" onclick="toggleBoxes()" class="fdr-btn active rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1">
-                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-                            <span>AI Boxes</span>
+                        <button type="button" onclick="resetAllQa()" class="fdr-btn rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1" title="รีเซ็ตมุมมองและค่า QA">
+                            <i data-lucide="refresh-ccw" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span class="truncate">รีเซ็ต QA</span>
                         </button>
                         <button type="button" id="btnToggleShutter" onclick="toggleShutter()" class="fdr-btn rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1" title="ครอปภาพ / ปรับกรอบชัตเตอร์เอกซเรย์ (ลากมุมหรือขอบภาพ)">
                             <i data-lucide="crop" class="w-3.5 h-3.5"></i>
                             <span id="btnCropText">ครอปภาพ</span>
                         </button>
+                        <button type="button" id="btnToggleBoxes" onclick="toggleBoxes()" class="fdr-btn active rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1">
+                            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                            <span>AI Boxes</span>
+                        </button>
                         <button type="button" id="btnToggleHud" onclick="toggleHud()" class="fdr-btn active-cyan rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1">
                             <i data-lucide="info" class="w-3.5 h-3.5"></i>
                             <span>DICOM HUD</span>
                         </button>
-                        <button type="button" onclick="clearMeasurements()" class="fdr-btn rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1" title="ลบเส้นวัดระยะและมุมทั้งหมด">
-                            <i data-lucide="eraser" class="w-3.5 h-3.5"></i>
-                            <span>ล้างเส้นวัด</span>
-                        </button>
                     </div>
 
                     <div class="pt-1.5 flex items-center gap-1.5">
-                        <button type="button" onclick="resetAllQa()" class="fdr-btn flex-1 min-w-0 rounded-full py-1.5 px-2 text-xs font-semibold flex items-center justify-center gap-1" title="รีเซ็ตมุมมองและค่า QA">
-                            <i data-lucide="refresh-ccw" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span class="truncate">รีเซ็ต QA</span>
+                        <button type="button" id="btnExportRadiograph" onclick="exportRadiograph()" class="fdr-btn flex-1 min-w-0 rounded-full py-1.5 px-1.5 text-[11px] font-semibold flex items-center justify-center gap-1 whitespace-nowrap" title="ดาวน์โหลดภาพผลลัพธ์ (รวมข้อมูล DICOM HUD ตามที่เปิดไว้)">
+                            <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
+                            <span>ดาวน์โหลดภาพ</span>
                         </button>
                         <button type="button" id="btnSendQaToChat" onclick="saveAndShareToFriend()"
-                            class="fdr-btn active flex-1 min-w-0 rounded-full py-1.5 px-2 text-xs font-bold flex items-center justify-center gap-1"
+                            class="fdr-btn active flex-1 min-w-0 rounded-full py-1.5 px-1.5 text-[11px] font-bold flex items-center justify-center gap-1 whitespace-nowrap"
                             title="บันทึกผลล่าสุดและส่งให้เพื่อนทางแชทในเว็บ">
                             <i data-lucide="send" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span id="btnSendQaText" class="truncate">ส่งให้เพื่อน</span>
+                            <span id="btnSendQaText">ส่งให้เพื่อน</span>
                         </button>
                     </div>
 
@@ -1619,6 +1822,22 @@
         function getAuthToken() {
             if (state.authToken) return state.authToken;
             try { return sessionStorage.getItem(AUTH_TOKEN_KEY) || ''; } catch { return ''; }
+        }
+
+        function isGuestMode() {
+            return Boolean(state.isGuest || getAuthToken().startsWith('guest.'));
+        }
+
+        function syncGuestModeUI() {
+            if (IS_SHARED_VIEWER) return;
+            const guest = isGuestMode();
+            const sendBtn = document.getElementById('btnSendQaToChat');
+            if (sendBtn) sendBtn.classList.toggle('hidden', guest);
+            const saveTxt = document.getElementById('btnSaveQaText');
+            if (saveTxt && !state.seriesRecordId) {
+                saveTxt.textContent = guest ? 'บันทึกผลตรวจ (ชั่วคราว)' : 'บันทึกผลตรวจ';
+            }
+            updateShareBtnVisibility();
         }
 
         function getActiveStudy() {
@@ -1858,7 +2077,9 @@
             const hasSavedId = Boolean(state.seriesRecordId && !IS_SHARED_VIEWER);
             if (banner) banner.classList.toggle('hidden', !hasSavedId);
             if (bannerTxt && hasSavedId) bannerTxt.textContent = `เคสที่บันทึกแล้ว #${state.seriesRecordId} (${state.studies.length} ภาพ)`;
-            if (saveTxt) saveTxt.textContent = hasSavedId ? 'บันทึกการแก้ไข' : 'บันทึกผลตรวจ';
+            if (saveTxt) saveTxt.textContent = hasSavedId
+                ? 'บันทึกการแก้ไข'
+                : (isGuestMode() ? 'บันทึกผลตรวจ (ชั่วคราว)' : 'บันทึกผลตรวจ');
         }
 
         function startNewStudy() {
@@ -3078,6 +3299,23 @@
             }
         }
 
+        function updateMeasureCountUI() {
+            const el = document.getElementById('fdrMeasureCountText');
+            if (!el) return;
+            const rCount = Array.isArray(state.rulers) ? state.rulers.length : 0;
+            const aCount = Array.isArray(state.angles) ? state.angles.length : 0;
+            const total = rCount + aCount;
+            if (total === 0) {
+                el.textContent = '0 เส้น';
+            } else if (aCount === 0) {
+                el.textContent = `ระยะ ${rCount} เส้น`;
+            } else if (rCount === 0) {
+                el.textContent = `มุม ${aCount} จุด`;
+            } else {
+                el.textContent = `ระยะ ${rCount} • มุม ${aCount}`;
+            }
+        }
+
         function setActiveTool(tool) {
             state.tool = tool;
             state.loupePos = null;
@@ -3088,6 +3326,11 @@
             if (tool !== 'wl') {
                 toggleWindowDensityPanel(false);
             }
+            const measurePanel = document.getElementById('fdrMeasureActionsSection');
+            if (measurePanel) {
+                measurePanel.classList.toggle('hidden', tool !== 'ruler' && tool !== 'angle');
+            }
+            updateMeasureCountUI();
 
             const hints = {
                 wl: 'W/L Mode: ลากแนวนอนปรับ Contrast (WW) • ลากแนวตั้งปรับ Brightness (WL)',
@@ -3273,6 +3516,7 @@
             state.activeRuler = null;
             state.angles = [];
             state.pendingAnglePts = [];
+            updateMeasureCountUI();
             renderCanvas();
             showToast('ล้างเส้นวัดระยะและมุมทั้งหมดแล้ว');
         }
@@ -3312,7 +3556,7 @@
             const btn = document.getElementById('fdrShareBtn');
             if (!btn) return;
             const study = getActiveStudy();
-            const show = Boolean(IS_EMBEDDED && !IS_SHARED_VIEWER && study);
+            const show = Boolean(IS_EMBEDDED && !IS_SHARED_VIEWER && !isGuestMode() && study);
             btn.classList.toggle('hidden', !show);
         }
 
@@ -3571,6 +3815,53 @@
                     ? `Series (${seriesItems.length} ภาพ): ${seriesItems[0].filename}`
                     : cover.filename;
 
+                // Stateless Quick Mode (Guest): store ONLY inside browser sessionStorage, NEVER call DB API!
+                if (isGuestMode()) {
+                    const wasUpdate = Boolean(state.seriesRecordId);
+                    const guestId = state.seriesRecordId || (Date.now() % 1000000000);
+                    const totalDets = seriesItems.reduce((acc, it) => acc + (Array.isArray(it.predictions) ? it.predictions.length : 0), 0);
+                    const maxConf = seriesItems.reduce((mx, it) => {
+                        const c = (it.predictions || []).reduce((m, p) => Math.max(m, Number(p.confidence) || 0), 0);
+                        return Math.max(mx, c);
+                    }, 0);
+                    const guestRecord = {
+                        id: guestId,
+                        filename: seriesTitle,
+                        image_width: cover.image_width,
+                        image_height: cover.image_height,
+                        conf_used: cover.conf_used,
+                        count: totalDets,
+                        max_confidence: maxConf,
+                        predictions: cover.predictions,
+                        annotated_data_url: cover.annotated_data_url,
+                        original_data_url: cover.original_data_url,
+                        series_items: seriesItems,
+                        active_index: origIdx,
+                        created_at: new Date().toISOString(),
+                        is_guest_record: true,
+                    };
+                    state.seriesRecordId = guestId;
+                    state.studies.forEach(st => { st.recordId = guestId; });
+                    updateEditCaseBanner();
+                    syncGuestModeUI();
+                    if (IS_EMBEDDED) {
+                        window.parent.postMessage(
+                            { type: 'fdr-guest-save-record', record: guestRecord },
+                            window.location.origin
+                        );
+                    }
+                    if (!silent) {
+                        const countText = seriesItems.length > 1 ? `ซี่รี่ (${seriesItems.length} ภาพ)` : `"${cover.filename}"`;
+                        showToast(
+                            wasUpdate
+                                ? `อัปเดตผล ${countText} ชั่วคราวในเซสชันนี้แล้ว`
+                                : `บันทึกผล ${countText} ชั่วคราวในเซสชันนี้แล้ว (ไม่บันทึกลงฐานข้อมูล)`,
+                            'success'
+                        );
+                    }
+                    return { record_id: guestId, record: guestRecord };
+                }
+
                 const res = await fetch(`${API_BASE_URL}/records/save-qa`, {
                     method: 'POST',
                     headers: {
@@ -3743,7 +4034,7 @@
                     state.pendingAnglePts.push(pt);
                     if (state.pendingAnglePts.length === 3) {
                         const [p1, v, p2] = state.pendingAnglePts;
-                        state.angles.push({ p1, v, p2 });
+                        state.angles.push({ p1, v, p2 }); updateMeasureCountUI();
                         state.pendingAnglePts = [];
                     }
                     renderCanvas();
@@ -3827,7 +4118,7 @@
             window.addEventListener('mouseup', () => {
                 if (state.dragMode === 'ruler' && state.activeRuler) {
                     const r = state.activeRuler;
-                    if (Math.hypot(r.x2 - r.x1, r.y2 - r.y1) > 0.01) state.rulers.push(r);
+                    if (Math.hypot(r.x2 - r.x1, r.y2 - r.y1) > 0.01) { state.rulers.push(r); updateMeasureCountUI(); }
                     state.activeRuler = null;
                     renderCanvas();
                 }
@@ -3857,7 +4148,7 @@
                         state.pendingAnglePts.push(screenToNorm(x, y, tf));
                         if (state.pendingAnglePts.length === 3) {
                             const [p1, v, p2] = state.pendingAnglePts;
-                            state.angles.push({ p1, v, p2 });
+                            state.angles.push({ p1, v, p2 }); updateMeasureCountUI();
                             state.pendingAnglePts = [];
                         }
                         renderCanvas();
@@ -3972,7 +4263,7 @@
             const finishTouch = () => {
                 if (state.dragMode === 'ruler' && state.activeRuler) {
                     const r = state.activeRuler;
-                    if (Math.hypot(r.x2 - r.x1, r.y2 - r.y1) > 0.01) state.rulers.push(r);
+                    if (Math.hypot(r.x2 - r.x1, r.y2 - r.y1) > 0.01) { state.rulers.push(r); updateMeasureCountUI(); }
                     state.activeRuler = null;
                     renderCanvas();
                 }
@@ -4174,6 +4465,12 @@
                     toggleFdrFullscreen(false);
                 } else if (event.data?.type === 'fdr-auth-sync') {
                     state.authToken = typeof event.data.token === 'string' ? event.data.token : '';
+                    state.isGuest = Boolean(event.data.isGuest || state.authToken.startsWith('guest.'));
+                    syncGuestModeUI();
+                } else if (event.data?.type === 'fdr-guest-save-ack' && event.data.recordId) {
+                    state.seriesRecordId = event.data.recordId;
+                    state.studies.forEach(st => { st.recordId = event.data.recordId; });
+                    updateEditCaseBanner();
                 } else if (event.data?.type === 'fdr-load-shared-record' && event.data.record) {
                     loadSharedRecordIntoViewer(event.data.record, event.data.records || null);
                 } else if (event.data?.type === 'fdr-load-study-for-edit' && event.data.record) {
@@ -4186,6 +4483,7 @@
                 window.parent.postMessage({ type: 'fdr-console-ready' }, window.location.origin);
             }
             lucide.createIcons();
+            syncGuestModeUI();
             checkBackendHealth();
             bindCanvasInteractions();
 

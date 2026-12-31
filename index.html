@@ -500,10 +500,10 @@
         }
         #desktopNavBar button {
             border-radius: 9999px !important;
-            height: 38px !important;
-            padding: 0 11px !important;
+            height: 40px !important;
+            padding: 0 12px !important;
             gap: 0 !important;
-            font-size: 13px !important;
+            font-size: 14px !important;
             font-weight: 700 !important;
             color: #6B6A64 !important;
             background-color: transparent !important;
@@ -549,8 +549,8 @@
             background-color: #FFD85E !important;
             border-color: #E8BF3F !important;
             color: #000000 !important;
-            padding: 0 18px !important;
-            gap: 7px !important;
+            padding: 0 20px !important;
+            gap: 8px !important;
             box-shadow: 0 4px 14px rgba(255, 216, 94, 0.44) !important;
         }
         #desktopNavBar button.nav-pill-active .nav-label-clip {
@@ -587,8 +587,8 @@
         }
         #mobileNavBar button {
             border-radius: 9999px !important;
-            height: 36px !important;
-            padding: 0 10px !important;
+            height: 38px !important;
+            padding: 0 11px !important;
             gap: 0 !important;
             color: #6B6A64 !important;
             background-color: transparent !important;
@@ -614,7 +614,7 @@
             min-width: 0;
             overflow: hidden;
             white-space: nowrap;
-            font-size: 12px;
+            font-size: 12.5px;
             font-weight: 700;
             opacity: 0;
             transform: translateX(-4px);
@@ -625,7 +625,7 @@
             background-color: #FFD85E !important;
             border-color: #E8BF3F !important;
             color: #000000 !important;
-            padding: 0 14px !important;
+            padding: 0 15px !important;
             gap: 6px !important;
             box-shadow: 0 3px 10px rgba(255, 216, 94, 0.42) !important;
         }
@@ -793,10 +793,10 @@
         }
         .auth-tab-slider {
             position: absolute;
-            top: 4px;
-            bottom: 4px;
-            left: 4px;
-            width: calc(50% - 4px);
+            top: 5px;
+            bottom: 5px;
+            left: 5px;
+            width: calc(50% - 5px);
             border-radius: 9999px;
             background: #000000;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
@@ -836,32 +836,34 @@
         /* Compact Phone Sizing (< 480px): Prevent Right-Edge Header Clipping & Fit All 7 Expanding Pills Cleanly */
         @media (max-width: 479px) {
             #headerBrandBlock h1 {
-                font-size: 13.5px !important;
+                font-size: 14px !important;
             }
             #headerUserPill {
-                padding: 4px 8px !important;
+                height: 34px !important;
+                padding: 4px 9px !important;
                 gap: 5px !important;
             }
             #currentUserDisplay {
-                max-width: 62px !important;
-                font-size: 12px !important;
+                max-width: 60px !important;
+                font-size: 12.5px !important;
             }
             #currentUserRoleBadge {
                 display: none !important;
             }
             #headerInfoBtn {
-                width: 32px !important;
-                height: 32px !important;
+                width: 34px !important;
+                height: 34px !important;
             }
             #headerLogoutBtn {
-                padding: 7px 10px !important;
+                height: 34px !important;
+                padding: 0 10px !important;
             }
             #mobileNavPillTrack {
                 padding: 3px !important;
                 gap: 2px !important;
             }
             #mobileNavBar button {
-                height: 34px !important;
+                height: 36px !important;
                 padding: 0 8px !important;
             }
             #mobileNavBar button.nav-pill-active {
@@ -869,7 +871,7 @@
                 gap: 5px !important;
             }
             #mobileNavBar button .nav-tab-label {
-                font-size: 11.5px;
+                font-size: 12px;
             }
         }
 
@@ -1031,7 +1033,11 @@
             background-color: #0B0F19 !important;
             border: 1px solid #0B0F19 !important;
             color: #FFFFFF !important;
-            border-radius: 12px !important;
+            border-radius: 9999px !important;
+            height: 40px !important;
+            padding: 0 18px !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
             box-shadow: 0 4px 12px rgba(11, 15, 25, 0.14) !important;
         }
         #headerLogoutBtn:hover {
@@ -1103,12 +1109,15 @@
             border-color: #E8BF3F !important;
         }
 
-        /* History, Friends & Admin Action Pill Buttons */
+        /* History, Friends & Admin Action Pill Buttons — Modern Leading-Web Ergonomics */
         .rec-edit-btn {
             background-color: #FFD85E !important;
             color: #000000 !important;
             border: 1px solid #E8C043 !important;
             border-radius: 9999px !important;
+            min-height: 36px !important;
+            padding: 6px 14px !important;
+            font-size: 13px !important;
         }
         .rec-edit-btn:hover {
             background-color: #000000 !important;
@@ -1120,11 +1129,37 @@
             color: #303030 !important;
             border: 1px solid #DCD9CE !important;
             border-radius: 9999px !important;
+            min-height: 36px !important;
+            padding: 6px 14px !important;
+            font-size: 13px !important;
         }
         .rec-share-btn:hover {
             background-color: #303030 !important;
             color: #FFFFFF !important;
             border-color: #303030 !important;
+        }
+        /* Comfortable Thai readability across cards & controls */
+        body {
+            line-height: 1.56;
+        }
+        #mainAppShell section h2 {
+            letter-spacing: -0.015em;
+        }
+        #friendsDirectoryCol > div:first-child button {
+            min-height: 38px;
+            font-size: 13px !important;
+        }
+        #historyView button[onclick="loadMyHistory()"],
+        #adminView button[onclick="loadAdminDashboard()"] {
+            min-height: 40px;
+            padding: 8px 16px !important;
+            font-size: 13.5px !important;
+        }
+        #saveProfileBtn,
+        #changePasswordForm button[type="submit"],
+        #saveAdminSettingsBtn {
+            min-height: 44px;
+            font-size: 14px !important;
         }
         /* Friends sub-tabs pill track */
         #friendsDirectoryCol > div:first-child button.bg-white {
@@ -1163,34 +1198,50 @@
             box-shadow: none !important;
         }
         #authScreen .auth-input,
-        #emailAuthModal .auth-input {
+        #emailAuthModal .auth-input,
+        #forgotPasswordModal .auth-input {
             border-radius: 16px !important;
             background-color: #F6F6F4 !important;
             border: 1.5px solid #E6E4DC !important;
             color: #000000 !important;
+            height: 52px !important;
+            font-size: 15px !important;
+            line-height: 1.4 !important;
+        }
+        #authScreen .auth-input::placeholder,
+        #emailAuthModal .auth-input::placeholder,
+        #forgotPasswordModal .auth-input::placeholder {
+            color: #8A8880 !important;
+            font-size: 14.5px !important;
         }
         #authScreen .auth-input:focus,
-        #emailAuthModal .auth-input:focus {
+        #emailAuthModal .auth-input:focus,
+        #forgotPasswordModal .auth-input:focus {
             background-color: #FFFFFF !important;
             border-color: #000000 !important;
             box-shadow: 0 0 0 3px rgba(255, 216, 94, 0.38) !important;
         }
         #authScreen .auth-eye-btn,
-        #emailAuthModal .auth-eye-btn {
+        #emailAuthModal .auth-eye-btn,
+        #forgotPasswordModal .auth-eye-btn {
             background-color: transparent !important;
             border: none !important;
             box-shadow: none !important;
             color: #75746E !important;
         }
         #authScreen .auth-eye-btn:hover,
-        #emailAuthModal .auth-eye-btn:hover {
+        #emailAuthModal .auth-eye-btn:hover,
+        #forgotPasswordModal .auth-eye-btn:hover {
             color: #000000 !important;
         }
         #loginSubmitBtn,
         #registerSubmitBtn,
         #emailLoginSubmitBtn,
         #emailRegisterSubmitBtn,
-        #oauthFallbackEmailBtn {
+        #oauthFallbackEmailBtn,
+        #fpSendOtpBtn,
+        #fpVerifyOtpBtn,
+        #fpResetSubmitBtn {
             background: linear-gradient(90deg, #000000 0%, #262522 100%) !important;
             color: #FFFFFF !important;
             border: 1px solid #000000 !important;
@@ -1201,15 +1252,68 @@
         #registerSubmitBtn:hover:not(:disabled),
         #emailLoginSubmitBtn:hover:not(:disabled),
         #emailRegisterSubmitBtn:hover:not(:disabled),
-        #oauthFallbackEmailBtn:hover:not(:disabled) {
+        #oauthFallbackEmailBtn:hover:not(:disabled),
+        #fpSendOtpBtn:hover:not(:disabled),
+        #fpVerifyOtpBtn:hover:not(:disabled),
+        #fpResetSubmitBtn:hover:not(:disabled) {
             background: linear-gradient(90deg, #1E1E1C 0%, #34332F 100%) !important;
             box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24) !important;
         }
         #loginSubmitBtn:hover .auth-submit-arrow,
         #registerSubmitBtn:hover .auth-submit-arrow,
         #emailLoginSubmitBtn:hover .auth-submit-arrow,
-        #emailRegisterSubmitBtn:hover .auth-submit-arrow {
+        #emailRegisterSubmitBtn:hover .auth-submit-arrow,
+        #fpSendOtpBtn:hover .auth-submit-arrow,
+        #fpVerifyOtpBtn:hover .auth-submit-arrow,
+        #fpResetSubmitBtn:hover .auth-submit-arrow {
             transform: translateX(2px);
+        }
+        .fp-link-btn {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #52524E !important;
+            padding: 2px 4px !important;
+            transition: color 0.18s ease !important;
+        }
+        .fp-link-btn:hover {
+            color: #000000 !important;
+            text-decoration: underline;
+            text-decoration-color: #FFD85E;
+            text-decoration-thickness: 2px;
+            text-underline-offset: 3px;
+        }
+        .otp-digit-input {
+            width: 48px;
+            height: 56px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 800;
+            font-family: 'Inter', monospace;
+            border-radius: 14px;
+            background-color: #F6F6F4;
+            border: 1.5px solid #E6E4DC;
+            color: #000000;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
+        }
+        .otp-digit-input:focus {
+            outline: none;
+            background-color: #FFFFFF;
+            border-color: #000000;
+            box-shadow: 0 0 0 3px rgba(255, 216, 94, 0.45);
+            transform: translateY(-1px);
+        }
+        .otp-digit-input.is-filled {
+            background-color: #FFFDF5;
+            border-color: #D4B248;
+        }
+        @media (max-width: 390px) {
+            .otp-digit-input {
+                width: 42px;
+                height: 50px;
+                font-size: 20px;
+                border-radius: 12px;
+            }
         }
         #emailAuthModal #emailTabLoginBtn,
         #emailAuthModal #emailTabRegisterBtn {
@@ -1264,6 +1368,66 @@
         input[type="checkbox"] {
             accent-color: #000000 !important;
         }
+        /* Settings Pill Toggle Switch (Image 2 Style: OFF = Black, ON = Green) */
+        .pill-switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            width: 54px;
+            height: 30px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+        .pill-switch input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+        }
+        .pill-switch-track {
+            position: relative;
+            width: 54px;
+            height: 30px;
+            border-radius: 9999px;
+            background-color: #111111;
+            transition: background-color 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+                        box-shadow 0.22s ease;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+        }
+        .pill-switch-thumb {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            background-color: #FFFFFF;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+            transition: transform 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+                        background-color 0.24s ease;
+        }
+        .pill-switch input:checked + .pill-switch-track {
+            background-color: #22C55E;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+        }
+        .pill-switch input:checked + .pill-switch-track .pill-switch-thumb {
+            transform: translateX(24px);
+            background-color: #111111;
+        }
+        .pill-switch input:focus-visible + .pill-switch-track {
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.35);
+        }
+        .pill-switch:active .pill-switch-thumb {
+            width: 25px;
+        }
+        .pill-switch input:checked + .pill-switch-track:active .pill-switch-thumb {
+            transform: translateX(21px);
+        }
+        html[data-reduce-motion="true"] .pill-switch-track,
+        html[data-reduce-motion="true"] .pill-switch-thumb {
+            transition-duration: 0.01ms !important;
+        }
         input:focus, select:focus, textarea:focus {
             border-color: #000000 !important;
             --tw-ring-color: rgba(255, 216, 94, 0.48) !important;
@@ -1297,6 +1461,221 @@
         html[data-font-size="lg"] #apiStatusText,
         html[data-font-size="xl"] #apiStatusText {
             display: none !important;
+        }
+
+        /* ==================== ENTERPRISE STANDARD DESIGN SYSTEM (BUTTONS & TYPOGRAPHY) ==================== */
+        :root {
+            --ui-radius-pill: 9999px;
+            --ui-radius-input: 12px;
+            --ui-radius-tile: 16px;
+            --ui-radius-card: 24px;
+            --ui-control-sm: 34px;
+            --ui-control-md: 40px;
+            --ui-control-lg: 44px;
+            --ui-control-hero: 48px;
+        }
+        html {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeLegibility;
+        }
+        body {
+            font-size: 14.5px;
+            line-height: 1.58;
+        }
+
+        /* Header Control Unification (Consistent 40px Height & Pill Silhouette) */
+        @media (min-width: 480px) {
+            #desktopNavBar button,
+            #headerUserPill,
+            #headerSettingsBtn,
+            #headerInfoBtn,
+            #headerLogoutBtn {
+                height: 40px !important;
+            }
+            #headerSettingsBtn,
+            #headerInfoBtn {
+                width: 40px !important;
+            }
+            #headerUserPill {
+                padding: 0 14px 0 8px !important;
+                font-size: 13.5px !important;
+                gap: 8px !important;
+            }
+            #apiStatusPill {
+                height: 40px !important;
+                min-width: 40px !important;
+            }
+        }
+        @media (max-width: 479px) {
+            #headerLogoutBtn {
+                height: 36px !important;
+                padding: 0 12px !important;
+                font-size: 12.5px !important;
+            }
+            #headerUserPill {
+                height: 36px !important;
+            }
+            #headerInfoBtn {
+                width: 36px !important;
+                height: 36px !important;
+            }
+        }
+
+        /* Standardized Typography Hierarchy Across Views */
+        #mainAppShell section h2 {
+            font-size: clamp(1.375rem, 1.15rem + 0.65vw, 1.625rem) !important;
+            font-weight: 800 !important;
+            line-height: 1.26 !important;
+            letter-spacing: -0.02em !important;
+        }
+        #mainAppShell section h3 {
+            font-size: clamp(1rem, 0.96rem + 0.25vw, 1.125rem) !important;
+            font-weight: 700 !important;
+            line-height: 1.35 !important;
+            letter-spacing: -0.012em !important;
+        }
+        #mainAppShell section label {
+            font-size: 13px !important;
+            font-weight: 600 !important;
+            line-height: 1.4 !important;
+            color: #303030;
+        }
+        #mainAppShell section .text-xs {
+            font-size: 12.75px !important;
+            line-height: 1.5 !important;
+        }
+        #mainAppShell section .text-\[11px\]:not(#currentUserRoleBadge):not(#headerModelBadge):not(#navFriendsBadge):not(#mobileNavFriendsBadge):not(.font-mono) {
+            font-size: 12px !important;
+            line-height: 1.42 !important;
+        }
+        #mainAppShell section .text-\[10px\]:not(#currentUserRoleBadge):not(#navFriendsBadge):not(#mobileNavFriendsBadge) {
+            font-size: 11.5px !important;
+            line-height: 1.35 !important;
+        }
+
+        /* Standardized Form Inputs, Selects & Textareas Inside App Shell */
+        #mainAppShell input[type="text"]:not(.otp-digit-input):not(.auth-input),
+        #mainAppShell input[type="email"]:not(.auth-input),
+        #mainAppShell input[type="password"]:not(.auth-input),
+        #mainAppShell input[type="tel"],
+        #mainAppShell input[type="date"],
+        #mainAppShell input[type="search"],
+        #mainAppShell input[type="number"],
+        #mainAppShell select,
+        #quickShareModal input,
+        #quickShareModal select,
+        #quickShareModal textarea {
+            min-height: 42px;
+            font-size: 14px !important;
+            line-height: 1.45 !important;
+            border-radius: 12px !important;
+            border-width: 1.5px !important;
+            border-color: #E2E0D7;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+        #mainAppShell textarea {
+            font-size: 14px !important;
+            line-height: 1.55 !important;
+            border-radius: 12px !important;
+            border-width: 1.5px !important;
+        }
+
+        /* Standardized Button Tiers Across Every View & Modal */
+        #homeHeroCtaBtn,
+        #homeHeroGuideBtn,
+        #homeHeroHistoryBtn {
+            min-height: 48px !important;
+            padding: 0 22px !important;
+            font-size: 14.75px !important;
+            font-weight: 700 !important;
+            letter-spacing: -0.005em !important;
+            border-radius: 9999px !important;
+        }
+        #saveProfileBtn,
+        #changePasswordForm button[type="submit"],
+        #saveAdminSettingsBtn,
+        #friendSearchForm button[type="submit"],
+        #chatSendForm button[type="submit"],
+        #infoModal button,
+        #userGuideModal button[onclick*="closeUserGuideModal"] {
+            min-height: 44px !important;
+            padding-left: 20px !important;
+            padding-right: 20px !important;
+            font-size: 14px !important;
+            font-weight: 700 !important;
+            border-radius: 9999px !important;
+        }
+        #historyView button[onclick="loadMyHistory()"],
+        #adminView button[onclick="loadAdminDashboard()"],
+        #friendsView > div:first-child button,
+        #settingsView button[onclick*="openUserGuideModal"],
+        #profileView label[for="avatarFileInput"] {
+            min-height: 40px !important;
+            padding: 0 18px !important;
+            font-size: 13.5px !important;
+            font-weight: 600 !important;
+            border-radius: 9999px !important;
+        }
+        /* Compact Action Buttons in History Cards & Admin Table */
+        .rec-edit-btn,
+        .rec-share-btn,
+        #adminUsersTableBody button:not([title*="ลบ"]),
+        #adminUsersTableBody select {
+            min-height: 34px !important;
+            font-size: 12.75px !important;
+            font-weight: 600 !important;
+            border-radius: 9999px !important;
+        }
+        #adminUsersTableBody select {
+            padding: 0 10px !important;
+            min-width: 108px;
+        }
+        .rec-my-delete-btn,
+        .rec-delete-btn,
+        #adminUsersTableBody button[title*="ลบ"] {
+            width: 34px !important;
+            height: 34px !important;
+            min-height: 34px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            border-radius: 9999px !important;
+        }
+
+        /* Crisp Standardized Admin Table Typography & Row Spacing */
+        #adminView table thead th {
+            font-size: 11.75px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.04em !important;
+            padding: 13px 16px !important;
+            color: #52524E !important;
+        }
+        #adminView table tbody td {
+            font-size: 13.25px !important;
+            padding: 13px 16px !important;
+            vertical-align: middle !important;
+        }
+
+        /* Clean Modal Close Buttons (Consistent 36×36 Circle) */
+        #creatorsModal > div > button,
+        #infoModal button[aria-label],
+        #quickShareModal button[onclick*="closeQuickShareModal"],
+        #shareScanPickerModal button[onclick*="closeShareScanPickerModal"],
+        #adminUserRecordsModal button[onclick*="closeAdminUserRecordsModal"],
+        #userGuideModal button[onclick*="closeUserGuideModal"].rounded-full {
+            min-width: 36px;
+            min-height: 36px;
+        }
+        /* Smooth Tactile Press Feedback Across All Standard Buttons */
+        #mainAppShell button:not(:disabled):active,
+        #authScreen button:not(:disabled):active {
+            transform: scale(0.985);
+        }
+        html[data-reduce-motion="true"] #mainAppShell button:active,
+        html[data-reduce-motion="true"] #authScreen button:active {
+            transform: none;
         }
     </style>
     <script>
@@ -1390,10 +1769,10 @@
 
     <!-- ==================== 0. AUTHENTICATION GATE (MINIMAL CENTERED — CREXTIO THEME) ==================== -->
     <div id="authScreen" class="min-h-screen min-h-[100dvh] w-full flex items-center justify-center px-5 sm:px-8 py-10">
-        <div id="authMinimalWrap" class="w-full max-w-[380px] mx-auto flex flex-col items-center">
+        <div id="authMinimalWrap" class="w-full max-w-[404px] mx-auto flex flex-col items-center">
             <!-- Centered Minimal Brand Emblem -->
-            <div class="w-14 h-14 rounded-2xl bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-[0_12px_28px_rgba(0,0,0,0.16)] mb-4">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <div class="w-16 h-16 rounded-[20px] bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-[0_14px_30px_rgba(0,0,0,0.16)] mb-5">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
                     <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
                     <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
@@ -1402,24 +1781,24 @@
                 </svg>
             </div>
 
-            <h1 class="text-xl sm:text-2xl font-extrabold text-[#000000] tracking-tight text-center">เข้าสู่ระบบ Bone Detect AI</h1>
-            <p class="text-xs text-slate-500 mt-1 text-center">วิเคราะห์และตรวจจับรอยกระดูกหักจากภาพ X-ray</p>
+            <h1 class="text-[26px] sm:text-[28px] font-extrabold text-[#000000] tracking-tight leading-tight text-center">เข้าสู่ระบบ Bone Detect AI</h1>
+            <p class="text-[14px] text-slate-500 mt-1.5 text-center leading-relaxed">วิเคราะห์และตรวจจับรอยกระดูกหักจากภาพ X-ray</p>
 
             <!-- Sleek Sliding Pill Switcher: Login vs Register -->
-            <div id="authTabTrack" class="relative grid grid-cols-2 p-1 bg-[#F6F6F4] border border-[#E6E4DC] rounded-full w-full mt-5 mb-5">
+            <div id="authTabTrack" class="relative grid grid-cols-2 p-[5px] bg-[#F6F6F4] border border-[#E6E4DC] rounded-full w-full mt-6 mb-5">
                 <span id="authTabSlider" class="auth-tab-slider" aria-hidden="true"></span>
                 <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
-                    class="auth-tab-active relative z-10 py-2 px-3 rounded-full text-xs sm:text-[13px] font-bold">
+                    class="auth-tab-active relative z-10 h-[42px] px-4 rounded-full text-[14px] font-bold">
                     เข้าสู่ระบบ
                 </button>
                 <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
-                    class="relative z-10 py-2 px-3 rounded-full text-xs sm:text-[13px] font-semibold">
+                    class="relative z-10 h-[42px] px-4 rounded-full text-[14px] font-semibold">
                     สมัครสมาชิก
                 </button>
             </div>
 
             <!-- Inline Alert Box for Auth Validation -->
-            <div id="authAlertBox" class="hidden w-full mb-4 p-3 rounded-2xl border text-xs font-medium flex items-start gap-2">
+            <div id="authAlertBox" class="hidden w-full mb-4 p-3.5 rounded-2xl border text-[13px] font-medium leading-relaxed flex items-start gap-2.5">
                 <i id="authAlertIcon" data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
                 <span id="authAlertText"></span>
             </div>
@@ -1430,76 +1809,92 @@
             <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="w-full space-y-3.5 pb-5">
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="user" class="w-4 h-4"></i>
+                        <i data-lucide="mail" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="text" id="loginUsername" required autocomplete="username" aria-label="ชื่อผู้ใช้งาน หรือ อีเมล (Username / Email)"
-                        placeholder="ชื่อผู้ใช้งาน หรือ อีเมล (Username / Email)"
-                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                    <input type="text" id="loginUsername" required autocomplete="username" aria-label="อีเมล (Email) หรือบัญชีแอดมิน"
+                        placeholder="อีเมลของคุณ (Email) หรือบัญชีแอดมิน"
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
 
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        <i data-lucide="lock" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="password" id="loginPassword" required autocomplete="current-password" aria-label="รหัสผ่าน (Password)"
                         placeholder="รหัสผ่าน (Password)"
-                        class="auth-input w-full pl-11 pr-11 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <button type="button" onclick="togglePasswordVisibility('loginPassword', this)"
-                        class="auth-eye-btn absolute inset-y-0 right-0 pr-3.5 flex items-center" title="แสดง/ซ่อนรหัสผ่าน">
-                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        class="auth-eye-btn absolute inset-y-0 right-0 w-11 flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
                     </button>
                 </div>
 
-                <div class="pt-1">
+                <div class="flex justify-end -mt-0.5">
+                    <button type="button" id="openForgotPasswordBtn" onclick="openForgotPasswordModal(document.getElementById('loginUsername').value.trim())"
+                        class="fp-link-btn text-[13.5px] font-semibold cursor-pointer py-1">
+                        ลืมรหัสผ่าน?
+                    </button>
+                </div>
+
+                <div class="pt-0.5">
                     <button type="submit" id="loginSubmitBtn"
-                        class="relative w-full h-12 sm:h-[50px] px-6 rounded-full font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center">
+                        class="relative w-full h-[54px] px-6 rounded-full font-bold text-[15.5px] active:scale-[0.99] transition-all flex items-center justify-center">
                         <span>เข้าสู่ระบบ</span>
-                        <span class="auth-submit-arrow absolute right-2 w-8 h-8 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <span class="auth-submit-arrow absolute right-2 w-9 h-9 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="arrow-right" class="w-[18px] h-[18px]"></i>
                         </span>
                     </button>
                 </div>
             </form>
 
-            <!-- REGISTER FORM -->
-            <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden w-full space-y-3 pb-5">
+            <!-- REGISTER FORM (EMAIL ONLY) -->
+            <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden w-full space-y-3.5 pb-5">
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        <i data-lucide="mail" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="text" id="regUsername" required minlength="3" autocomplete="username" aria-label="ตั้งชื่อผู้ใช้งาน (Username)"
-                        placeholder="ตั้งชื่อผู้ใช้งาน (อย่างน้อย 3 ตัวอักษร)"
-                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                    <input type="email" id="regEmail" required autocomplete="email" aria-label="อีเมลสำหรับลงทะเบียน (Email)"
+                        placeholder="อีเมลสำหรับลงทะเบียน (name@example.com)"
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
 
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <i data-lucide="user" class="w-[18px] h-[18px]"></i>
+                    </span>
+                    <input type="text" id="regFullName" maxlength="120" autocomplete="name" aria-label="ชื่อที่แสดง (ไม่บังคับ)"
+                        placeholder="ชื่อที่แสดง / ชื่อ-นามสกุล (ไม่บังคับ)"
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
+                </div>
+
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="key-round" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="password" id="regPassword" required minlength="4" autocomplete="new-password" aria-label="ตั้งรหัสผ่าน (Password)"
                         placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)"
-                        class="auth-input w-full pl-11 pr-11 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <button type="button" onclick="togglePasswordVisibility('regPassword', this)"
-                        class="auth-eye-btn absolute inset-y-0 right-0 pr-3.5 flex items-center" title="แสดง/ซ่อนรหัสผ่าน">
-                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        class="auth-eye-btn absolute inset-y-0 right-0 w-11 flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
                     </button>
                 </div>
 
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <i data-lucide="shield-check" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="password" id="regConfirmPassword" required minlength="4" autocomplete="new-password" aria-label="ยืนยันรหัสผ่าน"
                         placeholder="ยืนยันรหัสผ่านอีกครั้ง"
-                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
 
                 <div class="pt-1">
                     <button type="submit" id="registerSubmitBtn"
-                        class="relative w-full h-12 sm:h-[50px] px-6 rounded-full font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center">
-                        <span>ลงทะเบียนและเข้าใช้งาน</span>
-                        <span class="auth-submit-arrow absolute right-2 w-8 h-8 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        class="relative w-full h-[54px] px-6 rounded-full font-bold text-[15.5px] active:scale-[0.99] transition-all flex items-center justify-center">
+                        <span>ลงทะเบียนด้วยอีเมล</span>
+                        <span class="auth-submit-arrow absolute right-2 w-9 h-9 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="arrow-right" class="w-[18px] h-[18px]"></i>
                         </span>
                     </button>
                 </div>
@@ -1517,43 +1912,43 @@
                 <span class="flex-1 h-px bg-[#E6E4DC]"></span>
             </div>
 
-            <!-- 3 Social / Alternative Login Buttons: Email, Google, Apple ID -->
-            <div class="flex items-start justify-center gap-5">
-                <!-- 1. Email Login -->
-                <div class="flex flex-col items-center gap-1.5">
-                    <button type="button" id="btnAuthEmail" onclick="openEmailAuthModal('login')"
-                        class="auth-circle-chip w-12 h-12 flex items-center justify-center" title="เข้าสู่ระบบหรือสมัครด้วยอีเมล" aria-label="เข้าสู่ระบบด้วยอีเมล">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2" y="4" width="20" height="16" rx="3"/>
-                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            <!-- 3 Action Buttons: Quick Guest Access, Google Sign-In, Creators Info -->
+            <div class="flex items-start justify-center gap-7">
+                <!-- 1. Quick Guest Access (No Registration) -->
+                <div class="flex flex-col items-center gap-2">
+                    <button type="button" id="btnAuthGuest" onclick="handleGuestAuthClick()"
+                        class="auth-circle-chip w-[52px] h-[52px] flex items-center justify-center" title="เข้าใช้งานด่วนโดยไม่ต้องลงทะเบียน" aria-label="เข้าใช้งานด่วนโดยไม่ต้องลงทะเบียน">
+                        <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
                         </svg>
                     </button>
-                    <span class="text-[11px] font-medium text-slate-500">อีเมล</span>
+                    <span class="text-[12.5px] font-medium text-slate-600 whitespace-nowrap">ใช้งานด่วน</span>
                 </div>
 
                 <!-- 2. Google Sign-In -->
-                <div class="flex flex-col items-center gap-1.5">
+                <div class="flex flex-col items-center gap-2">
                     <button type="button" id="btnAuthGoogle" onclick="handleGoogleAuthClick()"
-                        class="auth-circle-chip w-12 h-12 flex items-center justify-center" title="เข้าสู่ระบบด้วยบัญชี Google" aria-label="เข้าสู่ระบบด้วย Google">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                        class="auth-circle-chip w-[52px] h-[52px] flex items-center justify-center" title="เข้าสู่ระบบด้วยบัญชี Google" aria-label="เข้าสู่ระบบด้วย Google">
+                        <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" aria-hidden="true">
                             <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.05l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.42-.18-2.03H12z"/>
                             <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.46l-3.3-2.56c-.91.61-2.08.97-3.45.97-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10.2 10.2 0 0 0 12 22z"/>
                             <path fill="#FBBC05" d="M6.3 13.75a6.12 6.12 0 0 1 0-3.5V7.61H2.89a10.2 10.2 0 0 0 0 8.78l3.41-2.64z"/>
                             <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.51 3.9 1.52l2.92-2.92C17.05 2.99 14.74 2 12 2A10.2 10.2 0 0 0 2.89 7.61l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
                         </svg>
                     </button>
-                    <span class="text-[11px] font-medium text-slate-500">Google</span>
+                    <span class="text-[12.5px] font-medium text-slate-600 whitespace-nowrap">Google</span>
                 </div>
 
-                <!-- 3. Apple ID Sign-In -->
-                <div class="flex flex-col items-center gap-1.5">
-                    <button type="button" id="btnAuthApple" onclick="handleAppleAuthClick()"
-                        class="auth-circle-chip w-12 h-12 flex items-center justify-center" title="เข้าสู่ระบบด้วย Apple ID" aria-label="เข้าสู่ระบบด้วย Apple ID">
-                        <svg class="w-5 h-5 fill-current text-[#000000]" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M16.365 1.43c0 1.14-.465 2.21-1.225 2.99-.79.82-2.08 1.45-3.17 1.36-.13-1.09.41-2.24 1.17-3.02.8-.84 2.18-1.45 3.225-1.33zm3.67 15.92c-.43.99-.64 1.43-1.2 2.31-.78 1.21-1.88 2.71-3.25 2.72-1.21.01-1.53-.79-3.17-.78-1.64.01-1.99.8-3.21.79-1.37-.01-2.41-1.36-3.19-2.57-2.18-3.36-2.41-7.3-1.06-9.38.96-1.48 2.48-2.35 3.91-2.35 1.45 0 2.36.8 3.56.8 1.16 0 1.87-.8 3.55-.8 1.27 0 2.61.69 3.57 1.89-3.14 1.72-2.63 6.21.48 7.37z"/>
+                <!-- 3. Website Creators / Team Info -->
+                <div class="flex flex-col items-center gap-2">
+                    <button type="button" id="btnAuthCreators" onclick="openCreatorsModal()"
+                        class="auth-circle-chip w-[52px] h-[52px] flex items-center justify-center" title="ข้อมูลผู้จัดทำเว็บไซต์" aria-label="ข้อมูลผู้จัดทำเว็บไซต์">
+                        <svg class="w-[22px] h-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
                         </svg>
                     </button>
-                    <span class="text-[11px] font-medium text-slate-500">Apple ID</span>
+                    <span class="text-[12.5px] font-medium text-slate-600 whitespace-nowrap">ผู้จัดทำ</span>
                 </div>
             </div>
         </div>
@@ -1577,8 +1972,8 @@
                         </svg>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <h1 class="text-[14px] sm:text-[15px] xl:text-[17px] font-extrabold text-slate-900 tracking-tight whitespace-nowrap">Bone Detect AI</h1>
-                        <span id="headerModelBadge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap shrink-0">
+                        <h1 class="text-[15px] sm:text-[16px] xl:text-[18px] font-extrabold text-slate-900 tracking-tight whitespace-nowrap">Bone Detect AI</h1>
+                        <span id="headerModelBadge" class="hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap shrink-0">
                             YOLO26
                         </span>
                     </div>
@@ -1636,31 +2031,31 @@
 
                     <!-- Active User Pill (Click to open Profile) -->
                     <button type="button" id="headerUserPill" onclick="switchAppView('profile')"
-                        class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs sm:text-[13px] font-semibold transition-colors cursor-pointer shrink-0"
+                        class="flex items-center gap-2 px-3 py-1.5 h-9 xl:h-10 rounded-full text-[13px] sm:text-[13.5px] font-semibold transition-colors cursor-pointer shrink-0"
                         title="คลิกเพื่อปรับแต่งโปรไฟล์ส่วนตัว">
                         <div id="userRoleAvatar" class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-medical-600 text-white flex items-center justify-center shrink-0 overflow-hidden">
                             <i data-lucide="user-check" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>
                         </div>
-                        <span id="currentUserDisplay" class="max-w-[60px] sm:max-w-[84px] truncate font-mono">user</span>
-                        <span id="currentUserRoleBadge" class="hidden px-1.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold uppercase shrink-0">ADMIN</span>
+                        <span id="currentUserDisplay" class="max-w-[68px] sm:max-w-[96px] truncate font-mono">user</span>
+                        <span id="currentUserRoleBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold uppercase shrink-0">ADMIN</span>
                     </button>
 
                     <!-- Soft Circular Utility Icons (Lumen Style) -->
                     <button type="button" id="headerSettingsBtn" onclick="switchAppView('settings')"
-                        class="hidden sm:inline-flex items-center justify-center w-8 h-8 xl:w-9 xl:h-9 rounded-full transition-colors shrink-0"
+                        class="hidden sm:inline-flex items-center justify-center w-9 h-9 xl:w-10 xl:h-10 rounded-full transition-colors shrink-0"
                         title="การตั้งค่าทั่วไป">
-                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <i data-lucide="settings" class="w-[18px] h-[18px]"></i>
                     </button>
 
                     <button type="button" id="headerInfoBtn" onclick="openInfoModal()"
-                        class="inline-flex items-center justify-center w-8 h-8 xl:w-9 xl:h-9 rounded-full transition-colors shrink-0"
+                        class="inline-flex items-center justify-center w-9 h-9 xl:w-10 xl:h-10 rounded-full transition-colors shrink-0"
                         title="ข้อมูลระบบ">
-                        <i data-lucide="info" class="w-4 h-4"></i>
+                        <i data-lucide="info" class="w-[18px] h-[18px]"></i>
                     </button>
 
                     <!-- Prominent Dark Obsidian CTA Button (Lumen Style) -->
                     <button type="button" id="headerLogoutBtn" onclick="handleLogout()"
-                        class="whitespace-nowrap inline-flex items-center justify-center gap-1.5 px-2.5 xl:px-3.5 py-2 rounded-xl text-xs xl:text-[13px] font-semibold transition-all shrink-0"
+                        class="whitespace-nowrap inline-flex items-center justify-center gap-1.5 h-9 xl:h-10 px-3 xl:px-4 rounded-xl text-[13px] xl:text-[13.5px] font-semibold transition-all shrink-0"
                         title="ออกจากระบบ">
                         <span data-i18n="logout" class="hidden md:inline lg:hidden xl:inline">ออกจากระบบ</span>
                         <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
@@ -1721,53 +2116,53 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
                     <!-- Left Copy & CTAs -->
                     <div class="lg:col-span-6 space-y-4 sm:space-y-5">
-                        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FBEDB9] border border-[#EED47A] text-[#000000] text-[11px] sm:text-xs font-bold">
+                        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FBEDB9] border border-[#EED47A] text-[#000000] text-[12px] sm:text-[13px] font-bold">
                             <span class="w-2 h-2 rounded-full bg-[#000000] shrink-0"></span>
                             <span>ระบบช่วยวิเคราะห์ภาพ X-ray กระดูกด้วย AI • YOLO26</span>
                         </div>
 
-                        <div class="space-y-2.5">
-                            <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#000000] tracking-tight leading-tight">
+                        <div class="space-y-3">
+                            <h2 class="text-[26px] sm:text-[34px] lg:text-[40px] font-extrabold text-[#000000] tracking-tight leading-[1.18]">
                                 ยินดีต้อนรับสู่ <span class="underline decoration-[#FFD85E] decoration-4 underline-offset-4">Bone Detect AI</span>
                             </h2>
-                            <p class="text-xs sm:text-[15px] text-slate-600 leading-relaxed">
+                            <p class="text-[14px] sm:text-[16px] text-slate-600 leading-relaxed">
                                 แพลตฟอร์มเว็บแอปพลิเคชันสำหรับ <strong>ตรวจจับรอยกระดูกหักจากภาพถ่ายรังสีเอกซเรย์</strong> ด้วยโมเดลปัญญาประดิษฐ์ <strong>YOLO26 (ONNX Runtime)</strong> ผสานหน้าจอ <strong>Radiography Viewer</strong> ระดับมืออาชีพ ปรับแสง-คอนทราสต์ ครอปภาพ วัดระยะ-วัดมุม บันทึกประวัติเป็นซี่รี่ และแชร์ผลตรวจให้เพื่อนร่วมงานเปิดดูแบบอินเทอร์แอกทีฟได้ทันที
                             </p>
                         </div>
 
                         <!-- Primary Action Buttons -->
-                        <div class="flex flex-wrap items-center gap-2 sm:gap-2.5 pt-1">
+                        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
                             <button type="button" id="homeHeroCtaBtn" onclick="switchAppView('workspace')"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-full text-xs sm:text-sm font-bold transition-all">
-                                <i data-lucide="scan-line" class="w-4 h-4"></i>
+                                class="inline-flex items-center gap-2 h-[46px] sm:h-[48px] px-5 sm:px-6 rounded-full text-[14px] sm:text-[15px] font-bold transition-all">
+                                <i data-lucide="scan-line" class="w-[18px] h-[18px]"></i>
                                 <span>เริ่มวิเคราะห์ภาพ X-ray</span>
                                 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                             </button>
                             <button type="button" id="homeHeroGuideBtn" onclick="document.getElementById('homeGuideSteps')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-4 sm:py-3 rounded-full text-xs sm:text-sm font-bold transition-all">
-                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                                class="inline-flex items-center gap-2 h-[46px] sm:h-[48px] px-5 rounded-full text-[14px] sm:text-[15px] font-bold transition-all">
+                                <i data-lucide="book-open" class="w-[18px] h-[18px]"></i>
                                 <span>ดูวิธีใช้งาน 4 ขั้นตอน</span>
                             </button>
                             <button type="button" id="homeHeroHistoryBtn" onclick="switchAppView('history')"
-                                class="inline-flex items-center gap-2 px-4 py-2.5 sm:px-4 sm:py-3 rounded-full text-xs sm:text-sm font-semibold transition-all">
+                                class="inline-flex items-center gap-2 h-[44px] sm:h-[46px] px-5 rounded-full text-[14px] font-semibold transition-all">
                                 <i data-lucide="history" class="w-4 h-4"></i>
                                 <span>ประวัติของฉัน</span>
                             </button>
                         </div>
 
                         <!-- 3 Key Capability Highlights -->
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3 flex sm:block items-center justify-between gap-3">
-                                <div class="text-xs font-extrabold text-[#000000] font-mono shrink-0">YOLO26</div>
-                                <div class="text-[11px] text-slate-600 sm:mt-0.5 leading-snug text-right sm:text-left">ตรวจจับรอยหักพร้อมระบุค่าความเชื่อมั่น</div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3.5 flex sm:block items-center justify-between gap-3">
+                                <div class="text-[13px] font-extrabold text-[#000000] font-mono shrink-0">YOLO26</div>
+                                <div class="text-[12.5px] text-slate-600 sm:mt-1 leading-snug text-right sm:text-left">ตรวจจับรอยหักพร้อมระบุค่าความเชื่อมั่น</div>
                             </div>
-                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3 flex sm:block items-center justify-between gap-3">
-                                <div class="text-xs font-extrabold text-[#000000] font-mono shrink-0">DR VIEWER</div>
-                                <div class="text-[11px] text-slate-600 sm:mt-0.5 leading-snug text-right sm:text-left">ปรับ W/L, BONE+, EDGE, ครอป &amp; วัดมุม</div>
+                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3.5 flex sm:block items-center justify-between gap-3">
+                                <div class="text-[13px] font-extrabold text-[#000000] font-mono shrink-0">DR VIEWER</div>
+                                <div class="text-[12.5px] text-slate-600 sm:mt-1 leading-snug text-right sm:text-left">ปรับ W/L, BONE+, EDGE, ครอป &amp; วัดมุม</div>
                             </div>
-                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3 flex sm:block items-center justify-between gap-3">
-                                <div class="text-xs font-extrabold text-[#000000] font-mono shrink-0">CLOUD SYNC</div>
-                                <div class="text-[11px] text-slate-600 sm:mt-0.5 leading-snug text-right sm:text-left">บันทึกประวัติซี่รี่ &amp; แชร์แชทเต็มจอ</div>
+                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3.5 flex sm:block items-center justify-between gap-3">
+                                <div class="text-[13px] font-extrabold text-[#000000] font-mono shrink-0">CLOUD SYNC</div>
+                                <div class="text-[12.5px] text-slate-600 sm:mt-1 leading-snug text-right sm:text-left">บันทึกประวัติซี่รี่ &amp; แชร์แชทเต็มจอ</div>
                             </div>
                         </div>
                     </div>
@@ -2254,7 +2649,7 @@
             <!-- 4. QUICK EXPLORE ALL MENUS -->
             <div class="space-y-3">
                 <h3 class="text-lg font-extrabold text-[#000000] tracking-tight">เมนูหลักภายในระบบ</h3>
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div id="homeQuickTilesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     <button type="button" onclick="switchAppView('workspace')"
                         class="home-feature-tile !rounded-3xl bg-white border border-slate-200 p-5 text-left flex flex-col gap-3">
                         <span class="w-10 h-10 rounded-2xl bg-[#FFD85E] text-[#000000] flex items-center justify-center">
@@ -2277,7 +2672,7 @@
                         </div>
                     </button>
 
-                    <button type="button" onclick="switchAppView('friends')"
+                    <button type="button" id="homeTileFriends" onclick="switchAppView('friends')"
                         class="home-feature-tile !rounded-3xl bg-white border border-slate-200 p-5 text-left flex flex-col gap-3">
                         <span class="w-10 h-10 rounded-2xl bg-[#FBEDB9] text-[#000000] flex items-center justify-center">
                             <i data-lucide="users" class="w-5 h-5"></i>
@@ -2288,7 +2683,7 @@
                         </div>
                     </button>
 
-                    <button type="button" onclick="switchAppView('profile')"
+                    <button type="button" id="homeTileProfile" onclick="switchAppView('profile')"
                         class="home-feature-tile !rounded-3xl bg-white border border-slate-200 p-5 text-left flex flex-col gap-3">
                         <span class="w-10 h-10 rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] text-[#000000] flex items-center justify-center">
                             <i data-lucide="user-cog" class="w-5 h-5"></i>
@@ -2318,7 +2713,7 @@
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
-                        src="/fujifilm?embed=1"
+                        src="/fujifilm?embed=1&v=20261231g"
                         onload="syncThemeToFdrFrame()"
                         title="Viewer Console Advance — Bone Detect AI Digital Radiography Viewer"
                         class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
@@ -3233,92 +3628,106 @@
             <!-- 3. Radiographic Workspace & Accessibility Preferences -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- Workspace Defaults -->
-                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+                    <div class="pb-4 border-b border-[#ECEAE2]">
+                        <h3 class="text-[17px] font-bold text-slate-900 flex items-center gap-2">
                             <i data-lucide="sliders-horizontal" class="w-5 h-5 text-medical-600"></i>
                             <span data-i18n="settingsWorkspaceTitle">การตั้งค่าหน้าวิเคราะห์ภาพ X-ray</span>
                         </h3>
-                        <p data-i18n="settingsWorkspaceDesc" class="text-xs text-slate-500 mt-0.5">กำหนดค่าเริ่มต้นสำหรับหน้าจออ่านภาพรังสีวิทยา</p>
+                        <p data-i18n="settingsWorkspaceDesc" class="text-[13px] text-slate-500 mt-0.5">กำหนดค่าเริ่มต้นสำหรับหน้าจออ่านภาพรังสีวิทยา</p>
                     </div>
 
-                    <!-- Personal Default Confidence -->
-                    <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4">
-                        <div class="flex items-center justify-between mb-2">
-                            <label for="settingDefaultConfSlider" data-i18n="settingsConfLabel" class="text-xs font-bold text-slate-700">ค่าความมั่นใจเริ่มต้นส่วนตัว (Confidence)</label>
-                            <span id="settingDefaultConfBadge" class="px-2 py-0.5 rounded-md bg-medical-600 text-white font-mono text-xs font-bold">30%</span>
+                    <div class="divide-y divide-[#ECEAE2]">
+                        <!-- Personal Default Confidence -->
+                        <div class="py-4">
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="settingDefaultConfSlider" data-i18n="settingsConfLabel" class="text-[14.5px] font-bold text-slate-800">ค่าความมั่นใจเริ่มต้นส่วนตัว (Confidence)</label>
+                                <span id="settingDefaultConfBadge" class="px-2.5 py-0.5 rounded-full bg-medical-600 text-white font-mono text-xs font-bold">30%</span>
+                            </div>
+                            <input type="range" id="settingDefaultConfSlider" min="15" max="80" step="5" value="30" class="w-full medical-slider">
+                            <p data-i18n="settingsConfHint" class="text-[12.5px] text-slate-500 mt-1">ปรับเกณฑ์เริ่มต้นของตัวกรองกรอบตำแหน่ง AI ในหน้าวิเคราะห์ภาพ</p>
                         </div>
-                        <input type="range" id="settingDefaultConfSlider" min="15" max="80" step="5" value="30" class="w-full medical-slider">
-                        <p data-i18n="settingsConfHint" class="text-[11px] text-slate-500 mt-1.5">ปรับเกณฑ์เริ่มต้นของตัวกรองกรอบตำแหน่ง AI ในหน้าวิเคราะห์ภาพ</p>
+
+                        <!-- Toggle: Show Bounding Boxes by default -->
+                        <label class="flex items-center justify-between gap-4 py-4 cursor-pointer">
+                            <div class="min-w-0">
+                                <span data-i18n="settingsAutoBoxesTitle" class="block text-[14.5px] font-bold text-slate-800">แสดงกรอบตำแหน่ง AI อัตโนมัติ</span>
+                                <span data-i18n="settingsAutoBoxesDesc" class="block text-[13px] text-slate-500 mt-0.5">เปิดการตีกรอบตำแหน่งกระดูกหักทันทีหลังวิเคราะห์เสร็จ</span>
+                            </div>
+                            <span class="pill-switch">
+                                <input type="checkbox" id="settingAutoBoxesToggle" checked onchange="setAppSetting('autoShowBoxes', this.checked)">
+                                <span class="pill-switch-track"><span class="pill-switch-thumb"></span></span>
+                            </span>
+                        </label>
+
+                        <!-- Toggle: Show X-ray HUD Overlay -->
+                        <label class="flex items-center justify-between gap-4 py-4 cursor-pointer">
+                            <div class="min-w-0">
+                                <span data-i18n="settingsShowHudTitle" class="block text-[14.5px] font-bold text-slate-800">แสดงแถบข้อมูล HUD บนภาพ X-ray</span>
+                                <span data-i18n="settingsShowHudDesc" class="block text-[13px] text-slate-500 mt-0.5">แสดงความละเอียดภาพ สถานะฟิลเตอร์ และสัญลักษณ์ R บนมุมภาพ</span>
+                            </div>
+                            <span class="pill-switch">
+                                <input type="checkbox" id="settingShowHudToggle" checked onchange="setAppSetting('showXrayHud', this.checked)">
+                                <span class="pill-switch-track"><span class="pill-switch-thumb"></span></span>
+                            </span>
+                        </label>
                     </div>
-
-                    <!-- Toggle: Show Bounding Boxes by default -->
-                    <label class="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 cursor-pointer">
-                        <div>
-                            <span data-i18n="settingsAutoBoxesTitle" class="block text-sm font-bold text-slate-800">แสดงกรอบตำแหน่ง AI อัตโนมัติ</span>
-                            <span data-i18n="settingsAutoBoxesDesc" class="block text-xs text-slate-500 mt-0.5">เปิดการตีกรอบตำแหน่งกระดูกหักทันทีหลังวิเคราะห์เสร็จ</span>
-                        </div>
-                        <input type="checkbox" id="settingAutoBoxesToggle" checked onchange="setAppSetting('autoShowBoxes', this.checked)"
-                            class="w-5 h-5 rounded accent-sky-600 shrink-0 cursor-pointer">
-                    </label>
-
-                    <!-- Toggle: Show X-ray HUD Overlay -->
-                    <label class="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 cursor-pointer">
-                        <div>
-                            <span data-i18n="settingsShowHudTitle" class="block text-sm font-bold text-slate-800">แสดงแถบข้อมูล HUD บนภาพ X-ray</span>
-                            <span data-i18n="settingsShowHudDesc" class="block text-xs text-slate-500 mt-0.5">แสดงความละเอียดภาพ สถานะฟิลเตอร์ และสัญลักษณ์ R บนมุมภาพ</span>
-                        </div>
-                        <input type="checkbox" id="settingShowHudToggle" checked onchange="setAppSetting('showXrayHud', this.checked)"
-                            class="w-5 h-5 rounded accent-sky-600 shrink-0 cursor-pointer">
-                    </label>
                 </div>
 
                 <!-- Notifications, Guide & Accessibility -->
-                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
-                    <div>
-                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6">
+                    <div class="pb-4 border-b border-[#ECEAE2]">
+                        <h3 class="text-[17px] font-bold text-slate-900 flex items-center gap-2">
                             <i data-lucide="bell-ring" class="w-5 h-5 text-medical-600"></i>
                             <span data-i18n="settingsAccessTitle">การแจ้งเตือน คู่มือ และการเข้าถึง</span>
                         </h3>
-                        <p data-i18n="settingsAccessDesc" class="text-xs text-slate-500 mt-0.5">จัดการป๊อปอัพแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน</p>
+                        <p data-i18n="settingsAccessDesc" class="text-[13px] text-slate-500 mt-0.5">จัดการป๊อปอัพแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน</p>
                     </div>
 
-                    <!-- Toggle: Show Guide Popup after Login -->
-                    <div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 space-y-2.5">
-                        <label class="flex items-center justify-between gap-4 cursor-pointer">
-                            <div>
-                                <span data-i18n="settingsShowGuideTitle" class="block text-sm font-bold text-slate-800">แสดงคู่มือการใช้งานหลังเข้าสู่ระบบ</span>
-                                <span data-i18n="settingsShowGuideDesc" class="block text-xs text-slate-500 mt-0.5">เปิดหน้าต่างแนะนำขั้นตอนการใช้งานทุกครั้งที่ล็อกอิน</span>
+                    <div class="divide-y divide-[#ECEAE2]">
+                        <!-- Toggle: Show Guide Popup after Login -->
+                        <div class="py-4 space-y-2.5">
+                            <label class="flex items-center justify-between gap-4 cursor-pointer">
+                                <div class="min-w-0">
+                                    <span data-i18n="settingsShowGuideTitle" class="block text-[14.5px] font-bold text-slate-800">แสดงคู่มือการใช้งานหลังเข้าสู่ระบบ</span>
+                                    <span data-i18n="settingsShowGuideDesc" class="block text-[13px] text-slate-500 mt-0.5">เปิดหน้าต่างแนะนำขั้นตอนการใช้งานทุกครั้งที่ล็อกอิน</span>
+                                </div>
+                                <span class="pill-switch">
+                                    <input type="checkbox" id="settingShowGuideToggle" checked onchange="setGuidePopupPreference(this.checked)">
+                                    <span class="pill-switch-track"><span class="pill-switch-thumb"></span></span>
+                                </span>
+                            </label>
+                            <button type="button" onclick="openUserGuideModal(state.currentUser, true)"
+                                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] border border-[#E6E4DC] text-[13px] font-semibold text-[#303030] transition-colors">
+                                <i data-lucide="book-open" class="w-4 h-4"></i>
+                                <span data-i18n="settingsOpenGuideBtn">เปิดดูคู่มือการใช้งานตอนนี้</span>
+                            </button>
+                        </div>
+
+                        <!-- Toggle: Toast Notifications -->
+                        <label class="flex items-center justify-between gap-4 py-4 cursor-pointer">
+                            <div class="min-w-0">
+                                <span data-i18n="settingsToastsTitle" class="block text-[14.5px] font-bold text-slate-800">เปิดการแจ้งเตือนแบบป๊อปอัพ (Toast)</span>
+                                <span data-i18n="settingsToastsDesc" class="block text-[13px] text-slate-500 mt-0.5">แสดงข้อความสถานะมุมขวาล่างเมื่อบันทึกหรือวิเคราะห์สำเร็จ</span>
                             </div>
-                            <input type="checkbox" id="settingShowGuideToggle" checked onchange="setGuidePopupPreference(this.checked)"
-                                class="w-5 h-5 rounded accent-sky-600 shrink-0 cursor-pointer">
+                            <span class="pill-switch">
+                                <input type="checkbox" id="settingEnableToastsToggle" checked onchange="setAppSetting('enableToasts', this.checked)">
+                                <span class="pill-switch-track"><span class="pill-switch-thumb"></span></span>
+                            </span>
                         </label>
-                        <button type="button" onclick="openUserGuideModal(state.currentUser, true)"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:bg-sky-50 hover:border-sky-200 text-xs font-semibold text-medical-700 transition-colors">
-                            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
-                            <span data-i18n="settingsOpenGuideBtn">เปิดดูคู่มือการใช้งานตอนนี้</span>
-                        </button>
+
+                        <!-- Toggle: Reduce Motion -->
+                        <label class="flex items-center justify-between gap-4 py-4 cursor-pointer">
+                            <div class="min-w-0">
+                                <span data-i18n="settingsMotionTitle" class="block text-[14.5px] font-bold text-slate-800">ลดแอนิเมชันและเอฟเฟกต์เคลื่อนไหว</span>
+                                <span data-i18n="settingsMotionDesc" class="block text-[13px] text-slate-500 mt-0.5">ลดการเคลื่อนไหวและเอฟเฟกต์แอนิเมชันเพื่อความสบายตาหรือประหยัดแบตเตอรี่</span>
+                            </div>
+                            <span class="pill-switch">
+                                <input type="checkbox" id="settingReduceMotionToggle" onchange="setAppSetting('reduceMotion', this.checked)">
+                                <span class="pill-switch-track"><span class="pill-switch-thumb"></span></span>
+                            </span>
+                        </label>
                     </div>
-
-                    <!-- Toggle: Toast Notifications -->
-                    <label class="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 cursor-pointer">
-                        <div>
-                            <span data-i18n="settingsToastsTitle" class="block text-sm font-bold text-slate-800">เปิดการแจ้งเตือนแบบป๊อปอัพ (Toast)</span>
-                            <span data-i18n="settingsToastsDesc" class="block text-xs text-slate-500 mt-0.5">แสดงข้อความสถานะมุมขวาล่างเมื่อบันทึกหรือวิเคราะห์สำเร็จ</span>
-                        </div>
-                        <input type="checkbox" id="settingEnableToastsToggle" checked onchange="setAppSetting('enableToasts', this.checked)"
-                            class="w-5 h-5 rounded accent-sky-600 shrink-0 cursor-pointer">
-                    </label>
-
-                    <!-- Toggle: Reduce Motion -->
-                    <label class="flex items-center justify-between gap-4 p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/50 cursor-pointer">
-                        <div>
-                            <span data-i18n="settingsMotionTitle" class="block text-sm font-bold text-slate-800">ลดแอนิเมชันและเอฟเฟกต์เคลื่อนไหว</span>
-                            <span data-i18n="settingsMotionDesc" class="block text-xs text-slate-500 mt-0.5">ลดการเคลื่อนไหวและเอฟเฟกต์แอนิเมชันเพื่อความสบายตาหรือประหยัดแบตเตอรี่</span>
-                        </div>
-                        <input type="checkbox" id="settingReduceMotionToggle" onchange="setAppSetting('reduceMotion', this.checked)"
-                            class="w-5 h-5 rounded accent-sky-600 shrink-0 cursor-pointer">
-                    </label>
                 </div>
             </div>
         </section>
@@ -3536,116 +3945,122 @@
     <!-- ==================== MODAL: EMAIL LOGIN / REGISTER ==================== -->
     <div id="emailAuthModal" onclick="if (event.target === this) closeEmailAuthModal()"
         class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="modal-card-pop bg-white rounded-3xl max-w-md w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-6 sm:p-7 relative">
+        <div class="modal-card-pop bg-white rounded-3xl max-w-[440px] w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-6 sm:p-8 relative">
             <button type="button" onclick="closeEmailAuthModal()"
-                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
+                class="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
                 title="ปิดหน้าต่าง">
-                <i data-lucide="x" class="w-4 h-4"></i>
+                <i data-lucide="x" class="w-[18px] h-[18px]"></i>
             </button>
 
-            <div class="flex flex-col items-center text-center mb-4">
-                <div class="w-12 h-12 rounded-2xl bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-md mb-3">
-                    <i data-lucide="mail" class="w-5 h-5"></i>
+            <div class="flex flex-col items-center text-center mb-5">
+                <div class="w-14 h-14 rounded-2xl bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-md mb-3.5">
+                    <i data-lucide="mail" class="w-6 h-6"></i>
                 </div>
-                <h3 class="text-lg font-extrabold text-[#000000]">เข้าสู่ระบบด้วยอีเมล</h3>
-                <p class="text-xs text-slate-500 mt-0.5">ใช้อีเมลที่ผูกกับบัญชี Bone Detect AI หรือสมัครบัญชีใหม่ด้วยอีเมล</p>
+                <h3 class="text-[21px] sm:text-[22px] font-extrabold text-[#000000] tracking-tight">เข้าสู่ระบบด้วยอีเมล</h3>
+                <p class="text-[13.5px] text-slate-500 mt-1 leading-relaxed">ใช้อีเมลที่ผูกกับบัญชี Bone Detect AI หรือสมัครบัญชีใหม่ด้วยอีเมล</p>
             </div>
 
-            <div id="emailTabTrack" class="relative grid grid-cols-2 p-1 bg-[#F6F6F4] border border-[#E6E4DC] rounded-full w-full mb-4">
+            <div id="emailTabTrack" class="relative grid grid-cols-2 p-[5px] bg-[#F6F6F4] border border-[#E6E4DC] rounded-full w-full mb-5">
                 <span id="emailTabSlider" class="auth-tab-slider" aria-hidden="true"></span>
                 <button type="button" id="emailTabLoginBtn" onclick="switchEmailAuthTab('login')"
-                    class="auth-tab-active relative z-10 py-2 px-3 rounded-full text-xs font-bold">
+                    class="auth-tab-active relative z-10 h-[42px] px-4 rounded-full text-[14px] font-bold">
                     เข้าสู่ระบบ
                 </button>
                 <button type="button" id="emailTabRegisterBtn" onclick="switchEmailAuthTab('register')"
-                    class="relative z-10 py-2 px-3 rounded-full text-xs font-semibold">
+                    class="relative z-10 h-[42px] px-4 rounded-full text-[14px] font-semibold">
                     สมัครด้วยอีเมล
                 </button>
             </div>
 
-            <div id="emailAuthAlertBox" class="hidden w-full mb-3.5 p-3 rounded-2xl border text-xs font-medium flex items-start gap-2">
+            <div id="emailAuthAlertBox" class="hidden w-full mb-4 p-3.5 rounded-2xl border text-[13px] font-medium leading-relaxed flex items-start gap-2.5">
                 <i id="emailAuthAlertIcon" data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
                 <span id="emailAuthAlertText"></span>
             </div>
 
             <div id="emailFormStage" class="auth-form-stage w-full overflow-hidden px-1 -mx-1">
             <!-- EMAIL LOGIN FORM -->
-            <form id="emailLoginForm" onsubmit="handleEmailLoginSubmit(event)" class="space-y-3 pb-4">
+            <form id="emailLoginForm" onsubmit="handleEmailLoginSubmit(event)" class="space-y-3.5 pb-4">
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <i data-lucide="mail" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="email" id="emailLoginInput" required autocomplete="email"
                         placeholder="อีเมลของคุณ (เช่น name@example.com)"
-                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="lock" class="w-4 h-4"></i>
+                        <i data-lucide="lock" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="password" id="emailLoginPassword" required autocomplete="current-password"
                         placeholder="รหัสผ่าน (Password)"
-                        class="auth-input w-full pl-11 pr-11 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <button type="button" onclick="togglePasswordVisibility('emailLoginPassword', this)"
-                        class="auth-eye-btn absolute inset-y-0 right-0 pr-3.5 flex items-center" title="แสดง/ซ่อนรหัสผ่าน">
-                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        class="auth-eye-btn absolute inset-y-0 right-0 w-11 flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
                     </button>
                 </div>
-                <div class="pt-1">
+                <div class="flex justify-end -mt-0.5">
+                    <button type="button" onclick="const em = document.getElementById('emailLoginInput').value.trim(); closeEmailAuthModal(); openForgotPasswordModal(em);"
+                        class="fp-link-btn text-[13.5px] font-semibold cursor-pointer py-1">
+                        ลืมรหัสผ่าน?
+                    </button>
+                </div>
+                <div class="pt-0.5">
                     <button type="submit" id="emailLoginSubmitBtn"
-                        class="relative w-full h-12 px-6 rounded-full font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center">
+                        class="relative w-full h-[52px] px-6 rounded-full font-bold text-[15px] active:scale-[0.99] transition-all flex items-center justify-center">
                         <span>เข้าสู่ระบบด้วยอีเมล</span>
-                        <span class="auth-submit-arrow absolute right-2 w-8 h-8 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <span class="auth-submit-arrow absolute right-2 w-9 h-9 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="arrow-right" class="w-[18px] h-[18px]"></i>
                         </span>
                     </button>
                 </div>
             </form>
 
             <!-- EMAIL REGISTER FORM -->
-            <form id="emailRegisterForm" onsubmit="handleEmailRegisterSubmit(event)" class="hidden space-y-3 pb-4">
+            <form id="emailRegisterForm" onsubmit="handleEmailRegisterSubmit(event)" class="hidden space-y-3.5 pb-4">
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <i data-lucide="mail" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="email" id="emailRegInput" required autocomplete="email"
                         placeholder="อีเมลสำหรับสมัคร (เช่น name@example.com)"
-                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="user" class="w-4 h-4"></i>
+                        <i data-lucide="user" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="text" id="emailRegNameInput" maxlength="120" autocomplete="name"
                         placeholder="ชื่อ-นามสกุล (ไม่บังคับ)"
-                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                        <i data-lucide="key-round" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="password" id="emailRegPassword" required minlength="4" autocomplete="new-password"
                         placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)"
-                        class="auth-input w-full pl-11 pr-11 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <button type="button" onclick="togglePasswordVisibility('emailRegPassword', this)"
-                        class="auth-eye-btn absolute inset-y-0 right-0 pr-3.5 flex items-center" title="แสดง/ซ่อนรหัสผ่าน">
-                        <i data-lucide="eye" class="w-4 h-4"></i>
+                        class="auth-eye-btn absolute inset-y-0 right-0 w-11 flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
                     </button>
                 </div>
                 <div class="relative">
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <i data-lucide="shield-check" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="password" id="emailRegConfirm" required minlength="4" autocomplete="new-password"
                         placeholder="ยืนยันรหัสผ่านอีกครั้ง"
-                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
                 </div>
                 <div class="pt-1">
                     <button type="submit" id="emailRegisterSubmitBtn"
-                        class="relative w-full h-12 px-6 rounded-full font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center">
+                        class="relative w-full h-[52px] px-6 rounded-full font-bold text-[15px] active:scale-[0.99] transition-all flex items-center justify-center">
                         <span>สมัครและเข้าใช้งานด้วยอีเมล</span>
-                        <span class="auth-submit-arrow absolute right-2 w-8 h-8 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
-                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        <span class="auth-submit-arrow absolute right-2 w-9 h-9 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="arrow-right" class="w-[18px] h-[18px]"></i>
                         </span>
                     </button>
                 </div>
@@ -3654,30 +4069,259 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: FORGOT PASSWORD (EMAIL OTP RESET) ==================== -->
+    <div id="forgotPasswordModal" onclick="if (event.target === this) closeForgotPasswordModal()"
+        class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-card-pop bg-white rounded-3xl max-w-[440px] w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-6 sm:p-8 relative">
+            <button type="button" onclick="closeForgotPasswordModal()"
+                class="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
+                title="ปิดหน้าต่าง">
+                <i data-lucide="x" class="w-[18px] h-[18px]"></i>
+            </button>
+
+            <div class="flex flex-col items-center text-center mb-5">
+                <div class="w-14 h-14 rounded-2xl bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-md mb-3.5">
+                    <i data-lucide="key-round" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-[21px] sm:text-[22px] font-extrabold text-[#000000] tracking-tight">รีเซ็ตรหัสผ่านด้วย OTP</h3>
+                <p id="fpModalSubtitle" class="text-[13.5px] text-slate-500 mt-1 leading-relaxed">กรอกอีเมลที่ลงทะเบียนไว้เพื่อรับรหัส OTP 6 หลัก</p>
+            </div>
+
+            <!-- 3-Step Indicator -->
+            <div class="flex items-center justify-center gap-2 mb-5 text-[12.5px] font-bold">
+                <span id="fpStepBadge1" class="px-3 py-1.5 rounded-full bg-[#000000] text-[#FFD85E] transition-all">1. อีเมล</span>
+                <span class="w-4 h-px bg-[#DCD9CE]"></span>
+                <span id="fpStepBadge2" class="px-3 py-1.5 rounded-full bg-[#F6F6F4] text-[#8A8880] transition-all">2. ยืนยัน OTP</span>
+                <span class="w-4 h-px bg-[#DCD9CE]"></span>
+                <span id="fpStepBadge3" class="px-3 py-1.5 rounded-full bg-[#F6F6F4] text-[#8A8880] transition-all">3. รหัสใหม่</span>
+            </div>
+
+            <!-- Alert Box -->
+            <div id="fpAlertBox" class="hidden w-full mb-4 p-3.5 rounded-2xl border text-[13px] font-medium flex items-start gap-2.5">
+                <i id="fpAlertIcon" data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                <span id="fpAlertText" class="leading-relaxed"></span>
+            </div>
+
+            <!-- SMTP Setup Guide (shown only when backend returns 503 / SMTP not configured) -->
+            <div id="fpSmtpSetupHint" class="hidden mb-4 p-4 rounded-2xl bg-[#FFFBEB] border border-[#F3D878] text-[13px] text-[#303030] space-y-1.5">
+                <p class="font-bold text-[#000000]">วิธีเปิดใช้งานส่ง OTP ผ่าน Gmail จริง:</p>
+                <p class="text-[12.5px] leading-relaxed">ตั้งค่า <code class="px-1.5 py-0.5 rounded bg-white border border-[#E6E4DC] font-mono text-[12px]">SMTP_USER</code> และ <code class="px-1.5 py-0.5 rounded bg-white border border-[#E6E4DC] font-mono text-[12px]">SMTP_APP_PASSWORD</code> (App Password 16 หลักของ Gmail) ในไฟล์ <code class="px-1.5 py-0.5 rounded bg-white border border-[#E6E4DC] font-mono text-[12px]">.env</code> หรือ Render Environment Variables</p>
+            </div>
+
+            <!-- Step 1: Enter Email -->
+            <form id="fpStepEmailForm" onsubmit="handleForgotSendOtp(event)" class="space-y-4 pb-1">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="mail" class="w-[18px] h-[18px]"></i>
+                    </span>
+                    <input type="email" id="fpEmailInput" required autocomplete="email"
+                        placeholder="อีเมลที่ใช้ลงทะเบียน (name@example.com)"
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
+                </div>
+                <button type="submit" id="fpSendOtpBtn"
+                    class="relative w-full h-[52px] px-6 rounded-full font-bold text-[15px] active:scale-[0.99] transition-all flex items-center justify-center">
+                    <span>ส่งรหัส OTP ทางอีเมล</span>
+                    <span class="auth-submit-arrow absolute right-2 w-9 h-9 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                    </span>
+                </button>
+            </form>
+
+            <!-- Step 2: Enter 6-Digit OTP -->
+            <form id="fpStepOtpForm" onsubmit="handleForgotVerifyOtp(event)" class="hidden space-y-4 pb-1">
+                <div class="text-center space-y-1">
+                    <p class="text-[13.5px] text-slate-600">ระบบส่งรหัส OTP 6 หลักไปยัง</p>
+                    <p id="fpMaskedEmailText" class="text-[15px] font-extrabold font-mono text-[#000000]">-</p>
+                    <p class="text-[12.5px] text-slate-400">รหัสมีอายุ 10 นาที • กรุณาตรวจสอบกล่องจดหมายหรือ Spam</p>
+                </div>
+
+                <div id="fpOtpInputsWrap" class="flex items-center justify-center gap-2 sm:gap-2.5">
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="รหัส OTP หลักที่ 1" />
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="รหัส OTP หลักที่ 2" />
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="รหัส OTP หลักที่ 3" />
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="รหัส OTP หลักที่ 4" />
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="รหัส OTP หลักที่ 5" />
+                    <input type="text" inputmode="numeric" maxlength="1" class="otp-digit-input" aria-label="รหัส OTP หลักที่ 6" />
+                </div>
+
+                <button type="submit" id="fpVerifyOtpBtn"
+                    class="relative w-full h-[52px] px-6 rounded-full font-bold text-[15px] active:scale-[0.99] transition-all flex items-center justify-center">
+                    <span>ยืนยันรหัส OTP</span>
+                    <span class="auth-submit-arrow absolute right-2 w-9 h-9 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                        <i data-lucide="arrow-right" class="w-[18px] h-[18px]"></i>
+                    </span>
+                </button>
+
+                <div class="flex items-center justify-between text-[13px] pt-1">
+                    <button type="button" onclick="setForgotPasswordStep(1)" class="fp-link-btn font-semibold cursor-pointer py-1">
+                        ← เปลี่ยนอีเมล
+                    </button>
+                    <button type="button" id="fpResendOtpBtn" onclick="handleForgotResendOtp()" disabled
+                        class="fp-link-btn font-semibold cursor-pointer py-1 disabled:opacity-50 disabled:cursor-not-allowed">
+                        ส่งรหัสใหม่อีกครั้ง
+                    </button>
+                </div>
+            </form>
+
+            <!-- Step 3: Set New Password -->
+            <form id="fpStepPasswordForm" onsubmit="handleForgotResetSubmit(event)" class="hidden space-y-3.5 pb-1">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="lock" class="w-[18px] h-[18px]"></i>
+                    </span>
+                    <input type="password" id="fpNewPassword" required minlength="4" autocomplete="new-password"
+                        placeholder="ตั้งรหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)"
+                        class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
+                    <button type="button" onclick="togglePasswordVisibility('fpNewPassword', this)"
+                        class="auth-eye-btn absolute inset-y-0 right-0 w-11 flex items-center justify-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-[18px] h-[18px]"></i>
+                    </button>
+                </div>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="shield-check" class="w-[18px] h-[18px]"></i>
+                    </span>
+                    <input type="password" id="fpConfirmPassword" required minlength="4" autocomplete="new-password"
+                        placeholder="ยืนยันรหัสผ่านใหม่อีกครั้ง"
+                        class="auth-input w-full pl-12 pr-4 focus:outline-none transition-all">
+                </div>
+                <div class="pt-1">
+                    <button type="submit" id="fpResetSubmitBtn"
+                        class="relative w-full h-[52px] px-6 rounded-full font-bold text-[15px] active:scale-[0.99] transition-all flex items-center justify-center">
+                        <span>บันทึกรหัสผ่านใหม่</span>
+                        <span class="auth-submit-arrow absolute right-2 w-9 h-9 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="check" class="w-[18px] h-[18px]"></i>
+                        </span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: WEBSITE CREATORS (1 ADVISOR + 3 STUDENTS LAYOUT) ==================== -->
+    <div id="creatorsModal" onclick="if (event.target === this) closeCreatorsModal()"
+        class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div style="background-color: #FFFFFF !important;" class="modal-card-pop bg-white rounded-3xl max-w-[640px] w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-[#E6E4DC] p-6 sm:p-8 relative">
+            <button type="button" onclick="closeCreatorsModal()"
+                class="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
+                title="ปิดหน้าต่าง">
+                <i data-lucide="x" class="w-[18px] h-[18px]"></i>
+            </button>
+
+            <!-- Header -->
+            <div class="flex flex-col items-center text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-md mb-3.5">
+                    <i data-lucide="graduation-cap" class="w-7 h-7"></i>
+                </div>
+                <h3 class="text-[22px] sm:text-[24px] font-extrabold text-[#000000] tracking-tight">คณะผู้จัดทำเว็บไซต์</h3>
+                <p class="text-[13.5px] text-slate-500 mt-1">โครงงาน Bone Detect AI — ระบบช่วยวิเคราะห์รอยกระดูกหักจากภาพ X-ray</p>
+            </div>
+
+            <!-- Advisor Card (1 ท่าน) -->
+            <div class="mb-5">
+                <div class="flex items-center gap-2 mb-2.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FBEDB9] border border-[#EED47A] text-[#000000] text-[12px] font-extrabold">
+                        <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                        <span>อาจารย์ที่ปรึกษา</span>
+                    </span>
+                </div>
+                <div class="rounded-2xl bg-[#FFFDF5] border border-[#EED47A] p-4 sm:p-5 flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
+                    <div class="w-20 h-20 rounded-full bg-[#000000] text-[#FFD85E] border-4 border-[#FBEDB9] flex items-center justify-center shrink-0 shadow-sm">
+                        <i data-lucide="user-check" class="w-9 h-9"></i>
+                    </div>
+                    <div class="flex-1 min-w-0 space-y-1">
+                        <h4 class="text-[17px] font-extrabold text-[#000000]">อ./ผศ./รศ. ดร. ชื่อ–นามสกุล อาจารย์ที่ปรึกษา</h4>
+                        <p class="text-[13.5px] font-semibold text-[#52524E]">ตำแหน่ง / อาจารย์ประจำภาควิชา</p>
+                        <p class="text-[13px] text-slate-500 leading-relaxed">คณะ / มหาวิทยาลัย • ความเชี่ยวชาญหรือข้อมูลติดต่อ (ระบุเพิ่มเติมภายหลัง)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Team Grid (3 ท่าน) -->
+            <div class="mb-6">
+                <div class="flex items-center gap-2 mb-2.5">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F6F6F4] border border-[#E6E4DC] text-[#000000] text-[12px] font-extrabold">
+                        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+                        <span>คณะผู้จัดทำ (นิสิต 3 คน)</span>
+                    </span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <!-- Student 1 -->
+                    <div class="rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] p-4 flex flex-col items-center text-center space-y-2.5">
+                        <div class="w-[72px] h-[72px] rounded-full bg-white border-2 border-[#E6E4DC] text-[#52524E] flex items-center justify-center shadow-xs">
+                            <i data-lucide="user" class="w-8 h-8"></i>
+                        </div>
+                        <div class="space-y-0.5 w-full">
+                            <span class="inline-block px-2 py-0.5 rounded-full bg-[#000000] text-[#FFD85E] text-[10.5px] font-bold">นิสิตคนที่ 1</span>
+                            <h5 class="text-[14.5px] font-extrabold text-[#000000] pt-1">ชื่อ–นามสกุล</h5>
+                            <p class="text-[12px] font-mono text-slate-500">รหัสนิสิต: 6XXXXXXX</p>
+                            <p class="text-[12px] text-slate-600 pt-0.5 leading-snug">หน้าที่ / บทบาทในโครงงาน</p>
+                        </div>
+                    </div>
+
+                    <!-- Student 2 -->
+                    <div class="rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] p-4 flex flex-col items-center text-center space-y-2.5">
+                        <div class="w-[72px] h-[72px] rounded-full bg-white border-2 border-[#E6E4DC] text-[#52524E] flex items-center justify-center shadow-xs">
+                            <i data-lucide="user" class="w-8 h-8"></i>
+                        </div>
+                        <div class="space-y-0.5 w-full">
+                            <span class="inline-block px-2 py-0.5 rounded-full bg-[#000000] text-[#FFD85E] text-[10.5px] font-bold">นิสิตคนที่ 2</span>
+                            <h5 class="text-[14.5px] font-extrabold text-[#000000] pt-1">ชื่อ–นามสกุล</h5>
+                            <p class="text-[12px] font-mono text-slate-500">รหัสนิสิต: 6XXXXXXX</p>
+                            <p class="text-[12px] text-slate-600 pt-0.5 leading-snug">หน้าที่ / บทบาทในโครงงาน</p>
+                        </div>
+                    </div>
+
+                    <!-- Student 3 -->
+                    <div class="rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] p-4 flex flex-col items-center text-center space-y-2.5">
+                        <div class="w-[72px] h-[72px] rounded-full bg-white border-2 border-[#E6E4DC] text-[#52524E] flex items-center justify-center shadow-xs">
+                            <i data-lucide="user" class="w-8 h-8"></i>
+                        </div>
+                        <div class="space-y-0.5 w-full">
+                            <span class="inline-block px-2 py-0.5 rounded-full bg-[#000000] text-[#FFD85E] text-[10.5px] font-bold">นิสิตคนที่ 3</span>
+                            <h5 class="text-[14.5px] font-extrabold text-[#000000] pt-1">ชื่อ–นามสกุล</h5>
+                            <p class="text-[12px] font-mono text-slate-500">รหัสนิสิต: 6XXXXXXX</p>
+                            <p class="text-[12px] text-slate-600 pt-0.5 leading-snug">หน้าที่ / บทบาทในโครงงาน</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="pt-3 border-t border-[#ECEAE2] flex flex-col sm:flex-row items-center justify-between gap-3">
+                <p class="text-[12.5px] text-slate-500 text-center sm:text-left">Bone Detect AI • จัดทำเพื่อการศึกษาและการวิจัยทางการแพทย์</p>
+                <button type="button" onclick="closeCreatorsModal()"
+                    class="w-full sm:w-auto h-[42px] px-6 rounded-full bg-[#000000] hover:bg-[#303030] text-white text-[14px] font-bold transition-colors shrink-0">
+                    ปิดหน้าต่าง
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL: GOOGLE / APPLE OAUTH SIGN-IN & CONFIG ==================== -->
     <div id="oauthSetupModal" onclick="if (event.target === this) closeOAuthSetupModal()"
         class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
-        <div class="modal-card-pop bg-white rounded-3xl max-w-md w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-6 sm:p-7 relative space-y-4">
+        <div style="background-color: #FFFFFF !important;" class="modal-card-pop bg-white rounded-3xl max-w-[420px] w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-7 sm:p-8 relative space-y-5">
             <button type="button" onclick="closeOAuthSetupModal()"
-                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
+                class="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
                 title="ปิดหน้าต่าง">
-                <i data-lucide="x" class="w-4 h-4"></i>
+                <i data-lucide="x" class="w-[18px] h-[18px]"></i>
             </button>
             <div class="flex flex-col items-center text-center">
-                <div id="oauthModalBadge" class="w-12 h-12 rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] flex items-center justify-center mb-3"></div>
-                <h3 id="oauthModalTitle" class="text-lg font-extrabold text-[#000000]">เข้าสู่ระบบ</h3>
-                <p id="oauthModalDesc" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+                <div id="oauthModalBadge" class="w-14 h-14 rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] flex items-center justify-center mb-3.5"></div>
+                <h3 id="oauthModalTitle" class="text-[21px] sm:text-[22px] font-extrabold text-[#000000] tracking-tight">เข้าสู่ระบบ</h3>
+                <p id="oauthModalDesc" class="text-[13.5px] text-slate-600 mt-1.5 leading-relaxed"></p>
             </div>
             <!-- Live Google Rendered Button Container (Shown when GOOGLE_CLIENT_ID is configured) -->
-            <div id="googleSignInBtnContainer" class="hidden flex justify-center py-1"></div>
+            <div id="googleSignInBtnContainer" class="hidden flex justify-center py-2"></div>
             <!-- Setup Instructions (Shown when Client ID env var is not configured yet) -->
-            <div id="oauthEnvGuideBox" class="rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] p-3.5 text-xs text-slate-700 space-y-2">
+            <div id="oauthEnvGuideBox" class="rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] p-4 text-[13px] text-slate-700 space-y-2">
                 <div class="font-bold text-[#000000]" id="oauthEnvGuideHeading">ตั้งค่า OAuth บนเซิร์ฟเวอร์</div>
                 <div id="oauthEnvGuideBody" class="space-y-1.5 leading-relaxed"></div>
             </div>
             <button type="button" id="oauthFallbackEmailBtn" onclick="closeOAuthSetupModal(); openEmailAuthModal('login');"
-                class="w-full h-11 px-5 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
-                <i data-lucide="mail" class="w-4 h-4"></i>
+                class="w-full h-[50px] px-5 rounded-full font-bold text-[14.5px] flex items-center justify-center gap-2 transition-all">
+                <i data-lucide="mail" class="w-[18px] h-[18px]"></i>
                 <span>เข้าสู่ระบบหรือสมัครด้วยอีเมลแทนตอนนี้</span>
             </button>
         </div>
@@ -4322,12 +4966,13 @@
             event.preventDefault();
             hideAuthAlert();
 
-            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim().toLowerCase();
+            const full_name = document.getElementById('regFullName').value.trim();
             const password = document.getElementById('regPassword').value;
             const confirmPassword = document.getElementById('regConfirmPassword').value;
 
-            if (username.length < 3 || /\s/.test(username)) {
-                showAuthAlert('ชื่อผู้ใช้งาน (Username) ต้องมีอย่างน้อย 3 ตัวอักษรและไม่มีช่องว่าง');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                showAuthAlert('กรุณากรอกรูปแบบอีเมลให้ถูกต้อง (เช่น name@example.com)');
                 return;
             }
             if (password.length < 4) {
@@ -4343,17 +4988,17 @@
             btn.disabled = true;
 
             try {
-                const res = await fetch(`${API_BASE_URL}/auth/register`, {
+                const res = await fetch(`${API_BASE_URL}/auth/register-email`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username, password })
+                    body: JSON.stringify({ email, password, full_name })
                 });
                 const data = await res.json();
                 if (!res.ok) {
-                    throw new Error(data.detail || 'ลงทะเบียนไม่สำเร็จ');
+                    throw new Error(data.detail || 'ลงทะเบียนด้วยอีเมลไม่สำเร็จ');
                 }
                 document.getElementById('registerForm').reset();
-                completeAuthentication(data.token, data.user, `ลงทะเบียนสำเร็จ ยินดีต้อนรับคุณ ${data.user.username}`, true);
+                completeAuthentication(data.token, data.user, `ลงทะเบียนสำเร็จ ยินดีต้อนรับ (${data.user.email || data.user.username})`, true);
             } catch (err) {
                 showAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
@@ -4392,6 +5037,10 @@
         // ==================== EMAIL, GOOGLE & APPLE ID AUTHENTICATION ====================
         let authProvidersState = {
             email: true,
+            registration_mode: 'email',
+            smtp_configured: false,
+            otp_expire_minutes: 10,
+            otp_cooldown_seconds: 60,
             google: false,
             google_client_id: '',
             apple: false,
@@ -4399,6 +5048,322 @@
             apple_redirect_uri: ''
         };
         let googleGsiInitialized = false;
+
+        // ==================== FORGOT PASSWORD (EMAIL OTP) LOGIC ====================
+        const fpState = {
+            email: '',
+            otp: '',
+            cooldownTimer: null,
+            cooldownLeft: 0
+        };
+
+        function getOtpInputs() {
+            return Array.from(document.querySelectorAll('#fpOtpInputsWrap .otp-digit-input'));
+        }
+
+        function getOtpValue() {
+            return getOtpInputs().map(el => el.value.replace(/\D/g, '')).join('');
+        }
+
+        function clearOtpInputs() {
+            getOtpInputs().forEach(el => {
+                el.value = '';
+                el.classList.remove('is-filled');
+            });
+        }
+
+        function setupOtpInputHandlers() {
+            const inputs = getOtpInputs();
+            inputs.forEach((input, idx) => {
+                if (input.dataset.otpBound === '1') return;
+                input.dataset.otpBound = '1';
+                input.addEventListener('input', (e) => {
+                    const digits = e.target.value.replace(/\D/g, '');
+                    if (!digits) {
+                        e.target.value = '';
+                        e.target.classList.remove('is-filled');
+                        return;
+                    }
+                    if (digits.length > 1) {
+                        digits.slice(0, inputs.length).split('').forEach((ch, offset) => {
+                            if (inputs[offset]) {
+                                inputs[offset].value = ch;
+                                inputs[offset].classList.add('is-filled');
+                            }
+                        });
+                        inputs[Math.min(digits.length, inputs.length) - 1]?.focus();
+                        return;
+                    }
+                    e.target.value = digits;
+                    e.target.classList.add('is-filled');
+                    if (idx < inputs.length - 1) inputs[idx + 1].focus();
+                });
+                input.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !input.value && idx > 0) {
+                        inputs[idx - 1].focus();
+                        inputs[idx - 1].value = '';
+                        inputs[idx - 1].classList.remove('is-filled');
+                    } else if (e.key === 'ArrowLeft' && idx > 0) {
+                        inputs[idx - 1].focus();
+                    } else if (e.key === 'ArrowRight' && idx < inputs.length - 1) {
+                        inputs[idx + 1].focus();
+                    }
+                });
+                input.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, inputs.length);
+                    if (!pasted) return;
+                    pasted.split('').forEach((ch, offset) => {
+                        if (inputs[offset]) {
+                            inputs[offset].value = ch;
+                            inputs[offset].classList.add('is-filled');
+                        }
+                    });
+                    inputs[Math.min(pasted.length, inputs.length) - 1]?.focus();
+                });
+            });
+        }
+
+        function stopFpCooldown() {
+            if (fpState.cooldownTimer) {
+                clearInterval(fpState.cooldownTimer);
+                fpState.cooldownTimer = null;
+            }
+            fpState.cooldownLeft = 0;
+        }
+
+        function startFpCooldown(seconds = 60) {
+            stopFpCooldown();
+            fpState.cooldownLeft = Math.max(0, Math.round(seconds));
+            const btn = document.getElementById('fpResendOtpBtn');
+            const tick = () => {
+                if (!btn) return;
+                if (fpState.cooldownLeft <= 0) {
+                    stopFpCooldown();
+                    btn.disabled = false;
+                    btn.textContent = 'ส่งรหัสใหม่อีกครั้ง';
+                } else {
+                    btn.disabled = true;
+                    btn.textContent = `ส่งรหัสใหม่ได้ใน (${fpState.cooldownLeft}s)`;
+                    fpState.cooldownLeft -= 1;
+                }
+            };
+            tick();
+            if (fpState.cooldownLeft >= 0) {
+                fpState.cooldownTimer = setInterval(tick, 1000);
+            }
+        }
+
+        function showFpAlert(message, type = 'error') {
+            const box = document.getElementById('fpAlertBox');
+            const icon = document.getElementById('fpAlertIcon');
+            const text = document.getElementById('fpAlertText');
+            if (!box || !icon || !text) return;
+            box.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                icon.setAttribute('data-lucide', 'check-circle-2');
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                icon.setAttribute('data-lucide', 'alert-circle');
+            }
+            text.textContent = message;
+            lucide.createIcons();
+        }
+
+        function hideFpAlert() {
+            document.getElementById('fpAlertBox')?.classList.add('hidden');
+            document.getElementById('fpSmtpSetupHint')?.classList.add('hidden');
+        }
+
+        function setForgotPasswordStep(step) {
+            hideFpAlert();
+            const f1 = document.getElementById('fpStepEmailForm');
+            const f2 = document.getElementById('fpStepOtpForm');
+            const f3 = document.getElementById('fpStepPasswordForm');
+            const sub = document.getElementById('fpModalSubtitle');
+            f1?.classList.toggle('hidden', step !== 1);
+            f2?.classList.toggle('hidden', step !== 2);
+            f3?.classList.toggle('hidden', step !== 3);
+
+            [1, 2, 3].forEach(n => {
+                const badge = document.getElementById(`fpStepBadge${n}`);
+                if (!badge) return;
+                if (n === step) {
+                    badge.className = 'px-3 py-1.5 rounded-full bg-[#000000] text-[#FFD85E] transition-all';
+                } else if (n < step) {
+                    badge.className = 'px-3 py-1.5 rounded-full bg-[#FBEDB9] text-[#000000] transition-all';
+                } else {
+                    badge.className = 'px-3 py-1.5 rounded-full bg-[#F6F6F4] text-[#8A8880] transition-all';
+                }
+            });
+
+            if (sub) {
+                if (step === 1) sub.textContent = 'กรอกอีเมลที่ลงทะเบียนไว้เพื่อรับรหัส OTP 6 หลัก';
+                else if (step === 2) sub.textContent = 'กรอกรหัส OTP 6 หลักที่ได้รับทางอีเมล';
+                else sub.textContent = 'ยืนยันตัวตนสำเร็จ กรุณาตั้งรหัสผ่านใหม่';
+            }
+
+            if (step === 2) {
+                setupOtpInputHandlers();
+                setTimeout(() => getOtpInputs()[0]?.focus(), 60);
+            } else if (step === 3) {
+                setTimeout(() => document.getElementById('fpNewPassword')?.focus(), 60);
+            } else {
+                setTimeout(() => document.getElementById('fpEmailInput')?.focus(), 60);
+            }
+            lucide.createIcons();
+        }
+
+        function openForgotPasswordModal(prefillEmail = '') {
+            stopFpCooldown();
+            clearOtpInputs();
+            fpState.email = '';
+            fpState.otp = '';
+            document.getElementById('fpStepPasswordForm')?.reset();
+            const emailInput = document.getElementById('fpEmailInput');
+            if (emailInput) {
+                emailInput.value = prefillEmail && prefillEmail.includes('@') ? prefillEmail : '';
+            }
+            setForgotPasswordStep(1);
+            document.getElementById('forgotPasswordModal')?.classList.remove('hidden');
+            if (!authProvidersState.smtp_configured) {
+                loadAuthProviders();
+            }
+            lucide.createIcons();
+        }
+
+        function closeForgotPasswordModal() {
+            stopFpCooldown();
+            document.getElementById('forgotPasswordModal')?.classList.add('hidden');
+            hideFpAlert();
+        }
+
+        async function handleForgotSendOtp(event) {
+            event.preventDefault();
+            hideFpAlert();
+            const email = document.getElementById('fpEmailInput').value.trim().toLowerCase();
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+                showFpAlert('กรุณากรอกรูปแบบอีเมลให้ถูกต้อง');
+                return;
+            }
+            const btn = document.getElementById('fpSendOtpBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    if (res.status === 503) {
+                        document.getElementById('fpSmtpSetupHint')?.classList.remove('hidden');
+                    }
+                    throw new Error(data.detail || 'ไม่สามารถส่งรหัส OTP ได้');
+                }
+                fpState.email = email;
+                fpState.otp = '';
+                clearOtpInputs();
+                document.getElementById('fpMaskedEmailText').textContent = data.masked_email || email;
+                setForgotPasswordStep(2);
+                showFpAlert(data.message || 'ส่งรหัส OTP ไปยังอีเมลของคุณเรียบร้อยแล้ว', 'success');
+                startFpCooldown(data.cooldown_seconds || 60);
+            } catch (err) {
+                showFpAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function handleForgotResendOtp() {
+            if (!fpState.email || fpState.cooldownLeft > 0) return;
+            hideFpAlert();
+            const resendBtn = document.getElementById('fpResendOtpBtn');
+            resendBtn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: fpState.email })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'ส่งรหัสใหม่ไม่สำเร็จ');
+                clearOtpInputs();
+                showFpAlert('ส่งรหัส OTP ใหม่ไปยังอีเมลของคุณแล้ว', 'success');
+                startFpCooldown(data.cooldown_seconds || 60);
+                getOtpInputs()[0]?.focus();
+            } catch (err) {
+                showFpAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
+                resendBtn.disabled = false;
+            }
+        }
+
+        async function handleForgotVerifyOtp(event) {
+            event.preventDefault();
+            hideFpAlert();
+            const otp = getOtpValue();
+            if (otp.length !== 6) {
+                showFpAlert('กรุณากรอกรหัส OTP ตัวเลขให้ครบทั้ง 6 หลัก');
+                return;
+            }
+            const btn = document.getElementById('fpVerifyOtpBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/verify-reset-otp`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: fpState.email, otp })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'รหัส OTP ไม่ถูกต้อง');
+                fpState.otp = otp;
+                setForgotPasswordStep(3);
+                showFpAlert('ยืนยันรหัส OTP สำเร็จ กรุณาตั้งรหัสผ่านใหม่', 'success');
+            } catch (err) {
+                showFpAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function handleForgotResetSubmit(event) {
+            event.preventDefault();
+            hideFpAlert();
+            const new_password = document.getElementById('fpNewPassword').value;
+            const confirmPw = document.getElementById('fpConfirmPassword').value;
+            if (new_password.length < 4) {
+                showFpAlert('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
+                return;
+            }
+            if (new_password !== confirmPw) {
+                showFpAlert('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน');
+                return;
+            }
+            const btn = document.getElementById('fpResetSubmitBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email: fpState.email, otp: fpState.otp, new_password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'รีเซ็ตรหัสผ่านไม่สำเร็จ');
+                const targetEmail = fpState.email;
+                closeForgotPasswordModal();
+                switchAuthTab('login');
+                const loginInput = document.getElementById('loginUsername');
+                if (loginInput && targetEmail) loginInput.value = targetEmail;
+                document.getElementById('loginPassword')?.focus();
+                showAuthAlert('รีเซ็ตรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่', 'success');
+                showToast('รีเซ็ตรหัสผ่านสำเร็จ!', 'success');
+            } catch (err) {
+                showFpAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
 
         async function loadAuthProviders() {
             try {
@@ -4551,6 +5516,39 @@
             });
         }
 
+        function openCreatorsModal() {
+            document.getElementById('creatorsModal')?.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeCreatorsModal() {
+            document.getElementById('creatorsModal')?.classList.add('hidden');
+        }
+
+        async function handleGuestAuthClick() {
+            hideAuthAlert();
+            const btn = document.getElementById('btnAuthGuest');
+            if (btn) btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/guest`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'ไม่สามารถเข้าใช้งานด่วนได้');
+                completeAuthentication(
+                    data.token,
+                    data.user,
+                    'เข้าใช้งานด่วน (โหมดทดลองโดยไม่ลงทะเบียน) เรียบร้อยแล้ว',
+                    false
+                );
+            } catch (err) {
+                showAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
+            } finally {
+                if (btn) btn.disabled = false;
+            }
+        }
+
         function closeOAuthSetupModal() {
             document.getElementById('oauthSetupModal').classList.add('hidden');
         }
@@ -4564,11 +5562,13 @@
             const guideBox = document.getElementById('oauthEnvGuideBox');
             const guideHeading = document.getElementById('oauthEnvGuideHeading');
             const guideBody = document.getElementById('oauthEnvGuideBody');
+            const fallbackBtn = document.getElementById('oauthFallbackEmailBtn');
             const origin = window.location.origin;
 
             gContainer.classList.add('hidden');
             gContainer.innerHTML = '';
             guideBox.classList.remove('hidden');
+            fallbackBtn?.classList.remove('hidden');
 
             if (provider === 'google') {
                 badge.innerHTML = document.getElementById('btnAuthGoogle').innerHTML;
@@ -4576,6 +5576,7 @@
                 if (liveGoogleBtn) {
                     desc.textContent = 'คลิกปุ่ม Google ด้านล่างเพื่อยืนยันตัวตนและเข้าใช้งาน Bone Detect AI ทันที';
                     guideBox.classList.add('hidden');
+                    fallbackBtn?.classList.add('hidden');
                     gContainer.classList.remove('hidden');
                 } else {
                     desc.textContent = 'ระบบรองรับ Google Sign-In (OAuth 2.0 / OIDC) พร้อมใช้งานแล้ว เหลือเพียงตั้งค่า Client ID (ฟรีจาก Google Cloud Console)';
@@ -4844,23 +5845,117 @@
             }
         }
 
+        const GUEST_HISTORY_KEY = 'bone_detect_guest_history_v1';
+
+        function isGuestUser(user = state.currentUser) {
+            return Boolean(user?.is_guest || (typeof state.token === 'string' && state.token.startsWith('guest.')));
+        }
+
+        function loadGuestHistoryRecords() {
+            try {
+                const raw = sessionStorage.getItem(GUEST_HISTORY_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveGuestHistoryRecords(records) {
+            try {
+                sessionStorage.setItem(GUEST_HISTORY_KEY, JSON.stringify(Array.isArray(records) ? records.slice(0, 20) : []));
+                return true;
+            } catch {
+                showToast('พื้นที่จัดเก็บชั่วคราวในเบราว์เซอร์เต็ม กรุณาลบประวัติเก่าบางรายการ', 'error');
+                return false;
+            }
+        }
+
+        function upsertGuestHistoryRecord(record) {
+            if (!record) return null;
+            const list = loadGuestHistoryRecords();
+            const existingId = Number(record.id) || 0;
+            const recId = existingId > 0 ? existingId : (Date.now() % 1000000000);
+            const normalized = {
+                ...record,
+                id: recId,
+                created_at: record.created_at || new Date().toISOString(),
+                is_guest_record: true,
+            };
+            const idx = list.findIndex(r => Number(r.id) === recId);
+            if (idx >= 0) {
+                list[idx] = normalized;
+            } else {
+                list.unshift(normalized);
+            }
+            if (!saveGuestHistoryRecords(list)) return null;
+            return normalized;
+        }
+
+        function deleteGuestHistoryRecord(recordId) {
+            const list = loadGuestHistoryRecords().filter(r => Number(r.id) !== Number(recordId));
+            saveGuestHistoryRecords(list);
+        }
+
+        function applyGuestModeChrome(guest) {
+            const desktopHideIds = ['navFriendsBtn', 'navProfileBtn', 'navAdminBtn'];
+            const mobileHideIds = ['mobileNavFriendsBtn', 'mobileNavProfileBtn', 'mobileNavAdminBtn'];
+            const headerSettingsBtn = document.getElementById('headerSettingsBtn');
+            const mobileSettingsBtn = document.getElementById('mobileNavSettingsBtn');
+            const userPill = document.getElementById('headerUserPill');
+            const tileFriends = document.getElementById('homeTileFriends');
+            const tileProfile = document.getElementById('homeTileProfile');
+            const tilesGrid = document.getElementById('homeQuickTilesGrid');
+            const showAdmin = !guest && isStaffRole(state.currentUser?.role);
+
+            desktopHideIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === 'navAdminBtn') el.classList.toggle('hidden', !showAdmin);
+                else el.classList.toggle('hidden', guest);
+            });
+            mobileHideIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === 'mobileNavAdminBtn') el.classList.toggle('hidden', !showAdmin);
+                else el.classList.toggle('hidden', guest);
+            });
+            if (headerSettingsBtn) {
+                headerSettingsBtn.classList.toggle('hidden', guest);
+                headerSettingsBtn.classList.toggle('sm:inline-flex', !guest);
+            }
+            if (mobileSettingsBtn) {
+                mobileSettingsBtn.classList.toggle('hidden', guest);
+                mobileSettingsBtn.classList.toggle('sm:hidden', !guest);
+            }
+            if (userPill) {
+                userPill.classList.toggle('pointer-events-none', guest);
+                userPill.classList.toggle('cursor-default', guest);
+                userPill.classList.toggle('cursor-pointer', !guest);
+                userPill.title = guest
+                    ? 'โหมดใช้งานด่วน (ไม่บันทึกข้อมูลบัญชี)'
+                    : 'คลิกเพื่อปรับแต่งโปรไฟล์ส่วนตัว';
+            }
+            if (tileFriends) tileFriends.classList.toggle('hidden', guest);
+            if (tileProfile) tileProfile.classList.toggle('hidden', guest);
+            if (tilesGrid) {
+                tilesGrid.classList.toggle('lg:grid-cols-2', guest);
+                tilesGrid.classList.toggle('lg:grid-cols-4', !guest);
+            }
+            if (guest) {
+                document.getElementById('shareLatestScanBtn')?.classList.add('hidden');
+            }
+        }
+
         function completeAuthentication(token, user, toastMessage, showGuide = false) {
             state.token = token;
             state.currentUser = user;
             safeStorageSet(AUTH_TOKEN_KEY, token);
+            const guest = isGuestUser(user);
             syncAuthToFdrFrame();
 
             syncHeaderUserProfile(user);
-            const navAdminBtn = document.getElementById('navAdminBtn');
-            const mobileNavAdminBtn = document.getElementById('mobileNavAdminBtn');
-
-            if (isStaffRole(user.role)) {
-                navAdminBtn.classList.remove('hidden');
-                mobileNavAdminBtn.classList.remove('hidden');
-            } else {
-                navAdminBtn.classList.add('hidden');
-                mobileNavAdminBtn.classList.add('hidden');
-            }
+            applyGuestModeChrome(guest);
             switchAppView('home');
 
             document.getElementById('authScreen').classList.add('hidden');
@@ -4871,8 +5966,12 @@
 
             resizeAndRenderCanvas();
             checkServerHealth();
-            refreshFriendsSummaryBadge();
-            startPresenceHeartbeat();
+            if (!guest) {
+                refreshFriendsSummaryBadge();
+                startPresenceHeartbeat();
+            } else {
+                stopPresenceHeartbeat();
+            }
             if (toastMessage) {
                 showToast(toastMessage, 'success');
             }
@@ -4927,6 +6026,8 @@
             stopChatPolling();
             state.revealedPasswords.clear();
             safeStorageRemove(AUTH_TOKEN_KEY);
+            safeStorageRemove(GUEST_HISTORY_KEY);
+            applyGuestModeChrome(false);
             document.getElementById('userGuideModal').classList.add('hidden');
             document.getElementById('shareLatestScanBtn')?.classList.add('hidden');
 
@@ -4939,6 +6040,10 @@
         }
 
         function switchAppView(view) {
+            const guest = isGuestUser();
+            if (guest && !['home', 'workspace', 'history'].includes(view)) {
+                view = 'home';
+            }
             if (view === 'admin' && !isStaffRole(state.currentUser?.role)) {
                 view = 'home';
             }
@@ -5009,16 +6114,18 @@
                 profile: document.getElementById('mobileNavProfileBtn'),
                 admin: document.getElementById('mobileNavAdminBtn')
             };
-            const canSeeAdmin = isStaffRole(state.currentUser?.role);
+            const canSeeAdmin = !guest && isStaffRole(state.currentUser?.role);
             Object.entries(navBtns).forEach(([key, btn]) => {
                 if (!btn) return;
                 btn.classList.toggle('nav-pill-active', key === view);
                 if (key === 'admin') btn.classList.toggle('hidden', !canSeeAdmin);
+                else if (key === 'friends' || key === 'profile') btn.classList.toggle('hidden', guest);
             });
             Object.entries(mobileNavBtns).forEach(([key, btn]) => {
                 if (!btn) return;
                 btn.classList.toggle('nav-pill-active', key === view);
                 if (key === 'admin') btn.classList.toggle('hidden', !canSeeAdmin);
+                else if (key === 'friends' || key === 'profile') btn.classList.toggle('hidden', guest);
             });
 
             if (view !== 'workspace' && state.isFullscreenViewer) {
@@ -6543,6 +7650,13 @@
 
         async function deleteMyHistoryRecord(recordId) {
             if (!confirm('ยืนยันการลบประวัติผลตรวจนี้หรือไม่?')) return;
+            if (isGuestUser()) {
+                deleteGuestHistoryRecord(recordId);
+                state.lastHistoryFingerprint = '';
+                showToast('ลบประวัติชั่วคราวเรียบร้อยแล้ว', 'info');
+                loadMyHistory();
+                return;
+            }
             try {
                 const res = await fetch(`${API_BASE_URL}/history/${recordId}`, {
                     method: 'DELETE',
@@ -6587,7 +7701,7 @@
                             พบ ${totalDetections} จุด${hasFracture ? ` (สูงสุด ${maxPct}%)` : ''}
                         </span>
                         ${!canDelete ? `<button type="button" class="rec-edit-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-medical-600 hover:bg-medical-700 text-white text-xs font-bold shadow-2xs transition-colors" title="เปิดซี่รี่นี้ใน Viewer Console เพื่อแก้ไขผลตรวจ"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>เปิดแก้ไขผลตรวจ</span></button>` : ''}
-                        ${!canDelete ? `<button type="button" class="rec-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors" title="แชร์ผลตรวจนี้ให้เพื่อน"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>แชร์</span></button>` : ''}
+                        ${!canDelete && !isGuestUser() ? `<button type="button" class="rec-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors" title="แชร์ผลตรวจนี้ให้เพื่อน"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>แชร์</span></button>` : ''}
                         ${!canDelete ? `<button type="button" class="rec-my-delete-btn p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200" title="ลบรายการนี้"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                         ${canDelete ? `<button type="button" class="rec-delete-btn p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200" title="ลบรายการนี้"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                     </div>
@@ -6702,6 +7816,25 @@
         async function loadMyHistory(silent = false) {
             const container = document.getElementById('myHistoryList');
             if (!container) return;
+            if (isGuestUser()) {
+                const records = loadGuestHistoryRecords();
+                state.historyLoaded = true;
+                state.lastHistoryFingerprint = records.map(r => `${r.id}:${r.created_at || ''}`).join('|');
+                if (records.length === 0) {
+                    container.innerHTML = `
+                        <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                            <p class="text-sm font-semibold text-slate-700">ยังไม่มีประวัติการวิเคราะห์ในเซสชันนี้</p>
+                            <p class="text-xs text-slate-500 mt-1">ในโหมดใช้งานด่วน ระบบจะไม่บันทึกข้อมูลผู้ใช้งานลงฐานข้อมูล (ประวัติที่กด “บันทึกผลตรวจ” จะแสดงชั่วคราวจนกว่าจะออกจากระบบหรือปิดหน้าต่างนี้)</p>
+                        </div>
+                    `;
+                    return;
+                }
+                const frag = document.createDocumentFragment();
+                records.forEach(rec => frag.appendChild(buildScanRecordCard(rec, false)));
+                container.replaceChildren(frag);
+                lucide.createIcons();
+                return;
+            }
             let skelCtx = null;
             if (!silent || !state.historyLoaded || container.children.length === 0) {
                 skelCtx = showPulseSkeleton(
@@ -8601,6 +9734,19 @@
             const data = event.data || {};
             if (data.type === 'fdr-fullscreen') {
                 setFdrEmbedFullscreen(Boolean(data.active), false);
+            } else if (data.type === 'fdr-guest-save-record' && data.record) {
+                const saved = upsertGuestHistoryRecord(data.record);
+                state.lastHistoryFingerprint = '';
+                if (saved) {
+                    state.latestRecordId = saved.id;
+                    const frame = document.getElementById('fdrConsoleFrame');
+                    try {
+                        frame?.contentWindow?.postMessage(
+                            { type: 'fdr-guest-save-ack', recordId: saved.id, record: saved },
+                            window.location.origin
+                        );
+                    } catch { /* ignore */ }
+                }
             } else if (data.type === 'fdr-scan-saved' && data.recordId) {
                 state.latestRecordId = data.recordId;
                 state.lastHistoryFingerprint = '';
@@ -8691,7 +9837,10 @@
         function syncAuthToFdrFrame() {
             const frame = document.getElementById('fdrConsoleFrame');
             try {
-                frame?.contentWindow?.postMessage({ type: 'fdr-auth-sync', token: state.token || '' }, window.location.origin);
+                frame?.contentWindow?.postMessage(
+                    { type: 'fdr-auth-sync', token: state.token || '', isGuest: isGuestUser() },
+                    window.location.origin
+                );
             } catch { /* ignore */ }
         }
 

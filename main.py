@@ -12,12 +12,16 @@ import os
 import queue
 import re
 import secrets
+import smtplib
 import sqlite3
+import ssl
 import time
 import urllib.parse
 import urllib.request
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
+from email.utils import formataddr
 from pathlib import Path
 from typing import Any
 
@@ -40,6 +44,29 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("yolo26-api")
 
 BASE_DIR = Path(__file__).resolve().parent
+
+
+def _load_local_dotenv() -> None:
+    """Zero-dependency loader for optional local .env file (never overrides existing env vars)."""
+    env_file = BASE_DIR / ".env"
+    if not env_file.is_file():
+        return
+    try:
+        for raw_line in env_file.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, val = line.split("=", 1)
+            key = key.strip()
+            val = val.strip().strip('"').strip("'")
+            if key and key not in os.environ:
+                os.environ[key] = val
+    except OSError as exc:
+        logger.warning("Could not read .env file: %s", exc)
+
+
+_load_local_dotenv()
+
 DEFAULT_MODEL_CANDIDATES = ("best.onnx", "best (1).onnx", "best.pt", "best (1).pt")
 DEFAULT_CLASS_NAMES: dict[int, str] = {
     0: "elbow positive",
@@ -89,13 +116,84 @@ ROLE_RANKS: dict[str, int] = {"user": 1, "co_admin": 2, "admin": 3}
 VALID_ROLES: set[str] = set(ROLE_RANKS.keys())
 ONLINE_WINDOW_SECONDS = 45
 
-# OAuth / Social Login Provider Configuration (Set in Render or Local Environment)
+# OAuth / Social Login & Gmail SMTP OTP Configuration (Set in Render or Local .env)
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
 APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID", "").strip()
 APPLE_REDIRECT_URI = os.getenv("APPLE_REDIRECT_URI", "").strip()
 _APPLE_JWKS_CACHE: dict[str, Any] = {"keys": [], "fetched_at": 0.0}
 _EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
 _SHA256_DER_PREFIX = bytes.fromhex("3031300d060960864801650304020105000420")
+
+OTP_EXPIRE_SECONDS = 600  # 10 minutes
+OTP_COOLDOWN_SECONDS = 60  # 1 minute between resend requests
+OTP_MAX_ATTEMPTS = 5
+OTP_DIGITS = 6
+_OTP_PEPPER = os.getenv("OTP_SECRET", "").strip() or "bone-detect-ai-otp-v1"
+_GUEST_TOKEN_SECRET = os.getenv("GUEST_TOKEN_SECRET", "").strip() or _OTP_PEPPER
+GUEST_TOKEN_TTL_SECONDS = 43200  # 12 hours (stateless, zero DB writes)
+
+
+def _create_guest_token() -> str:
+    exp = int(time.time()) + GUEST_TOKEN_TTL_SECONDS
+    payload = f"guest.{exp}"
+    sig = hmac.new(_GUEST_TOKEN_SECRET.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+    return f"{payload}.{sig}"
+
+
+def _is_valid_guest_token(token: str) -> bool:
+    if not token or not token.startswith("guest."):
+        return False
+    parts = token.split(".")
+    if len(parts) != 3 or parts[0] != "guest" or not parts[1].isdigit():
+        return False
+    exp = int(parts[1])
+    if exp <= int(time.time()):
+        return False
+    payload = f"guest.{parts[1]}"
+    expected = hmac.new(_GUEST_TOKEN_SECRET.encode("utf-8"), payload.encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+    return hmac.compare_digest(parts[2], expected)
+
+
+def _build_guest_user_dict() -> dict[str, Any]:
+    now = _utc_now_iso()
+    return {
+        "id": 0,
+        "account_code": "GUEST",
+        "username": "guest",
+        "role": "user",
+        "is_active": True,
+        "created_at": now,
+        "full_name": "ผู้ใช้งานด่วน (Guest)",
+        "gender": "",
+        "birth_date": "",
+        "phone": "",
+        "email": "",
+        "organization": "",
+        "position": "",
+        "bio": "",
+        "avatar_data_url": "",
+        "last_seen_at": now,
+        "auth_provider": "guest",
+        "is_guest": True,
+    }
+
+
+def _get_smtp_config() -> dict[str, Any]:
+    host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip() or "smtp.gmail.com"
+    port_raw = os.getenv("SMTP_PORT", "465").strip()
+    port = int(port_raw) if port_raw.isdigit() else 465
+    user = os.getenv("SMTP_USER", "").strip()
+    # Gmail App Passwords are displayed with spaces (xxxx xxxx xxxx xxxx); strip them automatically.
+    password = re.sub(r"\s+", "", os.getenv("SMTP_APP_PASSWORD", ""))
+    from_name = os.getenv("SMTP_FROM_NAME", "Bone Detect AI").strip() or "Bone Detect AI"
+    return {
+        "host": host,
+        "port": port,
+        "user": user,
+        "password": password,
+        "from_name": from_name,
+        "configured": bool(user and password),
+    }
 
 
 def _utc_now_iso() -> str:
@@ -571,6 +669,20 @@ def init_database() -> None:
         """,
         "CREATE INDEX IF NOT EXISTS idx_messages_pair ON messages(sender_id, receiver_id, id)",
         "CREATE INDEX IF NOT EXISTS idx_messages_receiver_unread ON messages(receiver_id, is_read)",
+        f"""
+        CREATE TABLE IF NOT EXISTS password_reset_otps (
+            id {pk_def},
+            user_id INTEGER NOT NULL,
+            email TEXT NOT NULL,
+            otp_hash TEXT NOT NULL,
+            attempts INTEGER NOT NULL DEFAULT 0,
+            expires_at TEXT NOT NULL,
+            used INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS idx_reset_otps_email ON password_reset_otps(email, used, id)",
     )
 
     with get_db_connection() as conn:
@@ -616,6 +728,19 @@ def init_database() -> None:
         conn.execute(
             "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_account_code ON users(account_code) WHERE account_code != ''"
         )
+        dup_emails = conn.execute(
+            """
+            SELECT LOWER(email) AS em, COUNT(*) AS cnt
+            FROM users
+            WHERE email != ''
+            GROUP BY LOWER(email)
+            HAVING COUNT(*) > 1
+            """
+        ).fetchall()
+        if not dup_emails:
+            conn.execute(
+                "CREATE UNIQUE INDEX IF NOT EXISTS idx_users_email_unique ON users(LOWER(email)) WHERE email != ''"
+            )
 
         existing_admin = conn.execute(
             "SELECT id FROM users WHERE LOWER(username) = LOWER(?)",
@@ -685,6 +810,7 @@ USER_SELECT_COLS = """
 
 
 def _row_to_user_public(row: sqlite3.Row | dict[str, Any]) -> UserPublic:
+    is_guest = bool(row.get("is_guest", False)) if isinstance(row, dict) else False
     return UserPublic(
         id=row["id"],
         account_code=row["account_code"] or "",
@@ -702,6 +828,7 @@ def _row_to_user_public(row: sqlite3.Row | dict[str, Any]) -> UserPublic:
         bio=row["bio"] or "",
         avatar_data_url=row["avatar_data_url"] or "",
         last_seen_at=row["last_seen_at"] or "",
+        is_guest=is_guest,
     )
 
 
@@ -710,6 +837,8 @@ def get_optional_user(authorization: str | None = Header(default=None)) -> dict[
     token = _extract_bearer_token(authorization)
     if not token:
         return None
+    if token.startswith("guest."):
+        return _build_guest_user_dict() if _is_valid_guest_token(token) else None
     with get_db_connection() as conn:
         row = conn.execute(
             f"""
@@ -728,14 +857,25 @@ def get_optional_user(authorization: str | None = Header(default=None)) -> dict[
         conn.commit()
     user_dict = dict(row)
     user_dict["last_seen_at"] = now
+    user_dict["is_guest"] = False
     return user_dict
 
 
 def require_user(authorization: str | None = Header(default=None)) -> dict[str, Any]:
-    """Require a valid, active authenticated user."""
+    """Require a valid, active authenticated user (including stateless guest)."""
     user = get_optional_user(authorization)
     if user is None:
         raise HTTPException(status_code=401, detail="กรุณาเข้าสู่ระบบก่อนใช้งาน")
+    return user
+
+
+def require_registered_user(user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+    """Require a real persisted account (blocks stateless quick-mode guests)."""
+    if user.get("is_guest"):
+        raise HTTPException(
+            status_code=403,
+            detail="โหมดใช้งานด่วนไม่รองรับฟีเจอร์นี้ กรุณาเข้าสู่ระบบด้วยบัญชีสมาชิก",
+        )
     return user
 
 
@@ -797,6 +937,21 @@ class EmailRegisterRequest(BaseModel):
     full_name: str = Field(default="", max_length=120)
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=120)
+
+
+class VerifyResetOtpRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=120)
+    otp: str = Field(..., min_length=6, max_length=6)
+
+
+class ResetPasswordRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=120)
+    otp: str = Field(..., min_length=6, max_length=6)
+    new_password: str = Field(..., min_length=4, max_length=128)
+
+
 class GoogleAuthRequest(BaseModel):
     id_token: str = Field(..., min_length=20)
 
@@ -823,6 +978,7 @@ class UserPublic(BaseModel):
     bio: str = ""
     avatar_data_url: str = ""
     last_seen_at: str = ""
+    is_guest: bool = False
 
 
 class ProfileUpdate(BaseModel):
@@ -1010,7 +1166,7 @@ async def serve_frontend() -> FileResponse:
     index_path = BASE_DIR / "index.html"
     if not index_path.is_file():
         raise HTTPException(status_code=404, detail="index.html not found.")
-    return FileResponse(index_path)
+    return FileResponse(index_path, headers={"Cache-Control": "no-cache, must-revalidate"})
 
 
 @app.get("/fujifilm", include_in_schema=False)
@@ -1019,7 +1175,7 @@ async def serve_fujifilm_viewer() -> FileResponse:
     viewer_path = BASE_DIR / "fujifilm_viewer.html"
     if not viewer_path.is_file():
         raise HTTPException(status_code=404, detail="fujifilm_viewer.html not found.")
-    return FileResponse(viewer_path)
+    return FileResponse(viewer_path, headers={"Cache-Control": "no-cache, must-revalidate"})
 
 
 @app.get("/health")
@@ -1080,7 +1236,7 @@ async def predict(
     )
 
     record_id: int | None = None
-    if current_user is not None and save_history:
+    if current_user is not None and not current_user.get("is_guest") and save_history:
         max_conf = max((d.confidence for d in detections), default=0.0)
         preds_json = json.dumps([d.model_dump() for d in detections], ensure_ascii=False)
         with get_db_connection() as conn:
@@ -1123,6 +1279,176 @@ async def predict(
 
 def _is_valid_email(email: str) -> bool:
     return bool(_EMAIL_RE.match(email.strip()))
+
+
+def _mask_email(email: str) -> str:
+    clean = email.strip()
+    if "@" not in clean:
+        return clean
+    local, domain = clean.split("@", 1)
+    if len(local) <= 2:
+        masked_local = local[0] + "*" * max(1, len(local) - 1)
+    else:
+        masked_local = local[:2] + "*" * min(5, max(2, len(local) - 2)) + local[-1]
+    return f"{masked_local}@{domain}"
+
+
+def _hash_otp(email: str, otp: str) -> str:
+    payload = f"{_OTP_PEPPER}:{email.strip().lower()}:{otp.strip()}".encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _parse_iso_utc(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(value)
+        return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+
+
+def _send_otp_email_smtp(to_email: str, otp_code: str, display_name: str = "") -> None:
+    """Send a branded 6-digit password reset OTP email via Gmail SMTP (SSL 465 or STARTTLS 587)."""
+    cfg = _get_smtp_config()
+    if not cfg["configured"]:
+        raise HTTPException(
+            status_code=503,
+            detail="ระบบยังไม่ได้ตั้งค่า Gmail SMTP (SMTP_USER และ SMTP_APP_PASSWORD) สำหรับส่งรหัส OTP ทางอีเมล",
+        )
+
+    expire_minutes = OTP_EXPIRE_SECONDS // 60
+    greeting_name = display_name.strip() or to_email
+    msg = EmailMessage()
+    msg["Subject"] = f"[{otp_code}] รหัส OTP สำหรับรีเซ็ตรหัสผ่าน Bone Detect AI"
+    msg["From"] = formataddr((cfg["from_name"], cfg["user"]))
+    msg["To"] = to_email
+
+    text_body = (
+        f"สวัสดีคุณ {greeting_name}\n\n"
+        f"รหัส OTP สำหรับรีเซ็ตรหัสผ่านบัญชี Bone Detect AI ของคุณคือ:\n\n"
+        f"    {otp_code}\n\n"
+        f"รหัสนี้จะหมดอายุภายใน {expire_minutes} นาที\n"
+        f"หากคุณไม่ได้เป็นผู้ส่งคำขอนี้ กรุณาละเว้นอีเมลฉบับนี้\n\n"
+        f"— Bone Detect AI Team"
+    )
+    html_body = f"""\
+<!DOCTYPE html>
+<html lang="th">
+<body style="margin:0;padding:24px;background-color:#F6F6F4;font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#1A1A1A;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #E6E4DC;border-radius:24px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,0.06);">
+    <tr>
+      <td style="padding:28px 28px 18px;text-align:center;background:#000000;">
+        <div style="display:inline-block;padding:6px 14px;border-radius:999px;background:#FFD85E;color:#000000;font-size:12px;font-weight:800;letter-spacing:0.5px;">BONE DETECT AI</div>
+        <h1 style="margin:14px 0 0;font-size:20px;font-weight:800;color:#FFFFFF;">รหัส OTP รีเซ็ตรหัสผ่าน</h1>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:28px;">
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#303030;">สวัสดีคุณ <strong>{greeting_name}</strong></p>
+        <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#52524E;">ระบบได้รับคำขอรีเซ็ตรหัสผ่านสำหรับบัญชีที่ผูกกับอีเมลนี้ กรุณานำรหัส OTP 6 หลักด้านล่างไปกรอกในหน้าเว็บไซต์:</p>
+        <div style="margin:0 auto 22px;padding:18px 20px;background:#FBEDB9;border:2px solid #FFD85E;border-radius:16px;text-align:center;">
+          <span style="font-family:'Courier New',monospace;font-size:34px;font-weight:900;letter-spacing:10px;color:#000000;">{otp_code}</span>
+        </div>
+        <p style="margin:0 0 8px;font-size:13px;color:#52524E;">• รหัสนี้มีอายุการใช้งาน <strong>{expire_minutes} นาที</strong> และใช้ได้เพียง 1 ครั้ง</p>
+        <p style="margin:0;font-size:12px;color:#75746E;">หากคุณไม่ได้เป็นผู้ส่งคำขอรีเซ็ตรหัสผ่าน สามารถละเว้นอีเมลฉบับนี้ได้ทันที</p>
+      </td>
+    </tr>
+    <tr>
+      <td style="padding:14px 28px;background:#F6F6F4;border-top:1px solid #ECEAE2;text-align:center;font-size:11px;color:#75746E;">
+        Bone Detect AI • Digital Radiography Fracture Detection
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+"""
+    msg.set_content(text_body)
+    msg.add_alternative(html_body, subtype="html")
+
+    ssl_ctx = ssl.create_default_context()
+    try:
+        if cfg["port"] == 465:
+            with smtplib.SMTP_SSL(cfg["host"], cfg["port"], timeout=15, context=ssl_ctx) as server:
+                server.login(cfg["user"], cfg["password"])
+                server.send_message(msg)
+        else:
+            with smtplib.SMTP(cfg["host"], cfg["port"], timeout=15) as server:
+                server.ehlo()
+                server.starttls(context=ssl_ctx)
+                server.ehlo()
+                server.login(cfg["user"], cfg["password"])
+                server.send_message(msg)
+    except smtplib.SMTPAuthenticationError as exc:
+        logger.error("SMTP authentication failed for %s: %s", cfg["user"], exc)
+        raise HTTPException(
+            status_code=502,
+            detail="ยืนยันตัวตนกับ Gmail SMTP ไม่สำเร็จ กรุณาตรวจสอบ SMTP_USER และ App Password 16 หลัก",
+        ) from exc
+    except Exception as exc:
+        logger.error("Failed to send OTP email to %s: %s", to_email, exc)
+        raise HTTPException(
+            status_code=502,
+            detail="ไม่สามารถส่งอีเมล OTP ได้ในขณะนี้ กรุณาตรวจสอบการตั้งค่า SMTP และลองใหม่อีกครั้ง",
+        ) from exc
+
+
+def _validate_active_reset_otp(conn: Any, email: str, otp: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    clean_email = email.strip().lower()
+    clean_otp = re.sub(r"\D", "", otp)
+    if len(clean_otp) != OTP_DIGITS:
+        raise HTTPException(status_code=400, detail="กรุณากรอกรหัส OTP ตัวเลขให้ครบ 6 หลัก")
+
+    otp_row = conn.execute(
+        """
+        SELECT id, user_id, email, otp_hash, attempts, expires_at, used, created_at
+        FROM password_reset_otps
+        WHERE LOWER(email) = LOWER(?) AND used = 0
+        ORDER BY id DESC
+        LIMIT 1
+        """,
+        (clean_email,),
+    ).fetchone()
+    if otp_row is None:
+        raise HTTPException(status_code=400, detail="ไม่พบรหัส OTP ที่ใช้งานได้ กรุณาขอรหัส OTP ใหม่")
+
+    expires_dt = _parse_iso_utc(otp_row["expires_at"])
+    if expires_dt is None or datetime.now(timezone.utc) > expires_dt:
+        conn.execute("UPDATE password_reset_otps SET used = 1 WHERE id = ?", (otp_row["id"],))
+        conn.commit()
+        raise HTTPException(status_code=400, detail="รหัส OTP หมดอายุแล้ว กรุณากดส่งรหัสใหม่อีกครั้ง")
+
+    if int(otp_row["attempts"] or 0) >= OTP_MAX_ATTEMPTS:
+        conn.execute("UPDATE password_reset_otps SET used = 1 WHERE id = ?", (otp_row["id"],))
+        conn.commit()
+        raise HTTPException(status_code=429, detail="กรอกรหัส OTP ผิดเกินจำนวนที่กำหนด กรุณาขอรหัส OTP ใหม่")
+
+    expected_hash = _hash_otp(clean_email, clean_otp)
+    if not hmac.compare_digest(str(otp_row["otp_hash"]), expected_hash):
+        new_attempts = int(otp_row["attempts"] or 0) + 1
+        if new_attempts >= OTP_MAX_ATTEMPTS:
+            conn.execute(
+                "UPDATE password_reset_otps SET attempts = ?, used = 1 WHERE id = ?",
+                (new_attempts, otp_row["id"]),
+            )
+            conn.commit()
+            raise HTTPException(status_code=429, detail="กรอกรหัส OTP ผิดครบ 5 ครั้งแล้ว กรุณาขอรหัส OTP ใหม่")
+        conn.execute(
+            "UPDATE password_reset_otps SET attempts = ? WHERE id = ?",
+            (new_attempts, otp_row["id"]),
+        )
+        conn.commit()
+        remaining = OTP_MAX_ATTEMPTS - new_attempts
+        raise HTTPException(status_code=400, detail=f"รหัส OTP ไม่ถูกต้อง (เหลือโอกาสกรอกอีก {remaining} ครั้ง)")
+
+    user_row = conn.execute(
+        f"SELECT {USER_SELECT_COLS} FROM users u WHERE u.id = ?",
+        (otp_row["user_id"],),
+    ).fetchone()
+    if user_row is None or not bool(user_row["is_active"]):
+        raise HTTPException(status_code=404, detail="ไม่พบบัญชีผู้ใช้งาน หรือบัญชีถูกระงับ")
+
+    return dict(otp_row), dict(user_row)
 
 
 def _generate_unique_username_from_email(conn: Any, email: str, fallback: str = "user") -> str:
@@ -1321,8 +1647,13 @@ def _find_or_create_oauth_user(
 # ==================== AUTHENTICATION ENDPOINTS ====================
 @app.get("/auth/providers")
 async def get_auth_providers() -> dict[str, Any]:
+    smtp_cfg = _get_smtp_config()
     return {
         "email": True,
+        "registration_mode": "email",
+        "smtp_configured": smtp_cfg["configured"],
+        "otp_expire_minutes": OTP_EXPIRE_SECONDS // 60,
+        "otp_cooldown_seconds": OTP_COOLDOWN_SECONDS,
         "google": bool(GOOGLE_CLIENT_ID),
         "google_client_id": GOOGLE_CLIENT_ID,
         "apple": bool(APPLE_CLIENT_ID),
@@ -1333,51 +1664,14 @@ async def get_auth_providers() -> dict[str, Any]:
 
 @app.post("/auth/register", response_model=AuthResponse)
 async def register(payload: AuthRequest) -> AuthResponse:
-    username = payload.username.strip()
-    if len(username) < 3 or any(ch.isspace() for ch in username):
-        raise HTTPException(status_code=400, detail="ชื่อผู้ใช้งานต้องมีอย่างน้อย 3 ตัวอักษรและไม่มีช่องว่าง")
-
-    with get_db_connection() as conn:
-        settings = get_system_settings(conn)
-        if not settings["allow_registration"]:
-            raise HTTPException(status_code=403, detail="ขณะนี้ผู้ดูแลระบบปิดการลงทะเบียนสมาชิกใหม่ชั่วคราว")
-
-        existing = conn.execute(
-            "SELECT id FROM users WHERE LOWER(username) = LOWER(?)",
-            (username,),
-        ).fetchone()
-        if existing is not None:
-            raise HTTPException(status_code=409, detail=f"ชื่อผู้ใช้งาน '{username}' ถูกใช้งานแล้ว")
-
-        now = _utc_now_iso()
-        account_code = _generate_unique_account_code(conn)
-        user_id = insert_returning_id(
-            conn,
-            """
-            INSERT INTO users (account_code, username, password, role, is_active, created_at, last_seen_at)
-            VALUES (?, ?, ?, 'user', 1, ?, ?)
-            """,
-            (account_code, username, payload.password, now, now),
+    """Email-only registration endpoint (accepts an email address in the username field for compatibility)."""
+    email = payload.username.strip().lower()
+    if not _is_valid_email(email):
+        raise HTTPException(
+            status_code=400,
+            detail="ระบบเปลี่ยนเป็นการลงทะเบียนด้วยอีเมลเท่านั้น กรุณากรอกอีเมลที่ถูกต้อง (เช่น name@example.com)",
         )
-        token = secrets.token_urlsafe(32)
-        conn.execute(
-            "INSERT INTO sessions (token, user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)",
-            (token, user_id, now, now),
-        )
-        conn.commit()
-
-    return AuthResponse(
-        token=token,
-        user=UserPublic(
-            id=user_id,
-            account_code=account_code,
-            username=username,
-            role="user",
-            is_active=True,
-            created_at=now,
-            last_seen_at=now,
-        ),
-    )
+    return await register_with_email(EmailRegisterRequest(email=email, password=payload.password, full_name=""))
 
 
 @app.post("/auth/login", response_model=AuthResponse)
@@ -1475,10 +1769,140 @@ async def auth_apple(payload: AppleAuthRequest) -> AuthResponse:
         )
 
 
+@app.post("/auth/forgot-password")
+async def forgot_password_send_otp(payload: ForgotPasswordRequest) -> dict[str, Any]:
+    email = payload.email.strip().lower()
+    if not _is_valid_email(email):
+        raise HTTPException(status_code=400, detail="รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง")
+
+    smtp_cfg = _get_smtp_config()
+    if not smtp_cfg["configured"]:
+        raise HTTPException(
+            status_code=503,
+            detail="ระบบยังไม่ได้ตั้งค่า Gmail SMTP (SMTP_USER และ SMTP_APP_PASSWORD) กรุณาตั้งค่าในไฟล์ .env หรือ Environment Variables เพื่อส่งอีเมล OTP จริง",
+        )
+
+    now_dt = datetime.now(timezone.utc)
+    now_iso = now_dt.isoformat()
+    expires_iso = (now_dt + timedelta(seconds=OTP_EXPIRE_SECONDS)).isoformat()
+
+    with get_db_connection() as conn:
+        user_row = conn.execute(
+            f"SELECT {USER_SELECT_COLS} FROM users u WHERE u.email != '' AND LOWER(u.email) = LOWER(?) LIMIT 1",
+            (email,),
+        ).fetchone()
+        if user_row is None:
+            raise HTTPException(status_code=404, detail="ไม่พบบัญชีที่ลงทะเบียนด้วยอีเมลนี้ กรุณาตรวจสอบอีเมลหรือสมัครสมาชิกใหม่")
+        if not bool(user_row["is_active"]):
+            raise HTTPException(status_code=403, detail="บัญชีนี้ถูกระงับการใช้งานโดยผู้ดูแลระบบ")
+
+        last_otp = conn.execute(
+            """
+            SELECT id, created_at
+            FROM password_reset_otps
+            WHERE LOWER(email) = LOWER(?)
+            ORDER BY id DESC
+            LIMIT 1
+            """,
+            (email,),
+        ).fetchone()
+        if last_otp is not None:
+            created_dt = _parse_iso_utc(last_otp["created_at"])
+            if created_dt is not None:
+                elapsed = (now_dt - created_dt).total_seconds()
+                if elapsed < OTP_COOLDOWN_SECONDS:
+                    wait_sec = max(1, int(OTP_COOLDOWN_SECONDS - elapsed))
+                    raise HTTPException(
+                        status_code=429,
+                        detail=f"กรุณารออีก {wait_sec} วินาทีก่อนขอส่งรหัส OTP ใหม่อีกครั้ง",
+                    )
+
+        otp_code = f"{secrets.randbelow(10 ** OTP_DIGITS):0{OTP_DIGITS}d}"
+        otp_hash = _hash_otp(email, otp_code)
+        display_name = str(user_row["full_name"] or user_row["username"] or "")
+
+        # Send email first before invalidating previous OTPs so a transient SMTP failure doesn't break the flow
+        await asyncio.to_thread(_send_otp_email_smtp, email, otp_code, display_name)
+
+        conn.execute(
+            "UPDATE password_reset_otps SET used = 1 WHERE LOWER(email) = LOWER(?) AND used = 0",
+            (email,),
+        )
+        insert_returning_id(
+            conn,
+            """
+            INSERT INTO password_reset_otps (user_id, email, otp_hash, attempts, expires_at, used, created_at)
+            VALUES (?, ?, ?, 0, ?, 0, ?)
+            """,
+            (int(user_row["id"]), email, otp_hash, expires_iso, now_iso),
+        )
+        conn.commit()
+
+    return {
+        "status": "otp_sent",
+        "masked_email": _mask_email(email),
+        "expires_in_seconds": OTP_EXPIRE_SECONDS,
+        "cooldown_seconds": OTP_COOLDOWN_SECONDS,
+        "message": f"ส่งรหัส OTP 6 หลักไปยัง {_mask_email(email)} เรียบร้อยแล้ว",
+    }
+
+
+@app.post("/auth/verify-reset-otp")
+async def verify_reset_otp(payload: VerifyResetOtpRequest) -> dict[str, Any]:
+    email = payload.email.strip().lower()
+    if not _is_valid_email(email):
+        raise HTTPException(status_code=400, detail="รูปแบบอีเมลไม่ถูกต้อง")
+    with get_db_connection() as conn:
+        _validate_active_reset_otp(conn, email, payload.otp)
+    return {
+        "status": "verified",
+        "message": "ยืนยันรหัส OTP สำเร็จ กรุณาตั้งรหัสผ่านใหม่",
+    }
+
+
+@app.post("/auth/reset-password")
+async def reset_password_with_otp(payload: ResetPasswordRequest) -> dict[str, Any]:
+    email = payload.email.strip().lower()
+    if not _is_valid_email(email):
+        raise HTTPException(status_code=400, detail="รูปแบบอีเมลไม่ถูกต้อง")
+    if len(payload.new_password) < 4:
+        raise HTTPException(status_code=400, detail="รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร")
+
+    with get_db_connection() as conn:
+        otp_row, user_row = _validate_active_reset_otp(conn, email, payload.otp)
+        conn.execute(
+            "UPDATE users SET password = ? WHERE id = ?",
+            (payload.new_password, int(user_row["id"])),
+        )
+        conn.execute(
+            "UPDATE password_reset_otps SET used = 1 WHERE LOWER(email) = LOWER(?) AND used = 0",
+            (email,),
+        )
+        # Sign out existing sessions for safety after a password reset
+        conn.execute("DELETE FROM sessions WHERE user_id = ?", (int(user_row["id"]),))
+        conn.commit()
+
+    logger.info("Password reset via email OTP succeeded for user_id=%s (%s)", user_row["id"], otp_row["email"])
+    return {
+        "status": "password_reset",
+        "email": email,
+        "message": "รีเซ็ตรหัสผ่านเรียบร้อยแล้ว กรุณาเข้าสู่ระบบด้วยรหัสผ่านใหม่",
+    }
+
+
+@app.post("/auth/guest", response_model=AuthResponse)
+async def auth_guest() -> AuthResponse:
+    """Issue a 100% stateless Guest token without storing any user/session record in the database."""
+    return AuthResponse(
+        token=_create_guest_token(),
+        user=_row_to_user_public(_build_guest_user_dict()),
+    )
+
+
 @app.post("/auth/logout")
 async def logout(authorization: str | None = Header(default=None)) -> dict[str, str]:
     token = _extract_bearer_token(authorization)
-    if token:
+    if token and not token.startswith("guest."):
         with get_db_connection() as conn:
             conn.execute("DELETE FROM sessions WHERE token = ?", (token,))
             conn.commit()
@@ -1490,6 +1914,7 @@ async def auth_heartbeat(current_user: dict[str, Any] = Depends(require_user)) -
     return {
         "status": "online",
         "role": current_user["role"],
+        "is_guest": bool(current_user.get("is_guest", False)),
         "last_seen_at": current_user["last_seen_at"],
     }
 
@@ -1837,7 +2262,7 @@ async def list_cartoon_avatars() -> dict[str, Any]:
 @app.put("/profile/avatar/preset", response_model=UserPublic)
 async def select_preset_avatar(
     payload: AvatarPresetRequest,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> UserPublic:
     preset = CARTOON_AVATAR_MAP.get(payload.avatar_id.strip())
     if preset is None:
@@ -1857,14 +2282,14 @@ async def select_preset_avatar(
 
 
 @app.get("/profile", response_model=UserPublic)
-async def get_my_profile(current_user: dict[str, Any] = Depends(require_user)) -> UserPublic:
+async def get_my_profile(current_user: dict[str, Any] = Depends(require_registered_user)) -> UserPublic:
     return _row_to_user_public(current_user)
 
 
 @app.put("/profile", response_model=UserPublic)
 async def update_my_profile(
     payload: ProfileUpdate,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> UserPublic:
     allowed_genders = {"", "male", "female", "other", "unspecified"}
     gender_val = payload.gender.strip().lower()
@@ -1902,7 +2327,7 @@ async def update_my_profile(
 @app.post("/profile/avatar", response_model=UserPublic)
 async def upload_my_avatar(
     file: UploadFile = File(..., description="Profile image file"),
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> UserPublic:
     if file.content_type and not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="กรุณาอัปโหลดไฟล์รูปภาพเท่านั้น")
@@ -1937,7 +2362,7 @@ async def upload_my_avatar(
 
 
 @app.delete("/profile/avatar", response_model=UserPublic)
-async def delete_my_avatar(current_user: dict[str, Any] = Depends(require_user)) -> UserPublic:
+async def delete_my_avatar(current_user: dict[str, Any] = Depends(require_registered_user)) -> UserPublic:
     with get_db_connection() as conn:
         conn.execute("UPDATE users SET avatar_data_url = '' WHERE id = ?", (current_user["id"],))
         conn.commit()
@@ -1951,7 +2376,7 @@ async def delete_my_avatar(current_user: dict[str, Any] = Depends(require_user))
 @app.post("/profile/password")
 async def change_my_password(
     payload: PasswordChangeRequest,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, str]:
     with get_db_connection() as conn:
         row = conn.execute(
@@ -2016,6 +2441,8 @@ def _reencode_data_url_to_jpeg_b64(data_url: str, max_side: int = 1280, quality:
 # ==================== USER HISTORY & QA SAVE ENDPOINTS ====================
 @app.get("/history")
 async def get_my_history(current_user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+    if current_user.get("is_guest"):
+        return {"records": []}
     with get_db_connection() as conn:
         rows = conn.execute(
             "SELECT * FROM scan_records WHERE user_id = ? ORDER BY id DESC LIMIT 50",
@@ -2027,7 +2454,7 @@ async def get_my_history(current_user: dict[str, Any] = Depends(require_user)) -
 @app.delete("/history/{record_id}")
 async def delete_my_history_record(
     record_id: int,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, str]:
     with get_db_connection() as conn:
         row = conn.execute("SELECT id, user_id FROM scan_records WHERE id = ?", (record_id,)).fetchone()
@@ -2043,7 +2470,7 @@ async def delete_my_history_record(
 @app.post("/records/save-qa")
 async def save_qa_analysis_record(
     payload: SaveQaRecordRequest,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, Any]:
     """Save or update a full Fujifilm DR Series study (1 or more radiographs + per-image QA state & predictions)."""
     serialized_series: list[dict[str, Any]] = []
@@ -2258,7 +2685,7 @@ def _serialize_message_row(
 @app.get("/friends/search")
 async def search_friends(
     q: str = Query(default="", max_length=120),
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, Any]:
     me_id = current_user["id"]
     query = q.strip()
@@ -2323,7 +2750,7 @@ async def search_friends(
 
 
 @app.get("/friends")
-async def list_friends(current_user: dict[str, Any] = Depends(require_user)) -> dict[str, Any]:
+async def list_friends(current_user: dict[str, Any] = Depends(require_registered_user)) -> dict[str, Any]:
     me_id = current_user["id"]
     with get_db_connection() as conn:
         rel_rows = conn.execute(
@@ -2414,7 +2841,7 @@ async def list_friends(current_user: dict[str, Any] = Depends(require_user)) -> 
 @app.post("/friends/request")
 async def send_friend_request(
     payload: FriendRequestCreate,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, Any]:
     me_id = current_user["id"]
 
@@ -2469,7 +2896,7 @@ async def send_friend_request(
 async def respond_friend_request(
     friendship_id: int,
     payload: FriendRespondRequest,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, Any]:
     me_id = current_user["id"]
     with get_db_connection() as conn:
@@ -2498,7 +2925,7 @@ async def respond_friend_request(
 @app.delete("/friends/{friendship_id}")
 async def remove_friendship(
     friendship_id: int,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, str]:
     me_id = current_user["id"]
     with get_db_connection() as conn:
@@ -2518,7 +2945,7 @@ async def remove_friendship(
 @app.get("/messages/{friend_id}")
 async def get_conversation_messages(
     friend_id: int,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, Any]:
     me_id = current_user["id"]
     with get_db_connection() as conn:
@@ -2571,7 +2998,7 @@ async def get_conversation_messages(
 async def send_message_to_friend(
     friend_id: int,
     payload: SendMessageRequest,
-    current_user: dict[str, Any] = Depends(require_user),
+    current_user: dict[str, Any] = Depends(require_registered_user),
 ) -> dict[str, Any]:
     me_id = current_user["id"]
     content = payload.content.strip()
@@ -2635,6 +3062,7 @@ async def admin_overview(staff_user: dict[str, Any] = Depends(require_staff)) ->
                 MAX(sr.created_at) AS last_scan_at
             FROM users u
             LEFT JOIN scan_records sr ON sr.user_id = u.id
+            WHERE COALESCE(u.auth_provider, '') != 'guest'
             GROUP BY u.id
             ORDER BY
                 CASE
@@ -2652,8 +3080,10 @@ async def admin_overview(staff_user: dict[str, Any] = Depends(require_staff)) ->
             """
             SELECT
                 COUNT(*) AS total_scans,
-                COALESCE(SUM(CASE WHEN detection_count > 0 THEN 1 ELSE 0 END), 0) AS fracture_scans
-            FROM scan_records
+                COALESCE(SUM(CASE WHEN sr.detection_count > 0 THEN 1 ELSE 0 END), 0) AS fracture_scans
+            FROM scan_records sr
+            JOIN users u ON u.id = sr.user_id
+            WHERE COALESCE(u.auth_provider, '') != 'guest'
             """
         ).fetchone()
 
