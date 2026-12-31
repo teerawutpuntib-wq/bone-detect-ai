@@ -3,15 +3,18 @@ from __future__ import annotations
 import ast
 import asyncio
 import base64
+import hashlib
 import hmac
 import io
 import json
 import logging
 import os
 import queue
+import re
 import secrets
 import sqlite3
 import time
+import urllib.parse
 import urllib.request
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
@@ -85,6 +88,14 @@ ADMIN_PASSWORD = "dream516"
 ROLE_RANKS: dict[str, int] = {"user": 1, "co_admin": 2, "admin": 3}
 VALID_ROLES: set[str] = set(ROLE_RANKS.keys())
 ONLINE_WINDOW_SECONDS = 45
+
+# OAuth / Social Login Provider Configuration (Set in Render or Local Environment)
+GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID", "").strip()
+APPLE_REDIRECT_URI = os.getenv("APPLE_REDIRECT_URI", "").strip()
+_APPLE_JWKS_CACHE: dict[str, Any] = {"keys": [], "fetched_at": 0.0}
+_EMAIL_RE = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
+_SHA256_DER_PREFIX = bytes.fromhex("3031300d060960864801650304020105000420")
 
 
 def _utc_now_iso() -> str:
@@ -587,6 +598,8 @@ def init_database() -> None:
             ("bio", "TEXT NOT NULL DEFAULT ''"),
             ("avatar_data_url", "TEXT NOT NULL DEFAULT ''"),
             ("last_seen_at", "TEXT NOT NULL DEFAULT ''"),
+            ("auth_provider", "TEXT NOT NULL DEFAULT 'local'"),
+            ("provider_sub", "TEXT NOT NULL DEFAULT ''"),
         )
         for col_name, col_def in profile_columns:
             if col_name not in existing_cols:
@@ -769,8 +782,28 @@ class PredictionResponse(BaseModel):
 
 
 class AuthRequest(BaseModel):
-    username: str = Field(..., min_length=3, max_length=64)
+    username: str = Field(..., min_length=3, max_length=120)
     password: str = Field(..., min_length=4, max_length=128)
+
+
+class EmailLoginRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=120)
+    password: str = Field(..., min_length=4, max_length=128)
+
+
+class EmailRegisterRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=120)
+    password: str = Field(..., min_length=4, max_length=128)
+    full_name: str = Field(default="", max_length=120)
+
+
+class GoogleAuthRequest(BaseModel):
+    id_token: str = Field(..., min_length=20)
+
+
+class AppleAuthRequest(BaseModel):
+    id_token: str = Field(..., min_length=20)
+    full_name: str = Field(default="", max_length=120)
 
 
 class UserPublic(BaseModel):
@@ -1088,7 +1121,216 @@ async def predict(
     )
 
 
+def _is_valid_email(email: str) -> bool:
+    return bool(_EMAIL_RE.match(email.strip()))
+
+
+def _generate_unique_username_from_email(conn: Any, email: str, fallback: str = "user") -> str:
+    local_part = (email.split("@", 1)[0] if "@" in email else fallback).strip()
+    cleaned = re.sub(r"[^A-Za-z0-9._\-]", "", local_part)[:28]
+    if len(cleaned) < 3:
+        cleaned = f"{fallback}_{secrets.token_hex(2)}"
+    candidate = cleaned
+    for _ in range(30):
+        exists = conn.execute(
+            "SELECT 1 FROM users WHERE LOWER(username) = LOWER(?)",
+            (candidate,),
+        ).fetchone()
+        if exists is None:
+            return candidate
+        candidate = f"{cleaned[:22]}_{secrets.randbelow(9000) + 1000}"
+    return f"user_{secrets.token_hex(4)}"
+
+
+def _issue_session_for_user(conn: Any, user_id: int) -> AuthResponse:
+    row = conn.execute(
+        f"SELECT {USER_SELECT_COLS} FROM users u WHERE u.id = ?",
+        (user_id,),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(status_code=404, detail="ไม่พบบัญชีผู้ใช้งาน")
+    if not bool(row["is_active"]):
+        raise HTTPException(status_code=403, detail="บัญชีนี้ถูกระงับการใช้งานโดยผู้ดูแลระบบ")
+    now = _utc_now_iso()
+    token = secrets.token_urlsafe(32)
+    conn.execute(
+        "INSERT INTO sessions (token, user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)",
+        (token, user_id, now, now),
+    )
+    conn.execute("UPDATE users SET last_seen_at = ? WHERE id = ?", (now, user_id))
+    conn.commit()
+    user_data = dict(row)
+    user_data["last_seen_at"] = now
+    return AuthResponse(token=token, user=_row_to_user_public(user_data))
+
+
+def _b64url_decode(segment: str) -> bytes:
+    pad = "=" * ((4 - len(segment) % 4) % 4)
+    return base64.urlsafe_b64decode(segment + pad)
+
+
+def _verify_google_id_token(id_token: str) -> dict[str, Any]:
+    if not GOOGLE_CLIENT_ID:
+        raise HTTPException(
+            status_code=503,
+            detail="ระบบยังไม่ได้ตั้งค่า GOOGLE_CLIENT_ID สำหรับ Google Sign-In",
+        )
+    url = f"https://oauth2.googleapis.com/tokeninfo?id_token={urllib.parse.quote(id_token, safe='')}"
+    req = urllib.request.Request(url, headers={"Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            info = json.loads(resp.read().decode("utf-8"))
+    except Exception as exc:
+        logger.warning("Google tokeninfo verification failed: %s", exc)
+        raise HTTPException(status_code=401, detail="Google Token ไม่ถูกต้องหรือหมดอายุ") from exc
+
+    aud = str(info.get("aud") or "")
+    if not hmac.compare_digest(aud, GOOGLE_CLIENT_ID):
+        raise HTTPException(status_code=401, detail="Google Client ID ไม่ตรงกับระบบ")
+    email = str(info.get("email") or "").strip().lower()
+    email_verified = str(info.get("email_verified") or "").lower() in ("true", "1")
+    sub = str(info.get("sub") or "").strip()
+    if not sub or not email or not email_verified:
+        raise HTTPException(status_code=401, detail="บัญชี Google นี้ยังไม่ได้ยืนยันอีเมล")
+    return {
+        "sub": sub,
+        "email": email,
+        "full_name": str(info.get("name") or "").strip(),
+    }
+
+
+def _fetch_apple_jwks() -> list[dict[str, Any]]:
+    now = time.time()
+    if _APPLE_JWKS_CACHE["keys"] and (now - _APPLE_JWKS_CACHE["fetched_at"] < 3600):
+        return _APPLE_JWKS_CACHE["keys"]
+    req = urllib.request.Request("https://appleid.apple.com/auth/keys", headers={"Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    keys = data.get("keys") or []
+    _APPLE_JWKS_CACHE["keys"] = keys
+    _APPLE_JWKS_CACHE["fetched_at"] = now
+    return keys
+
+
+def _verify_apple_id_token(id_token: str) -> dict[str, Any]:
+    if not APPLE_CLIENT_ID:
+        raise HTTPException(
+            status_code=503,
+            detail="ระบบยังไม่ได้ตั้งค่า APPLE_CLIENT_ID สำหรับ Sign in with Apple",
+        )
+    parts = id_token.split(".")
+    if len(parts) != 3:
+        raise HTTPException(status_code=401, detail="รูปแบบ Apple ID Token ไม่ถูกต้อง")
+    try:
+        header = json.loads(_b64url_decode(parts[0]).decode("utf-8"))
+        claims = json.loads(_b64url_decode(parts[1]).decode("utf-8"))
+        sig_bytes = _b64url_decode(parts[2])
+    except Exception as exc:
+        raise HTTPException(status_code=401, detail="ไม่สามารถอ่าน Apple ID Token ได้") from exc
+
+    if header.get("alg") != "RS256" or not header.get("kid"):
+        raise HTTPException(status_code=401, detail="อัลกอริทึม Apple Token ไม่รองรับ")
+
+    try:
+        keys = _fetch_apple_jwks()
+    except Exception as exc:
+        logger.warning("Failed to fetch Apple JWKS: %s", exc)
+        raise HTTPException(status_code=502, detail="ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ตรวจสอบ Apple ID ได้") from exc
+
+    jwk = next((k for k in keys if k.get("kid") == header.get("kid")), None)
+    if jwk is None:
+        _APPLE_JWKS_CACHE["fetched_at"] = 0.0
+        keys = _fetch_apple_jwks()
+        jwk = next((k for k in keys if k.get("kid") == header.get("kid")), None)
+    if jwk is None:
+        raise HTTPException(status_code=401, detail="ไม่พบกุญแจยืนยันลายเซ็น Apple ID")
+
+    # RFC 8017 RSASSA-PKCS1-v1_5 SHA-256 cryptographic signature check
+    n = int.from_bytes(_b64url_decode(jwk["n"]), "big")
+    e = int.from_bytes(_b64url_decode(jwk["e"]), "big")
+    k_len = (n.bit_length() + 7) // 8
+    if len(sig_bytes) != k_len:
+        raise HTTPException(status_code=401, detail="ลายเซ็น Apple ID ไม่ถูกต้อง")
+    em = pow(int.from_bytes(sig_bytes, "big"), e, n).to_bytes(k_len, "big")
+    digest = hashlib.sha256(f"{parts[0]}.{parts[1]}".encode("ascii")).digest()
+    t_bytes = _SHA256_DER_PREFIX + digest
+    ps_len = k_len - len(t_bytes) - 3
+    expected_em = b"\x00\x01" + (b"\xff" * max(0, ps_len)) + b"\x00" + t_bytes
+    if ps_len < 8 or not hmac.compare_digest(em, expected_em):
+        raise HTTPException(status_code=401, detail="การยืนยันลายเซ็น Apple ID ไม่ผ่าน")
+
+    if claims.get("iss") != "https://appleid.apple.com":
+        raise HTTPException(status_code=401, detail="ผู้ออก Apple Token ไม่ถูกต้อง")
+    if not hmac.compare_digest(str(claims.get("aud") or ""), APPLE_CLIENT_ID):
+        raise HTTPException(status_code=401, detail="Apple Services ID ไม่ตรงกับระบบ")
+    if float(claims.get("exp") or 0) < time.time():
+        raise HTTPException(status_code=401, detail="Apple ID Token หมดอายุแล้ว กรุณาลองใหม่")
+
+    sub = str(claims.get("sub") or "").strip()
+    email = str(claims.get("email") or "").strip().lower()
+    if not sub:
+        raise HTTPException(status_code=401, detail="ไม่พบรหัสผู้ใช้ใน Apple ID Token")
+    return {"sub": sub, "email": email}
+
+
+def _find_or_create_oauth_user(
+    conn: Any,
+    provider: str,
+    sub: str,
+    email: str,
+    full_name: str = "",
+) -> AuthResponse:
+    row = conn.execute(
+        "SELECT id FROM users WHERE auth_provider = ? AND provider_sub = ?",
+        (provider, sub),
+    ).fetchone()
+    if row is None and email:
+        row = conn.execute(
+            "SELECT id FROM users WHERE email != '' AND LOWER(email) = LOWER(?)",
+            (email,),
+        ).fetchone()
+        if row is not None:
+            conn.execute(
+                "UPDATE users SET auth_provider = ?, provider_sub = ? WHERE id = ? AND provider_sub = ''",
+                (provider, sub, row["id"]),
+            )
+            conn.commit()
+    if row is not None:
+        return _issue_session_for_user(conn, int(row["id"]))
+
+    settings = get_system_settings(conn)
+    if not settings["allow_registration"]:
+        raise HTTPException(status_code=403, detail="ขณะนี้ผู้ดูแลระบบปิดการลงทะเบียนสมาชิกใหม่ชั่วคราว")
+
+    now = _utc_now_iso()
+    account_code = _generate_unique_account_code(conn)
+    username = _generate_unique_username_from_email(conn, email, fallback=provider)
+    random_pw = secrets.token_urlsafe(24)
+    user_id = insert_returning_id(
+        conn,
+        """
+        INSERT INTO users (account_code, username, password, role, is_active, full_name, email, auth_provider, provider_sub, created_at, last_seen_at)
+        VALUES (?, ?, ?, 'user', 1, ?, ?, ?, ?, ?, ?)
+        """,
+        (account_code, username, random_pw, full_name[:120], email, provider, sub, now, now),
+    )
+    conn.commit()
+    return _issue_session_for_user(conn, user_id)
+
+
 # ==================== AUTHENTICATION ENDPOINTS ====================
+@app.get("/auth/providers")
+async def get_auth_providers() -> dict[str, Any]:
+    return {
+        "email": True,
+        "google": bool(GOOGLE_CLIENT_ID),
+        "google_client_id": GOOGLE_CLIENT_ID,
+        "apple": bool(APPLE_CLIENT_ID),
+        "apple_client_id": APPLE_CLIENT_ID,
+        "apple_redirect_uri": APPLE_REDIRECT_URI,
+    }
+
+
 @app.post("/auth/register", response_model=AuthResponse)
 async def register(payload: AuthRequest) -> AuthResponse:
     username = payload.username.strip()
@@ -1140,30 +1382,97 @@ async def register(payload: AuthRequest) -> AuthResponse:
 
 @app.post("/auth/login", response_model=AuthResponse)
 async def login(payload: AuthRequest) -> AuthResponse:
-    username = payload.username.strip()
+    identifier = payload.username.strip()
     with get_db_connection() as conn:
         row = conn.execute(
-            f"SELECT {USER_SELECT_COLS}, u.password FROM users u WHERE LOWER(u.username) = LOWER(?)",
-            (username,),
+            f"""
+            SELECT {USER_SELECT_COLS}, u.password
+            FROM users u
+            WHERE LOWER(u.username) = LOWER(?)
+               OR (u.email != '' AND LOWER(u.email) = LOWER(?))
+            LIMIT 1
+            """,
+            (identifier, identifier),
         ).fetchone()
         if row is None or not hmac.compare_digest(row["password"], payload.password):
-            raise HTTPException(status_code=401, detail="ชื่อผู้ใช้งานหรือรหัสผ่านไม่ถูกต้อง")
+            raise HTTPException(status_code=401, detail="ชื่อผู้ใช้งาน อีเมล หรือรหัสผ่านไม่ถูกต้อง")
 
-        if not bool(row["is_active"]):
-            raise HTTPException(status_code=403, detail="บัญชีนี้ถูกระงับการใช้งานโดยผู้ดูแลระบบ")
+        return _issue_session_for_user(conn, int(row["id"]))
+
+
+@app.post("/auth/login-email", response_model=AuthResponse)
+async def login_with_email(payload: EmailLoginRequest) -> AuthResponse:
+    email = payload.email.strip().lower()
+    if not _is_valid_email(email):
+        raise HTTPException(status_code=400, detail="รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง")
+    with get_db_connection() as conn:
+        row = conn.execute(
+            f"SELECT {USER_SELECT_COLS}, u.password FROM users u WHERE u.email != '' AND LOWER(u.email) = LOWER(?) LIMIT 1",
+            (email,),
+        ).fetchone()
+        if row is None or not hmac.compare_digest(row["password"], payload.password):
+            raise HTTPException(status_code=401, detail="อีเมลหรือรหัสผ่านไม่ถูกต้อง (หากยังไม่มีบัญชี กรุณาสมัครด้วยอีเมล)")
+        return _issue_session_for_user(conn, int(row["id"]))
+
+
+@app.post("/auth/register-email", response_model=AuthResponse)
+async def register_with_email(payload: EmailRegisterRequest) -> AuthResponse:
+    email = payload.email.strip().lower()
+    if not _is_valid_email(email):
+        raise HTTPException(status_code=400, detail="รูปแบบอีเมลไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง")
+    full_name = payload.full_name.strip()[:120]
+
+    with get_db_connection() as conn:
+        settings = get_system_settings(conn)
+        if not settings["allow_registration"]:
+            raise HTTPException(status_code=403, detail="ขณะนี้ผู้ดูแลระบบปิดการลงทะเบียนสมาชิกใหม่ชั่วคราว")
+
+        existing = conn.execute(
+            "SELECT id FROM users WHERE email != '' AND LOWER(email) = LOWER(?)",
+            (email,),
+        ).fetchone()
+        if existing is not None:
+            raise HTTPException(status_code=409, detail=f"อีเมล '{email}' ถูกใช้งานแล้ว กรุณาเข้าสู่ระบบด้วยอีเมล")
 
         now = _utc_now_iso()
-        token = secrets.token_urlsafe(32)
-        conn.execute(
-            "INSERT INTO sessions (token, user_id, created_at, last_seen_at) VALUES (?, ?, ?, ?)",
-            (token, row["id"], now, now),
+        account_code = _generate_unique_account_code(conn)
+        username = _generate_unique_username_from_email(conn, email, fallback="member")
+        user_id = insert_returning_id(
+            conn,
+            """
+            INSERT INTO users (account_code, username, password, role, is_active, full_name, email, auth_provider, created_at, last_seen_at)
+            VALUES (?, ?, ?, 'user', 1, ?, ?, 'email', ?, ?)
+            """,
+            (account_code, username, payload.password, full_name, email, now, now),
         )
-        conn.execute("UPDATE users SET last_seen_at = ? WHERE id = ?", (now, row["id"]))
         conn.commit()
+        return _issue_session_for_user(conn, user_id)
 
-    user_data = dict(row)
-    user_data["last_seen_at"] = now
-    return AuthResponse(token=token, user=_row_to_user_public(user_data))
+
+@app.post("/auth/google", response_model=AuthResponse)
+async def auth_google(payload: GoogleAuthRequest) -> AuthResponse:
+    info = await asyncio.to_thread(_verify_google_id_token, payload.id_token)
+    with get_db_connection() as conn:
+        return _find_or_create_oauth_user(
+            conn,
+            provider="google",
+            sub=info["sub"],
+            email=info["email"],
+            full_name=info.get("full_name", ""),
+        )
+
+
+@app.post("/auth/apple", response_model=AuthResponse)
+async def auth_apple(payload: AppleAuthRequest) -> AuthResponse:
+    info = await asyncio.to_thread(_verify_apple_id_token, payload.id_token)
+    with get_db_connection() as conn:
+        return _find_or_create_oauth_user(
+            conn,
+            provider="apple",
+            sub=info["sub"],
+            email=info.get("email", ""),
+            full_name=payload.full_name.strip(),
+        )
 
 
 @app.post("/auth/logout")

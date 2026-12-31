@@ -314,14 +314,89 @@
             display: none !important;
         }
 
-        /* Embedded Fujifilm FDR Console Full-Bleed & Fullscreen Bridge (Mobile, iPad & Desktop — Zero Double Scroll) */
+        /* Full-Viewport Anti-Jitter App Shell & Embedded Radiography Viewer (0px Scrollbar Jump Across All 7 Views) */
+        body.app-shell-active,
         body.fdr-console-active {
+            height: 100vh;
+            height: 100dvh;
             overflow: hidden;
         }
+        body.app-shell-active #mainAppShell,
         body.fdr-console-active #mainAppShell {
+            height: 100vh;
             height: 100dvh;
             min-height: 0;
             overflow: hidden;
+        }
+        #appBodyStage {
+            position: relative;
+            flex: 1 1 0%;
+            min-height: 0;
+            width: 100%;
+            overflow: hidden;
+        }
+        .app-scroll-view {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            max-width: none !important;
+            margin: 0 !important;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-gutter: stable;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+            padding-left: max(1rem, calc((100% - 80rem) / 2 + 1rem)) !important;
+            padding-right: max(1rem, calc((100% - 80rem) / 2 + 1rem)) !important;
+            padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+        }
+        @media (min-width: 640px) {
+            .app-scroll-view {
+                padding-left: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem)) !important;
+                padding-right: max(1.5rem, calc((100% - 80rem) / 2 + 1.5rem)) !important;
+            }
+        }
+        @media (min-width: 1024px) {
+            .app-scroll-view {
+                padding-left: max(2rem, calc((100% - 80rem) / 2 + 2rem)) !important;
+                padding-right: max(2rem, calc((100% - 80rem) / 2 + 2rem)) !important;
+            }
+        }
+        #settingsView.app-scroll-view {
+            padding-left: max(1rem, calc((100% - 72rem) / 2 + 1rem)) !important;
+            padding-right: max(1rem, calc((100% - 72rem) / 2 + 1rem)) !important;
+        }
+        @media (min-width: 640px) {
+            #settingsView.app-scroll-view {
+                padding-left: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem)) !important;
+                padding-right: max(1.5rem, calc((100% - 72rem) / 2 + 1.5rem)) !important;
+            }
+        }
+        @media (min-width: 1024px) {
+            #settingsView.app-scroll-view {
+                padding-left: max(2rem, calc((100% - 72rem) / 2 + 2rem)) !important;
+                padding-right: max(2rem, calc((100% - 72rem) / 2 + 2rem)) !important;
+            }
+        }
+        .workspace-view-stage {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .workspace-view-stage.workspace-view-inactive {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
         #fdrEmbedContainer.fdr-embed-fullscreen {
             position: fixed !important;
@@ -394,7 +469,7 @@
                 radial-gradient(ellipse 68% 58% at 92% 10%, rgba(251, 237, 185, 0.94) 0%, rgba(251, 237, 185, 0.44) 38%, rgba(246, 246, 244, 0) 72%),
                 radial-gradient(ellipse 55% 48% at 88% 92%, rgba(255, 216, 94, 0.28) 0%, rgba(251, 237, 185, 0.16) 40%, rgba(246, 246, 244, 0) 72%),
                 radial-gradient(ellipse 45% 40% at 8% 85%, rgba(251, 237, 185, 0.30) 0%, rgba(246, 246, 244, 0) 68%) !important;
-            background-attachment: fixed;
+            background-attachment: scroll;
             color: #1A1A1A !important;
         }
 
@@ -414,7 +489,7 @@
             box-shadow: 0 4px 20px rgba(15, 23, 42, 0.045) !important;
         }
 
-        /* Expanding Label Pill Navigation Bar ("Active tab grows a label" — Crextio Palette) */
+        /* Expanding Label Pill Navigation Bar ("Active tab grows a label" — Fluid Exact-Width Spring) */
         #desktopNavBar {
             background: #F6F6F4 !important;
             border: 1px solid #EAE8E0 !important;
@@ -434,26 +509,40 @@
             background-color: transparent !important;
             border: 1px solid transparent !important;
             box-shadow: none !important;
-            transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-                        color 0.22s ease,
-                        padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                        gap 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-color 0.25s ease,
-                        box-shadow 0.28s ease !important;
+            transition: background-color 0.26s cubic-bezier(0.25, 1, 0.5, 1),
+                        color 0.20s ease,
+                        padding 0.30s cubic-bezier(0.25, 1, 0.5, 1),
+                        gap 0.30s cubic-bezier(0.25, 1, 0.5, 1),
+                        border-color 0.22s ease,
+                        box-shadow 0.26s ease,
+                        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        #desktopNavBar button:active {
+            transform: scale(0.96);
+        }
+        #desktopNavBar button svg {
+            transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        #desktopNavBar button.nav-pill-active svg {
+            transform: scale(1.06);
+        }
+        #desktopNavBar button .nav-label-clip {
+            display: inline-grid;
+            grid-template-columns: 0fr;
+            transition: grid-template-columns 0.30s cubic-bezier(0.25, 1, 0.5, 1);
         }
         #desktopNavBar button .nav-tab-label {
-            display: inline-block;
-            max-width: 0;
-            opacity: 0;
+            display: block;
+            min-width: 0;
             overflow: hidden;
             white-space: nowrap;
-            transform: translateX(-4px);
-            transition: max-width 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.22s ease,
-                        transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            transform: translateX(-5px);
+            transition: opacity 0.20s ease,
+                        transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
         }
         #desktopNavBar button:hover:not(.nav-pill-active) {
-            background-color: rgba(255, 255, 255, 0.9) !important;
+            background-color: rgba(255, 255, 255, 0.92) !important;
             color: #000000 !important;
         }
         #desktopNavBar button.nav-pill-active {
@@ -464,17 +553,21 @@
             gap: 7px !important;
             box-shadow: 0 4px 14px rgba(255, 216, 94, 0.44) !important;
         }
+        #desktopNavBar button.nav-pill-active .nav-label-clip {
+            grid-template-columns: 1fr;
+        }
         #desktopNavBar button.nav-pill-active .nav-tab-label {
-            max-width: 140px;
             opacity: 1;
             transform: translateX(0);
+            transition: opacity 0.26s ease 0.06s,
+                        transform 0.36s cubic-bezier(0.32, 0.72, 0, 1) 0.03s;
         }
         #desktopNavBar button.nav-pill-active:hover {
             background-color: #F7CB42 !important;
             color: #000000 !important;
         }
 
-        /* Mobile / Tablet Expanding Label Pill Bar */
+        /* Mobile / Tablet Expanding Label Pill Bar (Fluid Exact-Width Spring) */
         #mobileNavBar {
             background: #FFFFFF !important;
             border-top: 1px solid #EAE8E1 !important;
@@ -501,24 +594,32 @@
             background-color: transparent !important;
             border: 1px solid transparent !important;
             box-shadow: none !important;
-            transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+            transition: background-color 0.28s cubic-bezier(0.32, 0.72, 0, 1),
                         color 0.22s ease,
-                        padding 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                        gap 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                        box-shadow 0.28s ease !important;
+                        padding 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+                        gap 0.34s cubic-bezier(0.32, 0.72, 0, 1),
+                        box-shadow 0.28s ease,
+                        transform 0.16s ease !important;
+        }
+        #mobileNavBar button:active {
+            transform: scale(0.95);
+        }
+        #mobileNavBar button .nav-label-clip {
+            display: inline-grid;
+            grid-template-columns: 0fr;
+            transition: grid-template-columns 0.34s cubic-bezier(0.32, 0.72, 0, 1);
         }
         #mobileNavBar button .nav-tab-label {
-            display: inline-block;
-            max-width: 0;
-            opacity: 0;
+            display: block;
+            min-width: 0;
             overflow: hidden;
             white-space: nowrap;
             font-size: 12px;
             font-weight: 700;
-            transform: translateX(-3px);
-            transition: max-width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 0.22s ease,
-                        transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0;
+            transform: translateX(-4px);
+            transition: opacity 0.20s ease,
+                        transform 0.30s cubic-bezier(0.32, 0.72, 0, 1);
         }
         #mobileNavBar button.nav-pill-active {
             background-color: #FFD85E !important;
@@ -528,10 +629,209 @@
             gap: 6px !important;
             box-shadow: 0 3px 10px rgba(255, 216, 94, 0.42) !important;
         }
+        #mobileNavBar button.nav-pill-active .nav-label-clip {
+            grid-template-columns: 1fr;
+        }
         #mobileNavBar button.nav-pill-active .nav-tab-label {
-            max-width: 110px;
             opacity: 1;
             transform: translateX(0);
+            transition: opacity 0.24s ease 0.05s,
+                        transform 0.32s cubic-bezier(0.32, 0.72, 0, 1) 0.02s;
+        }
+
+        /* Smooth View & Modal Transitions (Zero Layout Shift / Zero Y-Snap) */
+        @keyframes viewFadeOnly {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        @keyframes authFormEnterRight {
+            0% { opacity: 0; transform: translateX(16px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes authFormEnterLeft {
+            0% { opacity: 0; transform: translateX(-16px); }
+            100% { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes modalCardPopIn {
+            0% { opacity: 0; transform: translateY(12px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .view-fade-smooth {
+            animation: viewFadeOnly 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        /* ==================== PULSE -> CROSSFADE SKELETON LOADERS (BLOCKS BREATHE, THEN SWAP) ==================== */
+        @keyframes skelPulseBreathe {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.42; }
+        }
+        @keyframes skelContentSwapIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        .skel-block {
+            background-color: #ECEAE3;
+            border-radius: 9999px;
+            animation: skelPulseBreathe 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .skel-media {
+            background-color: #EFECE5;
+            border-radius: 1rem;
+            animation: skelPulseBreathe 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+        .skel-d1 { animation-delay: 0.08s; }
+        .skel-d2 { animation-delay: 0.16s; }
+        .skel-d3 { animation-delay: 0.24s; }
+        .skel-d4 { animation-delay: 0.32s; }
+        .skel-crossfade-host {
+            position: relative;
+        }
+        .skel-swap-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 8;
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .skel-swap-overlay.is-fading-out {
+            opacity: 0;
+        }
+        .skel-swap-out-inline {
+            opacity: 0 !important;
+            transition: opacity 0.16s ease-out !important;
+        }
+        .skel-content-in {
+            animation: skelContentSwapIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* Initial App Boot Skeleton Screen (Pure CSS for instant Frame-0 Pulse -> Crossfade) */
+        #appBootSkeleton {
+            position: fixed;
+            inset: 0;
+            z-index: 90;
+            display: flex;
+            flex-direction: column;
+            background-color: #F6F6F4;
+            background-image:
+                radial-gradient(ellipse 68% 58% at 92% 10%, rgba(251, 237, 185, 0.90) 0%, rgba(251, 237, 185, 0.38) 38%, rgba(246, 246, 244, 0) 72%),
+                radial-gradient(ellipse 55% 48% at 88% 92%, rgba(255, 216, 94, 0.22) 0%, rgba(246, 246, 244, 0) 72%);
+            opacity: 1;
+            transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #appBootSkeleton.boot-skel-done {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .boot-skel-header {
+            height: 64px;
+            background: #FFFFFF;
+            border-bottom: 1px solid #EAE8E1;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-shrink: 0;
+        }
+        .boot-skel-stage {
+            flex: 1 1 0%;
+            overflow: hidden;
+            width: 100%;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 28px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .boot-skel-card {
+            background: #FFFFFF;
+            border: 1px solid #EAE8E1;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .boot-skel-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .boot-skel-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+        @media (max-width: 767px) {
+            .boot-skel-header {
+                height: 56px;
+                padding: 0 14px;
+            }
+            .boot-skel-stage {
+                padding: 18px 14px;
+            }
+            .boot-skel-card {
+                padding: 18px;
+                border-radius: 20px;
+            }
+            .boot-skel-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .auth-form-enter-right {
+            animation: authFormEnterRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .auth-form-enter-left {
+            animation: authFormEnterLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .modal-card-pop {
+            animation: modalCardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .auth-tab-slider {
+            position: absolute;
+            top: 4px;
+            bottom: 4px;
+            left: 4px;
+            width: calc(50% - 4px);
+            border-radius: 9999px;
+            background: #000000;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+            transition: left 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .auth-tab-slider.is-register {
+            left: 50%;
+        }
+        .auth-form-stage {
+            transition: height 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+            will-change: height;
+        }
+        html[data-reduce-motion="true"] .view-fade-smooth,
+        html[data-reduce-motion="true"] .skel-block,
+        html[data-reduce-motion="true"] .skel-media,
+        html[data-reduce-motion="true"] .skel-content-in,
+        html[data-reduce-motion="true"] .auth-form-enter-right,
+        html[data-reduce-motion="true"] .auth-form-enter-left,
+        html[data-reduce-motion="true"] .modal-card-pop {
+            animation: none !important;
+        }
+        html[data-reduce-motion="true"] #appBootSkeleton,
+        html[data-reduce-motion="true"] .skel-swap-overlay,
+        html[data-reduce-motion="true"] .workspace-view-stage,
+        html[data-reduce-motion="true"] .auth-tab-slider,
+        html[data-reduce-motion="true"] .auth-form-stage,
+        html[data-reduce-motion="true"] #desktopNavBar button,
+        html[data-reduce-motion="true"] #desktopNavBar button .nav-label-clip,
+        html[data-reduce-motion="true"] #desktopNavBar button .nav-tab-label,
+        html[data-reduce-motion="true"] #mobileNavBar button,
+        html[data-reduce-motion="true"] #mobileNavBar button .nav-label-clip,
+        html[data-reduce-motion="true"] #mobileNavBar button .nav-tab-label {
+            transition-duration: 0.01ms !important;
         }
         /* Compact Phone Sizing (< 480px): Prevent Right-Edge Header Clipping & Fit All 7 Expanding Pills Cleanly */
         @media (max-width: 479px) {
@@ -836,11 +1136,110 @@
             background-color: #FFD85E !important;
             color: #000000 !important;
         }
-        /* Auth Login/Register pill tabs */
-        #authScreen #tabLoginBtn.bg-white,
-        #authScreen #tabRegisterBtn.bg-white {
-            background-color: #000000 !important;
+        /* Auth Minimal Centered Screen (Crextio Obsidian & Sunbeam Gold Palette) */
+        #authScreen {
+            background-color: #FFFFFF !important;
+            background-image:
+                radial-gradient(ellipse 60% 50% at 92% 8%, rgba(251, 237, 185, 0.42) 0%, rgba(255, 255, 255, 0) 65%),
+                radial-gradient(ellipse 50% 45% at 8% 92%, rgba(246, 246, 244, 0.85) 0%, rgba(255, 255, 255, 0) 65%) !important;
+        }
+        #authScreen #tabLoginBtn,
+        #authScreen #tabRegisterBtn {
+            border-radius: 9999px !important;
+            color: #6B6A64 !important;
+            background-color: transparent !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+            transition: color 0.26s ease !important;
+        }
+        #authScreen #tabLoginBtn:hover:not(.auth-tab-active),
+        #authScreen #tabRegisterBtn:hover:not(.auth-tab-active) {
+            color: #000000 !important;
+        }
+        #authScreen #tabLoginBtn.auth-tab-active,
+        #authScreen #tabRegisterBtn.auth-tab-active {
+            background-color: transparent !important;
             color: #FFFFFF !important;
+            box-shadow: none !important;
+        }
+        #authScreen .auth-input,
+        #emailAuthModal .auth-input {
+            border-radius: 16px !important;
+            background-color: #F6F6F4 !important;
+            border: 1.5px solid #E6E4DC !important;
+            color: #000000 !important;
+        }
+        #authScreen .auth-input:focus,
+        #emailAuthModal .auth-input:focus {
+            background-color: #FFFFFF !important;
+            border-color: #000000 !important;
+            box-shadow: 0 0 0 3px rgba(255, 216, 94, 0.38) !important;
+        }
+        #authScreen .auth-eye-btn,
+        #emailAuthModal .auth-eye-btn {
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            color: #75746E !important;
+        }
+        #authScreen .auth-eye-btn:hover,
+        #emailAuthModal .auth-eye-btn:hover {
+            color: #000000 !important;
+        }
+        #loginSubmitBtn,
+        #registerSubmitBtn,
+        #emailLoginSubmitBtn,
+        #emailRegisterSubmitBtn,
+        #oauthFallbackEmailBtn {
+            background: linear-gradient(90deg, #000000 0%, #262522 100%) !important;
+            color: #FFFFFF !important;
+            border: 1px solid #000000 !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18) !important;
+        }
+        #loginSubmitBtn:hover:not(:disabled),
+        #registerSubmitBtn:hover:not(:disabled),
+        #emailLoginSubmitBtn:hover:not(:disabled),
+        #emailRegisterSubmitBtn:hover:not(:disabled),
+        #oauthFallbackEmailBtn:hover:not(:disabled) {
+            background: linear-gradient(90deg, #1E1E1C 0%, #34332F 100%) !important;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24) !important;
+        }
+        #loginSubmitBtn:hover .auth-submit-arrow,
+        #registerSubmitBtn:hover .auth-submit-arrow,
+        #emailLoginSubmitBtn:hover .auth-submit-arrow,
+        #emailRegisterSubmitBtn:hover .auth-submit-arrow {
+            transform: translateX(2px);
+        }
+        #emailAuthModal #emailTabLoginBtn,
+        #emailAuthModal #emailTabRegisterBtn {
+            border-radius: 9999px !important;
+            color: #6B6A64 !important;
+            background-color: transparent !important;
+            border-color: transparent !important;
+            box-shadow: none !important;
+            transition: color 0.26s ease !important;
+        }
+        #emailAuthModal #emailTabLoginBtn.auth-tab-active,
+        #emailAuthModal #emailTabRegisterBtn.auth-tab-active {
+            background-color: transparent !important;
+            color: #FFFFFF !important;
+            box-shadow: none !important;
+        }
+        #authScreen .auth-circle-chip {
+            background-color: #F6F6F4 !important;
+            border: 1px solid #E6E4DC !important;
+            color: #1A1A19 !important;
+            border-radius: 9999px !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05) !important;
+            transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+        }
+        #authScreen .auth-circle-chip:hover {
+            background-color: #FFFFFF !important;
+            border-color: #000000 !important;
+            color: #000000 !important;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10) !important;
+            transform: translateY(-2px);
         }
 
         /* Sliders (Sunbeam Gold Thumb + Jet Black Outline) */
@@ -924,184 +1323,247 @@
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sky-100 selection:text-sky-900">
 
+    <!-- Initial Page Boot Skeleton (Pulse -> Crossfade before auth/app swap) -->
+    <div id="appBootSkeleton" role="status" aria-label="กำลังโหลดข้อมูลหน้าเว็บ">
+        <div class="boot-skel-header">
+            <div class="boot-skel-row" style="gap: 10px;">
+                <div class="skel-media" style="width: 34px; height: 34px; border-radius: 10px;"></div>
+                <div class="skel-block skel-d1" style="width: 118px; height: 14px;"></div>
+            </div>
+            <div class="boot-skel-row" style="gap: 8px; background: #F6F6F4; padding: 6px 10px; border-radius: 9999px; border: 1px solid #EAE8E0;">
+                <div class="skel-block" style="width: 68px; height: 26px; background: #EFE3B8;"></div>
+                <div class="skel-block skel-d1" style="width: 26px; height: 26px;"></div>
+                <div class="skel-block skel-d2" style="width: 26px; height: 26px;"></div>
+                <div class="skel-block skel-d3" style="width: 26px; height: 26px;"></div>
+            </div>
+            <div class="boot-skel-row" style="gap: 8px;">
+                <div class="skel-block skel-d2" style="width: 90px; height: 32px;"></div>
+                <div class="skel-block skel-d3" style="width: 32px; height: 32px;"></div>
+            </div>
+        </div>
+        <div class="boot-skel-stage">
+            <!-- Primary Card modeled after Pulse -> Crossfade -->
+            <div class="boot-skel-card">
+                <div class="boot-skel-row">
+                    <div class="skel-block" style="width: 46px; height: 46px; flex-shrink: 0;"></div>
+                    <div style="flex: 1; display: flex; flex-direction: column; gap: 9px;">
+                        <div class="skel-block skel-d1" style="width: 38%; max-width: 240px; height: 14px;"></div>
+                        <div class="skel-block skel-d2" style="width: 24%; max-width: 150px; height: 10px;"></div>
+                    </div>
+                </div>
+                <div class="skel-media skel-d1" style="width: 100%; height: 200px; border-radius: 18px;"></div>
+                <div style="display: flex; flex-direction: column; gap: 10px;">
+                    <div class="skel-block skel-d2" style="width: 88%; height: 12px;"></div>
+                    <div class="skel-block skel-d3" style="width: 72%; height: 12px;"></div>
+                    <div class="skel-block skel-d4" style="width: 54%; height: 12px;"></div>
+                </div>
+            </div>
+            <div class="boot-skel-grid">
+                <div class="boot-skel-card" style="padding: 20px; gap: 12px;">
+                    <div class="boot-skel-row">
+                        <div class="skel-block" style="width: 36px; height: 36px; flex-shrink: 0;"></div>
+                        <div style="flex: 1; display: flex; flex-direction: column; gap: 7px;">
+                            <div class="skel-block skel-d1" style="width: 52%; height: 12px;"></div>
+                            <div class="skel-block skel-d2" style="width: 34%; height: 9px;"></div>
+                        </div>
+                    </div>
+                    <div class="skel-media skel-d2" style="width: 100%; height: 112px; border-radius: 14px;"></div>
+                    <div class="skel-block skel-d3" style="width: 78%; height: 10px;"></div>
+                </div>
+                <div class="boot-skel-card" style="padding: 20px; gap: 12px;">
+                    <div class="boot-skel-row">
+                        <div class="skel-block skel-d1" style="width: 36px; height: 36px; flex-shrink: 0;"></div>
+                        <div style="flex: 1; display: flex; flex-direction: column; gap: 7px;">
+                            <div class="skel-block skel-d2" style="width: 48%; height: 12px;"></div>
+                            <div class="skel-block skel-d3" style="width: 30%; height: 9px;"></div>
+                        </div>
+                    </div>
+                    <div class="skel-media skel-d3" style="width: 100%; height: 112px; border-radius: 14px;"></div>
+                    <div class="skel-block skel-d4" style="width: 68%; height: 10px;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification Container (Shared across Auth & Main App) -->
     <div id="toastContainer" style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed right-3 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
-    <!-- ==================== 0. AUTHENTICATION GATE (LOGIN & REGISTER) ==================== -->
-    <div id="authScreen" class="min-h-screen medical-auth-bg flex flex-col justify-between p-4 sm:p-6 lg:p-8">
-        <!-- Top Brand Strip -->
-        <div class="max-w-5xl w-full mx-auto flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-medical-600 to-medical-900 flex items-center justify-center text-white shadow-md shadow-sky-600/20">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
-                        <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-                        <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-                        <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-                        <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
-                    </svg>
-                </div>
-                <div>
-                    <span class="font-bold text-slate-900 text-lg tracking-tight block leading-none">Bone Detect AI</span>
-                    <span class="text-[11px] font-medium text-medical-700">Clinical Orthopedic Decision Support</span>
-                </div>
+    <!-- ==================== 0. AUTHENTICATION GATE (MINIMAL CENTERED — CREXTIO THEME) ==================== -->
+    <div id="authScreen" class="min-h-screen min-h-[100dvh] w-full flex items-center justify-center px-5 sm:px-8 py-10">
+        <div id="authMinimalWrap" class="w-full max-w-[380px] mx-auto flex flex-col items-center">
+            <!-- Centered Minimal Brand Emblem -->
+            <div class="w-14 h-14 rounded-2xl bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-[0_12px_28px_rgba(0,0,0,0.16)] mb-4">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
+                    <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+                    <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+                    <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+                    <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+                </svg>
             </div>
-            <div id="authServerStatus" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-sky-200 text-xs font-semibold text-medical-800 shadow-xs">
-                <span id="authStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                <span id="authStatusText">กำลังเชื่อมต่อเซิร์ฟเวอร์...</span>
-            </div>
-        </div>
 
-        <!-- Center Auth Card -->
-        <div class="max-w-md w-full mx-auto my-8">
-            <div class="bg-white/95 backdrop-blur-md rounded-3xl border border-slate-200/90 shadow-xl shadow-sky-900/10 overflow-hidden">
-                <!-- Card Header -->
-                <div class="px-6 sm:px-8 pt-7 pb-5 text-center border-b border-slate-100">
-                    <div class="w-14 h-14 mx-auto mb-3.5 rounded-2xl bg-gradient-to-br from-medical-500 to-medical-900 flex items-center justify-center text-white shadow-lg shadow-sky-600/25">
-                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
-                            <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
-                            <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
-                            <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
-                            <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <h1 class="text-xl sm:text-2xl font-extrabold text-[#000000] tracking-tight text-center">เข้าสู่ระบบ Bone Detect AI</h1>
+            <p class="text-xs text-slate-500 mt-1 text-center">วิเคราะห์และตรวจจับรอยกระดูกหักจากภาพ X-ray</p>
+
+            <!-- Sleek Sliding Pill Switcher: Login vs Register -->
+            <div id="authTabTrack" class="relative grid grid-cols-2 p-1 bg-[#F6F6F4] border border-[#E6E4DC] rounded-full w-full mt-5 mb-5">
+                <span id="authTabSlider" class="auth-tab-slider" aria-hidden="true"></span>
+                <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
+                    class="auth-tab-active relative z-10 py-2 px-3 rounded-full text-xs sm:text-[13px] font-bold">
+                    เข้าสู่ระบบ
+                </button>
+                <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
+                    class="relative z-10 py-2 px-3 rounded-full text-xs sm:text-[13px] font-semibold">
+                    สมัครสมาชิก
+                </button>
+            </div>
+
+            <!-- Inline Alert Box for Auth Validation -->
+            <div id="authAlertBox" class="hidden w-full mb-4 p-3 rounded-2xl border text-xs font-medium flex items-start gap-2">
+                <i id="authAlertIcon" data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                <span id="authAlertText"></span>
+            </div>
+
+            <!-- Smooth Height-Animated Form Stage -->
+            <div id="authFormStage" class="auth-form-stage w-full overflow-hidden px-1 -mx-1">
+            <!-- LOGIN FORM -->
+            <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="w-full space-y-3.5 pb-5">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                    </span>
+                    <input type="text" id="loginUsername" required autocomplete="username" aria-label="ชื่อผู้ใช้งาน หรือ อีเมล (Username / Email)"
+                        placeholder="ชื่อผู้ใช้งาน หรือ อีเมล (Username / Email)"
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                </div>
+
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </span>
+                    <input type="password" id="loginPassword" required autocomplete="current-password" aria-label="รหัสผ่าน (Password)"
+                        placeholder="รหัสผ่าน (Password)"
+                        class="auth-input w-full pl-11 pr-11 py-3 text-sm focus:outline-none transition-all">
+                    <button type="button" onclick="togglePasswordVisibility('loginPassword', this)"
+                        class="auth-eye-btn absolute inset-y-0 right-0 pr-3.5 flex items-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit" id="loginSubmitBtn"
+                        class="relative w-full h-12 sm:h-[50px] px-6 rounded-full font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center">
+                        <span>เข้าสู่ระบบ</span>
+                        <span class="auth-submit-arrow absolute right-2 w-8 h-8 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- REGISTER FORM -->
+            <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden w-full space-y-3 pb-5">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="user-plus" class="w-4 h-4"></i>
+                    </span>
+                    <input type="text" id="regUsername" required minlength="3" autocomplete="username" aria-label="ตั้งชื่อผู้ใช้งาน (Username)"
+                        placeholder="ตั้งชื่อผู้ใช้งาน (อย่างน้อย 3 ตัวอักษร)"
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                </div>
+
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </span>
+                    <input type="password" id="regPassword" required minlength="4" autocomplete="new-password" aria-label="ตั้งรหัสผ่าน (Password)"
+                        placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)"
+                        class="auth-input w-full pl-11 pr-11 py-3 text-sm focus:outline-none transition-all">
+                    <button type="button" onclick="togglePasswordVisibility('regPassword', this)"
+                        class="auth-eye-btn absolute inset-y-0 right-0 pr-3.5 flex items-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </span>
+                    <input type="password" id="regConfirmPassword" required minlength="4" autocomplete="new-password" aria-label="ยืนยันรหัสผ่าน"
+                        placeholder="ยืนยันรหัสผ่านอีกครั้ง"
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                </div>
+
+                <div class="pt-1">
+                    <button type="submit" id="registerSubmitBtn"
+                        class="relative w-full h-12 sm:h-[50px] px-6 rounded-full font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center">
+                        <span>ลงทะเบียนและเข้าใช้งาน</span>
+                        <span class="auth-submit-arrow absolute right-2 w-8 h-8 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                </div>
+            </form>
+            </div>
+
+            <!-- 3-Dot Divider -->
+            <div class="w-full flex items-center justify-center gap-3 mt-1 mb-5">
+                <span class="flex-1 h-px bg-[#E6E4DC]"></span>
+                <span class="flex items-center gap-1.5">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#D4D1C6]"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#FFD85E]"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#D4D1C6]"></span>
+                </span>
+                <span class="flex-1 h-px bg-[#E6E4DC]"></span>
+            </div>
+
+            <!-- 3 Social / Alternative Login Buttons: Email, Google, Apple ID -->
+            <div class="flex items-start justify-center gap-5">
+                <!-- 1. Email Login -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <button type="button" id="btnAuthEmail" onclick="openEmailAuthModal('login')"
+                        class="auth-circle-chip w-12 h-12 flex items-center justify-center" title="เข้าสู่ระบบหรือสมัครด้วยอีเมล" aria-label="เข้าสู่ระบบด้วยอีเมล">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="2" y="4" width="20" height="16" rx="3"/>
+                            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
                         </svg>
-                    </div>
-                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900">ระบบตรวจจับรอยกระดูกหัก</h1>
-                    <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                        กรุณาเข้าสู่ระบบหรือลงทะเบียนผู้ใช้งานเพื่อเข้าถึงเครื่องมือวิเคราะห์ภาพเอกซเรย์
-                    </p>
-
-                    <!-- Auth Tabs: Login vs Register -->
-                    <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-xl mt-5">
-                        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')"
-                            class="py-2 px-3 rounded-lg text-sm font-bold bg-white text-medical-700 shadow-xs transition-all">
-                            เข้าสู่ระบบ (Login)
-                        </button>
-                        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')"
-                            class="py-2 px-3 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all">
-                            ลงทะเบียน (Register)
-                        </button>
-                    </div>
+                    </button>
+                    <span class="text-[11px] font-medium text-slate-500">อีเมล</span>
                 </div>
 
-                <!-- Card Body -->
-                <div class="p-6 sm:p-8">
-                    <!-- Inline Alert Box for Auth Validation -->
-                    <div id="authAlertBox" class="hidden mb-4 p-3.5 rounded-xl border text-xs sm:text-sm font-medium flex items-start gap-2.5">
-                        <i id="authAlertIcon" data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
-                        <span id="authAlertText"></span>
-                    </div>
+                <!-- 2. Google Sign-In -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <button type="button" id="btnAuthGoogle" onclick="handleGoogleAuthClick()"
+                        class="auth-circle-chip w-12 h-12 flex items-center justify-center" title="เข้าสู่ระบบด้วยบัญชี Google" aria-label="เข้าสู่ระบบด้วย Google">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.26-.96 2.33-2.04 3.05l3.3 2.56c1.92-1.77 3.03-4.38 3.03-7.48 0-.72-.06-1.42-.18-2.03H12z"/>
+                            <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.46l-3.3-2.56c-.91.61-2.08.97-3.45.97-2.65 0-4.9-1.79-5.7-4.2H2.89v2.64A10.2 10.2 0 0 0 12 22z"/>
+                            <path fill="#FBBC05" d="M6.3 13.75a6.12 6.12 0 0 1 0-3.5V7.61H2.89a10.2 10.2 0 0 0 0 8.78l3.41-2.64z"/>
+                            <path fill="#4285F4" d="M12 6.05c1.5 0 2.84.51 3.9 1.52l2.92-2.92C17.05 2.99 14.74 2 12 2A10.2 10.2 0 0 0 2.89 7.61l3.41 2.64c.8-2.41 3.05-4.2 5.7-4.2z"/>
+                        </svg>
+                    </button>
+                    <span class="text-[11px] font-medium text-slate-500">Google</span>
+                </div>
 
-                    <!-- LOGIN FORM -->
-                    <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
-                        <div>
-                            <label for="loginUsername" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                                ชื่อผู้ใช้งาน (Username)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                                    <i data-lucide="user" class="w-4 h-4"></i>
-                                </span>
-                                <input type="text" id="loginUsername" required autocomplete="username"
-                                    placeholder="กรอก Username ของคุณ"
-                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-600 transition-all">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="loginPassword" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                                รหัสผ่าน (Password)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                                    <i data-lucide="lock" class="w-4 h-4"></i>
-                                </span>
-                                <input type="password" id="loginPassword" required autocomplete="current-password"
-                                    placeholder="กรอกรหัสผ่าน"
-                                    class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-600 transition-all">
-                                <button type="button" onclick="togglePasswordVisibility('loginPassword', this)"
-                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="แสดง/ซ่อนรหัสผ่าน">
-                                    <i data-lucide="eye" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <button type="submit" id="loginSubmitBtn"
-                            class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-medical-600 to-medical-800 hover:from-medical-700 hover:to-medical-900 text-white font-bold text-sm shadow-lg shadow-sky-700/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
-                            <i data-lucide="log-in" class="w-4 h-4"></i>
-                            <span>เข้าสู่ระบบ Bone Detect AI</span>
-                        </button>
-                    </form>
-
-                    <!-- REGISTER FORM -->
-                    <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="hidden space-y-4">
-                        <div>
-                            <label for="regUsername" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                                ตั้งชื่อผู้ใช้งาน (Username)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                                    <i data-lucide="user-plus" class="w-4 h-4"></i>
-                                </span>
-                                <input type="text" id="regUsername" required minlength="3" autocomplete="username"
-                                    placeholder="อย่างน้อย 3 ตัวอักษร (เช่น dr_somchai)"
-                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-600 transition-all">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="regPassword" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                                ตั้งรหัสผ่าน (Password)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                                    <i data-lucide="key-round" class="w-4 h-4"></i>
-                                </span>
-                                <input type="password" id="regPassword" required minlength="4" autocomplete="new-password"
-                                    placeholder="อย่างน้อย 4 ตัวอักษร"
-                                    class="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-600 transition-all">
-                                <button type="button" onclick="togglePasswordVisibility('regPassword', this)"
-                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600" title="แสดง/ซ่อนรหัสผ่าน">
-                                    <i data-lucide="eye" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <div>
-                            <label for="regConfirmPassword" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                                ยืนยันรหัสผ่าน (Confirm Password)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
-                                    <i data-lucide="shield-check" class="w-4 h-4"></i>
-                                </span>
-                                <input type="password" id="regConfirmPassword" required minlength="4" autocomplete="new-password"
-                                    placeholder="กรอกรหัสผ่านอีกครั้งให้ตรงกัน"
-                                    class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50/50 focus:bg-white text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-medical-500/30 focus:border-medical-600 transition-all">
-                            </div>
-                        </div>
-
-                        <button type="submit" id="registerSubmitBtn"
-                            class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-medical-600 to-medical-800 hover:from-medical-700 hover:to-medical-900 text-white font-bold text-sm shadow-lg shadow-sky-700/25 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
-                            <i data-lucide="user-check" class="w-4 h-4"></i>
-                            <span>ลงทะเบียนและเข้าใช้งานทันที</span>
-                        </button>
-                    </form>
+                <!-- 3. Apple ID Sign-In -->
+                <div class="flex flex-col items-center gap-1.5">
+                    <button type="button" id="btnAuthApple" onclick="handleAppleAuthClick()"
+                        class="auth-circle-chip w-12 h-12 flex items-center justify-center" title="เข้าสู่ระบบด้วย Apple ID" aria-label="เข้าสู่ระบบด้วย Apple ID">
+                        <svg class="w-5 h-5 fill-current text-[#000000]" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M16.365 1.43c0 1.14-.465 2.21-1.225 2.99-.79.82-2.08 1.45-3.17 1.36-.13-1.09.41-2.24 1.17-3.02.8-.84 2.18-1.45 3.225-1.33zm3.67 15.92c-.43.99-.64 1.43-1.2 2.31-.78 1.21-1.88 2.71-3.25 2.72-1.21.01-1.53-.79-3.17-.78-1.64.01-1.99.8-3.21.79-1.37-.01-2.41-1.36-3.19-2.57-2.18-3.36-2.41-7.3-1.06-9.38.96-1.48 2.48-2.35 3.91-2.35 1.45 0 2.36.8 3.56.8 1.16 0 1.87-.8 3.55-.8 1.27 0 2.61.69 3.57 1.89-3.14 1.72-2.63 6.21.48 7.37z"/>
+                        </svg>
+                    </button>
+                    <span class="text-[11px] font-medium text-slate-500">Apple ID</span>
                 </div>
             </div>
         </div>
-
-        <!-- Bottom Footer Note -->
-        <p class="text-center text-xs text-slate-500">
-            Bone Detect AI • X-Ray Bone Fracture Detection System (YOLO26 &amp; FastAPI)
-        </p>
     </div>
 
     <!-- ==================== MAIN APPLICATION SHELL (HIDDEN UNTIL AUTHENTICATED) ==================== -->
     <div id="mainAppShell" class="hidden min-h-screen flex-col">
 
         <!-- ==================== 1. HEADER / NAVBAR (LUMEN FULL-WIDTH STYLE) ==================== -->
-        <header class="w-full bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <header class="w-full shrink-0 bg-white border-b border-slate-200 z-30 shadow-sm">
             <div class="w-full px-2.5 sm:px-4 xl:px-5 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-3 xl:gap-4">
                 <!-- Left: Clean Brand Logo & Title (Click to Return Home) -->
                 <div id="headerBrandBlock" onclick="switchAppView('home')" class="flex items-center gap-2 shrink-0 cursor-pointer select-none" title="กลับหน้าหลัก">
@@ -1128,33 +1590,33 @@
                         <button type="button" id="navHomeBtn" onclick="switchAppView('home')" title="หน้าหลักและคู่มือการใช้งาน"
                             class="nav-pill-active inline-flex items-center justify-center whitespace-nowrap">
                             <i data-lucide="home" class="w-[18px] h-[18px] shrink-0"></i>
-                            <span class="nav-tab-label" data-i18n="navHome">หน้าหลัก</span>
+                            <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navHome">หน้าหลัก</span></span>
                         </button>
                         <button type="button" id="navWorkspaceBtn" onclick="switchAppView('workspace')" title="วิเคราะห์ X-ray"
                             class="inline-flex items-center justify-center whitespace-nowrap">
                             <i data-lucide="scan-line" class="w-[18px] h-[18px] shrink-0"></i>
-                            <span class="nav-tab-label" data-i18n="navWorkspace">วิเคราะห์ X-ray</span>
+                            <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navWorkspace">วิเคราะห์ X-ray</span></span>
                         </button>
                         <button type="button" id="navHistoryBtn" onclick="switchAppView('history')" title="ประวัติ"
                             class="inline-flex items-center justify-center whitespace-nowrap">
                             <i data-lucide="history" class="w-[18px] h-[18px] shrink-0"></i>
-                            <span class="nav-tab-label" data-i18n="navHistory">ประวัติ</span>
+                            <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navHistory">ประวัติ</span></span>
                         </button>
                         <button type="button" id="navFriendsBtn" onclick="switchAppView('friends')" title="เพื่อน"
                             class="relative inline-flex items-center justify-center whitespace-nowrap">
                             <i data-lucide="users" class="w-[18px] h-[18px] shrink-0"></i>
-                            <span class="nav-tab-label" data-i18n="navFriends">เพื่อน</span>
+                            <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navFriends">เพื่อน</span></span>
                             <span id="navFriendsBadge" class="hidden absolute -top-1 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center shadow-xs pointer-events-none">0</span>
                         </button>
                         <button type="button" id="navProfileBtn" onclick="switchAppView('profile')" title="โปรไฟล์"
                             class="inline-flex items-center justify-center whitespace-nowrap">
                             <i data-lucide="user-cog" class="w-[18px] h-[18px] shrink-0"></i>
-                            <span class="nav-tab-label" data-i18n="navProfile">โปรไฟล์</span>
+                            <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navProfile">โปรไฟล์</span></span>
                         </button>
                         <button type="button" id="navAdminBtn" onclick="switchAppView('admin')" title="แอดมิน"
                             class="hidden inline-flex items-center justify-center whitespace-nowrap">
                             <i data-lucide="shield" class="w-[18px] h-[18px] shrink-0"></i>
-                            <span class="nav-tab-label" data-i18n="navAdmin">แอดมิน</span>
+                            <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navAdmin">แอดมิน</span></span>
                         </button>
                     </nav>
                 </div>
@@ -1212,45 +1674,48 @@
                     <button type="button" id="mobileNavHomeBtn" onclick="switchAppView('home')" title="หน้าหลักและคู่มือการใช้งาน"
                         class="nav-pill-active inline-flex items-center justify-center whitespace-nowrap">
                         <i data-lucide="home" class="w-[18px] h-[18px] shrink-0"></i>
-                        <span class="nav-tab-label" data-i18n="navHomeShort">หน้าหลัก</span>
+                        <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navHomeShort">หน้าหลัก</span></span>
                     </button>
                     <button type="button" id="mobileNavWorkspaceBtn" onclick="switchAppView('workspace')" title="วิเคราะห์ X-ray"
                         class="inline-flex items-center justify-center whitespace-nowrap">
                         <i data-lucide="scan-line" class="w-[18px] h-[18px] shrink-0"></i>
-                        <span class="nav-tab-label" data-i18n="navWorkspaceShort">วิเคราะห์</span>
+                        <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navWorkspaceShort">วิเคราะห์</span></span>
                     </button>
                     <button type="button" id="mobileNavHistoryBtn" onclick="switchAppView('history')" title="ประวัติ"
                         class="inline-flex items-center justify-center whitespace-nowrap">
                         <i data-lucide="history" class="w-[18px] h-[18px] shrink-0"></i>
-                        <span class="nav-tab-label" data-i18n="navHistoryShort">ประวัติ</span>
+                        <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navHistoryShort">ประวัติ</span></span>
                     </button>
                     <button type="button" id="mobileNavFriendsBtn" onclick="switchAppView('friends')" title="เพื่อน"
                         class="relative inline-flex items-center justify-center whitespace-nowrap">
                         <i data-lucide="users" class="w-[18px] h-[18px] shrink-0"></i>
-                        <span class="nav-tab-label" data-i18n="navFriends">เพื่อน</span>
+                        <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navFriends">เพื่อน</span></span>
                         <span id="mobileNavFriendsBadge" class="hidden absolute -top-0.5 -right-0.5 min-w-[15px] h-3.5 px-1 rounded-full bg-rose-600 text-white text-[9px] font-bold flex items-center justify-center pointer-events-none">0</span>
                     </button>
                     <button type="button" id="mobileNavProfileBtn" onclick="switchAppView('profile')" title="โปรไฟล์"
                         class="inline-flex items-center justify-center whitespace-nowrap">
                         <i data-lucide="user-cog" class="w-[18px] h-[18px] shrink-0"></i>
-                        <span class="nav-tab-label" data-i18n="navProfile">โปรไฟล์</span>
+                        <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navProfile">โปรไฟล์</span></span>
                     </button>
                     <button type="button" id="mobileNavAdminBtn" onclick="switchAppView('admin')" title="แอดมิน"
                         class="hidden inline-flex items-center justify-center whitespace-nowrap">
                         <i data-lucide="shield" class="w-[18px] h-[18px] shrink-0"></i>
-                        <span class="nav-tab-label" data-i18n="navAdminShort">แอดมิน</span>
+                        <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navAdminShort">แอดมิน</span></span>
                     </button>
                     <button type="button" id="mobileNavSettingsBtn" onclick="switchAppView('settings')" title="การตั้งค่าทั่วไป"
                         class="sm:hidden inline-flex items-center justify-center whitespace-nowrap">
                         <i data-lucide="settings" class="w-[18px] h-[18px] shrink-0"></i>
-                        <span class="nav-tab-label" data-i18n="navSettings">ตั้งค่า</span>
+                        <span class="nav-label-clip"><span class="nav-tab-label" data-i18n="navSettings">ตั้งค่า</span></span>
                     </button>
                 </div>
             </div>
         </header>
 
+        <!-- ==================== FIXED-VIEWPORT VIEW STAGE (ZERO SCROLLBAR JUMP) ==================== -->
+        <div id="appBodyStage">
+
         <!-- ==================== VIEW 0: HOME / VISUAL TUTORIAL & INTRODUCTION ==================== -->
-        <section id="homeView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+        <section id="homeView" class="hidden app-scroll-view py-6 sm:py-8 space-y-6 sm:space-y-8">
             <!-- 1. HERO BENTO BANNER: แนะนำเว็บ Bone Detect AI + ภาพประกอบ Workstation -->
             <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-8 lg:p-10 overflow-hidden relative">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
@@ -1849,7 +2314,7 @@
         </section>
 
         <!-- ==================== VIEW 1: X-RAY WORKSPACE ==================== -->
-        <main id="workspaceView" class="flex-1 w-full mx-auto p-0 flex flex-col min-h-0 overflow-hidden">
+        <main id="workspaceView" class="workspace-view-stage workspace-view-inactive p-0" aria-hidden="true">
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
@@ -2269,7 +2734,7 @@
         </main>
 
         <!-- ==================== VIEW 2: USER HISTORY VIEW ==================== -->
-        <section id="historyView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <section id="historyView" class="hidden app-scroll-view py-6 sm:py-8 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -2289,7 +2754,7 @@
         </section>
 
         <!-- ==================== VIEW 3: ADMIN CONTROL DASHBOARD ==================== -->
-        <section id="adminView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <section id="adminView" class="hidden app-scroll-view py-6 sm:py-8 space-y-6">
             <!-- Admin Header -->
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -2448,7 +2913,7 @@
         </section>
 
         <!-- ==================== VIEW 4: USER PROFILE SETTINGS ==================== -->
-        <section id="profileView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <section id="profileView" class="hidden app-scroll-view py-6 sm:py-8 space-y-6">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <h2 class="text-xl sm:text-2xl font-bold text-slate-900 flex items-center gap-2.5">
@@ -2518,7 +2983,14 @@
                                 <span id="cartoonAvatarCount" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">12 แบบ</span>
                             </div>
                             <div id="cartoonAvatarGrid" class="grid grid-cols-4 gap-2">
-                                <p class="col-span-4 text-center text-xs text-slate-400 py-3">กำลังโหลดอวตาร์...</p>
+                                <div class="flex flex-col items-center gap-1.5 p-1"><span class="w-12 h-12 rounded-full skel-block"></span><span class="w-10 h-2 skel-block skel-d1"></span></div>
+                                <div class="flex flex-col items-center gap-1.5 p-1"><span class="w-12 h-12 rounded-full skel-block skel-d1"></span><span class="w-10 h-2 skel-block skel-d2"></span></div>
+                                <div class="flex flex-col items-center gap-1.5 p-1"><span class="w-12 h-12 rounded-full skel-block skel-d2"></span><span class="w-10 h-2 skel-block skel-d3"></span></div>
+                                <div class="flex flex-col items-center gap-1.5 p-1"><span class="w-12 h-12 rounded-full skel-block skel-d3"></span><span class="w-10 h-2 skel-block skel-d4"></span></div>
+                                <div class="flex flex-col items-center gap-1.5 p-1"><span class="w-12 h-12 rounded-full skel-block skel-d1"></span><span class="w-10 h-2 skel-block skel-d2"></span></div>
+                                <div class="flex flex-col items-center gap-1.5 p-1"><span class="w-12 h-12 rounded-full skel-block skel-d2"></span><span class="w-10 h-2 skel-block skel-d3"></span></div>
+                                <div class="flex flex-col items-center gap-1.5 p-1"><span class="w-12 h-12 rounded-full skel-block skel-d3"></span><span class="w-10 h-2 skel-block skel-d4"></span></div>
+                                <div class="flex flex-col items-center gap-1.5 p-1"><span class="w-12 h-12 rounded-full skel-block skel-d4"></span><span class="w-10 h-2 skel-block"></span></div>
                             </div>
                         </div>
                     </div>
@@ -2649,7 +3121,7 @@
         </section>
 
         <!-- ==================== VIEW 5: GENERAL SETTINGS ==================== -->
-        <section id="settingsView" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <section id="settingsView" class="hidden app-scroll-view py-6 sm:py-8 space-y-6">
             <!-- Header -->
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -2852,7 +3324,7 @@
         </section>
 
         <!-- ==================== VIEW 6: FRIENDS, CHAT & SHARED SCANS ==================== -->
-        <section id="friendsView" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6">
+        <section id="friendsView" class="hidden app-scroll-view py-6 sm:py-8 space-y-6">
             <!-- Header & My Account ID -->
             <div id="friendsHeaderRow" class="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -2983,7 +3455,7 @@
                                 </div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="loadChatMessages(state.activeChatFriendId, false)"
+                                <button type="button" onclick="loadChatMessages(state.activeChatFriendId, true, true)"
                                     class="p-2 rounded-xl bg-white border border-slate-200 hover:bg-sky-50 text-slate-600 hover:text-medical-700 transition-colors"
                                     title="รีเฟรชข้อความ">
                                     <i data-lucide="refresh-cw" class="w-4 h-4"></i>
@@ -3035,6 +3507,8 @@
             </div>
         </section>
 
+        </div> <!-- End of #appBodyStage -->
+
     </div> <!-- End of #mainAppShell -->
 
     <!-- ==================== MODAL: PICK SCAN TO ATTACH IN CHAT ==================== -->
@@ -3056,6 +3530,156 @@
                 </button>
             </div>
             <div id="shareScanPickerList" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-slate-50/40"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: EMAIL LOGIN / REGISTER ==================== -->
+    <div id="emailAuthModal" onclick="if (event.target === this) closeEmailAuthModal()"
+        class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-card-pop bg-white rounded-3xl max-w-md w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-6 sm:p-7 relative">
+            <button type="button" onclick="closeEmailAuthModal()"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
+                title="ปิดหน้าต่าง">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="flex flex-col items-center text-center mb-4">
+                <div class="w-12 h-12 rounded-2xl bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-md mb-3">
+                    <i data-lucide="mail" class="w-5 h-5"></i>
+                </div>
+                <h3 class="text-lg font-extrabold text-[#000000]">เข้าสู่ระบบด้วยอีเมล</h3>
+                <p class="text-xs text-slate-500 mt-0.5">ใช้อีเมลที่ผูกกับบัญชี Bone Detect AI หรือสมัครบัญชีใหม่ด้วยอีเมล</p>
+            </div>
+
+            <div id="emailTabTrack" class="relative grid grid-cols-2 p-1 bg-[#F6F6F4] border border-[#E6E4DC] rounded-full w-full mb-4">
+                <span id="emailTabSlider" class="auth-tab-slider" aria-hidden="true"></span>
+                <button type="button" id="emailTabLoginBtn" onclick="switchEmailAuthTab('login')"
+                    class="auth-tab-active relative z-10 py-2 px-3 rounded-full text-xs font-bold">
+                    เข้าสู่ระบบ
+                </button>
+                <button type="button" id="emailTabRegisterBtn" onclick="switchEmailAuthTab('register')"
+                    class="relative z-10 py-2 px-3 rounded-full text-xs font-semibold">
+                    สมัครด้วยอีเมล
+                </button>
+            </div>
+
+            <div id="emailAuthAlertBox" class="hidden w-full mb-3.5 p-3 rounded-2xl border text-xs font-medium flex items-start gap-2">
+                <i id="emailAuthAlertIcon" data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+                <span id="emailAuthAlertText"></span>
+            </div>
+
+            <div id="emailFormStage" class="auth-form-stage w-full overflow-hidden px-1 -mx-1">
+            <!-- EMAIL LOGIN FORM -->
+            <form id="emailLoginForm" onsubmit="handleEmailLoginSubmit(event)" class="space-y-3 pb-4">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </span>
+                    <input type="email" id="emailLoginInput" required autocomplete="email"
+                        placeholder="อีเมลของคุณ (เช่น name@example.com)"
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                </div>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </span>
+                    <input type="password" id="emailLoginPassword" required autocomplete="current-password"
+                        placeholder="รหัสผ่าน (Password)"
+                        class="auth-input w-full pl-11 pr-11 py-3 text-sm focus:outline-none transition-all">
+                    <button type="button" onclick="togglePasswordVisibility('emailLoginPassword', this)"
+                        class="auth-eye-btn absolute inset-y-0 right-0 pr-3.5 flex items-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="pt-1">
+                    <button type="submit" id="emailLoginSubmitBtn"
+                        class="relative w-full h-12 px-6 rounded-full font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center">
+                        <span>เข้าสู่ระบบด้วยอีเมล</span>
+                        <span class="auth-submit-arrow absolute right-2 w-8 h-8 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                </div>
+            </form>
+
+            <!-- EMAIL REGISTER FORM -->
+            <form id="emailRegisterForm" onsubmit="handleEmailRegisterSubmit(event)" class="hidden space-y-3 pb-4">
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </span>
+                    <input type="email" id="emailRegInput" required autocomplete="email"
+                        placeholder="อีเมลสำหรับสมัคร (เช่น name@example.com)"
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                </div>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="user" class="w-4 h-4"></i>
+                    </span>
+                    <input type="text" id="emailRegNameInput" maxlength="120" autocomplete="name"
+                        placeholder="ชื่อ-นามสกุล (ไม่บังคับ)"
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                </div>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="key-round" class="w-4 h-4"></i>
+                    </span>
+                    <input type="password" id="emailRegPassword" required minlength="4" autocomplete="new-password"
+                        placeholder="ตั้งรหัสผ่าน (อย่างน้อย 4 ตัวอักษร)"
+                        class="auth-input w-full pl-11 pr-11 py-3 text-sm focus:outline-none transition-all">
+                    <button type="button" onclick="togglePasswordVisibility('emailRegPassword', this)"
+                        class="auth-eye-btn absolute inset-y-0 right-0 pr-3.5 flex items-center" title="แสดง/ซ่อนรหัสผ่าน">
+                        <i data-lucide="eye" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    </span>
+                    <input type="password" id="emailRegConfirm" required minlength="4" autocomplete="new-password"
+                        placeholder="ยืนยันรหัสผ่านอีกครั้ง"
+                        class="auth-input w-full pl-11 pr-4 py-3 text-sm focus:outline-none transition-all">
+                </div>
+                <div class="pt-1">
+                    <button type="submit" id="emailRegisterSubmitBtn"
+                        class="relative w-full h-12 px-6 rounded-full font-bold text-sm active:scale-[0.99] transition-all flex items-center justify-center">
+                        <span>สมัครและเข้าใช้งานด้วยอีเมล</span>
+                        <span class="auth-submit-arrow absolute right-2 w-8 h-8 rounded-full bg-[#FFD85E] text-[#000000] flex items-center justify-center transition-transform">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </span>
+                    </button>
+                </div>
+            </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: GOOGLE / APPLE OAUTH SIGN-IN & CONFIG ==================== -->
+    <div id="oauthSetupModal" onclick="if (event.target === this) closeOAuthSetupModal()"
+        class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="modal-card-pop bg-white rounded-3xl max-w-md w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-6 sm:p-7 relative space-y-4">
+            <button type="button" onclick="closeOAuthSetupModal()"
+                class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
+                title="ปิดหน้าต่าง">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div class="flex flex-col items-center text-center">
+                <div id="oauthModalBadge" class="w-12 h-12 rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] flex items-center justify-center mb-3"></div>
+                <h3 id="oauthModalTitle" class="text-lg font-extrabold text-[#000000]">เข้าสู่ระบบ</h3>
+                <p id="oauthModalDesc" class="text-xs text-slate-600 mt-1 leading-relaxed"></p>
+            </div>
+            <!-- Live Google Rendered Button Container (Shown when GOOGLE_CLIENT_ID is configured) -->
+            <div id="googleSignInBtnContainer" class="hidden flex justify-center py-1"></div>
+            <!-- Setup Instructions (Shown when Client ID env var is not configured yet) -->
+            <div id="oauthEnvGuideBox" class="rounded-2xl bg-[#F6F6F4] border border-[#E6E4DC] p-3.5 text-xs text-slate-700 space-y-2">
+                <div class="font-bold text-[#000000]" id="oauthEnvGuideHeading">ตั้งค่า OAuth บนเซิร์ฟเวอร์</div>
+                <div id="oauthEnvGuideBody" class="space-y-1.5 leading-relaxed"></div>
+            </div>
+            <button type="button" id="oauthFallbackEmailBtn" onclick="closeOAuthSetupModal(); openEmailAuthModal('login');"
+                class="w-full h-11 px-5 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span>เข้าสู่ระบบหรือสมัครด้วยอีเมลแทนตอนนี้</span>
+            </button>
         </div>
     </div>
 
@@ -3571,7 +4195,14 @@
             quickShareRecordId: null,
             chatPollTimer: null,
             heartbeatTimer: null,
-            adminPollTimer: null
+            adminPollTimer: null,
+            viewInitialized: false,
+            viewRefreshTimer: null,
+            historyLoaded: false,
+            lastHistoryFingerprint: '',
+            lastProfileFingerprint: '',
+            lastFriendsFingerprint: '',
+            lastAdminUsersFingerprint: ''
         };
 
         function authHeaders() {
@@ -3594,23 +4225,67 @@
         }
 
         // ==================== AUTHENTICATION LOGIC ====================
+        const _stageHeightTimers = new WeakMap();
+        function animateFormStageSwap(stageEl, hideForm, showForm, direction = 'right') {
+            if (!showForm) return;
+            const alreadyShown = !showForm.classList.contains('hidden');
+            if (alreadyShown) return;
+
+            const reduced = document.documentElement.getAttribute('data-reduce-motion') === 'true';
+            if (!stageEl || reduced || stageEl.offsetHeight === 0) {
+                hideForm?.classList.add('hidden');
+                showForm.classList.remove('hidden');
+                return;
+            }
+
+            const prevTimer = _stageHeightTimers.get(stageEl);
+            if (prevTimer) clearTimeout(prevTimer);
+
+            const startH = stageEl.offsetHeight;
+            stageEl.style.height = `${startH}px`;
+
+            hideForm?.classList.add('hidden');
+            showForm.classList.remove('hidden', 'auth-form-enter-right', 'auth-form-enter-left');
+            void showForm.offsetWidth;
+            showForm.classList.add(direction === 'right' ? 'auth-form-enter-right' : 'auth-form-enter-left');
+
+            const endH = showForm.offsetHeight;
+            requestAnimationFrame(() => {
+                stageEl.style.height = `${endH}px`;
+            });
+
+            const timer = setTimeout(() => {
+                stageEl.style.height = '';
+                showForm.classList.remove('auth-form-enter-right', 'auth-form-enter-left');
+            }, 390);
+            _stageHeightTimers.set(stageEl, timer);
+        }
+
         function switchAuthTab(tab) {
             const loginForm = document.getElementById('loginForm');
             const registerForm = document.getElementById('registerForm');
+            const stageEl = document.getElementById('authFormStage');
+            const sliderEl = document.getElementById('authTabSlider');
             const tabLoginBtn = document.getElementById('tabLoginBtn');
             const tabRegisterBtn = document.getElementById('tabRegisterBtn');
             hideAuthAlert();
 
-            if (tab === 'login') {
-                loginForm.classList.remove('hidden');
-                registerForm.classList.add('hidden');
-                tabLoginBtn.className = 'py-2 px-3 rounded-lg text-sm font-bold bg-white text-medical-700 shadow-xs transition-all';
-                tabRegisterBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all';
+            const isLogin = tab === 'login';
+            if (sliderEl) {
+                sliderEl.classList.toggle('is-register', !isLogin);
+            }
+            if (isLogin) {
+                animateFormStageSwap(stageEl, registerForm, loginForm, 'left');
+                tabLoginBtn.classList.add('auth-tab-active', 'font-bold');
+                tabLoginBtn.classList.remove('font-semibold');
+                tabRegisterBtn.classList.remove('auth-tab-active', 'font-bold');
+                tabRegisterBtn.classList.add('font-semibold');
             } else {
-                loginForm.classList.add('hidden');
-                registerForm.classList.remove('hidden');
-                tabRegisterBtn.className = 'py-2 px-3 rounded-lg text-sm font-bold bg-white text-medical-700 shadow-xs transition-all';
-                tabLoginBtn.className = 'py-2 px-3 rounded-lg text-sm font-semibold text-slate-500 hover:text-slate-800 transition-all';
+                animateFormStageSwap(stageEl, loginForm, registerForm, 'right');
+                tabRegisterBtn.classList.add('auth-tab-active', 'font-bold');
+                tabRegisterBtn.classList.remove('font-semibold');
+                tabLoginBtn.classList.remove('auth-tab-active', 'font-bold');
+                tabLoginBtn.classList.add('font-semibold');
             }
         }
 
@@ -3711,6 +4386,321 @@
                 showAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
                 btn.disabled = false;
+            }
+        }
+
+        // ==================== EMAIL, GOOGLE & APPLE ID AUTHENTICATION ====================
+        let authProvidersState = {
+            email: true,
+            google: false,
+            google_client_id: '',
+            apple: false,
+            apple_client_id: '',
+            apple_redirect_uri: ''
+        };
+        let googleGsiInitialized = false;
+
+        async function loadAuthProviders() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/providers`);
+                if (!res.ok) return;
+                const data = await res.json();
+                authProvidersState = { ...authProvidersState, ...data };
+            } catch {
+                // ignore when server offline
+            }
+        }
+
+        function openEmailAuthModal(tab = 'login') {
+            hideEmailAuthAlert();
+            switchEmailAuthTab(tab);
+            document.getElementById('emailAuthModal').classList.remove('hidden');
+            lucide.createIcons();
+            setTimeout(() => {
+                const target = tab === 'register'
+                    ? document.getElementById('emailRegInput')
+                    : document.getElementById('emailLoginInput');
+                target?.focus();
+            }, 60);
+        }
+
+        function closeEmailAuthModal() {
+            document.getElementById('emailAuthModal').classList.add('hidden');
+            hideEmailAuthAlert();
+        }
+
+        function switchEmailAuthTab(tab) {
+            hideEmailAuthAlert();
+            const loginForm = document.getElementById('emailLoginForm');
+            const regForm = document.getElementById('emailRegisterForm');
+            const stageEl = document.getElementById('emailFormStage');
+            const sliderEl = document.getElementById('emailTabSlider');
+            const tabLogin = document.getElementById('emailTabLoginBtn');
+            const tabReg = document.getElementById('emailTabRegisterBtn');
+            const isLogin = tab === 'login';
+            if (sliderEl) {
+                sliderEl.classList.toggle('is-register', !isLogin);
+            }
+            if (isLogin) {
+                animateFormStageSwap(stageEl, regForm, loginForm, 'left');
+            } else {
+                animateFormStageSwap(stageEl, loginForm, regForm, 'right');
+            }
+            tabLogin.classList.toggle('auth-tab-active', isLogin);
+            tabLogin.classList.toggle('font-bold', isLogin);
+            tabLogin.classList.toggle('font-semibold', !isLogin);
+            tabReg.classList.toggle('auth-tab-active', !isLogin);
+            tabReg.classList.toggle('font-bold', !isLogin);
+            tabReg.classList.toggle('font-semibold', isLogin);
+        }
+
+        function showEmailAuthAlert(message, type = 'error') {
+            const box = document.getElementById('emailAuthAlertBox');
+            const icon = document.getElementById('emailAuthAlertIcon');
+            const text = document.getElementById('emailAuthAlertText');
+            box.classList.remove('hidden', 'bg-rose-50', 'border-rose-200', 'text-rose-800', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+            if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-800');
+                icon.setAttribute('data-lucide', 'check-circle-2');
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-800');
+                icon.setAttribute('data-lucide', 'alert-circle');
+            }
+            text.textContent = message;
+            lucide.createIcons();
+        }
+
+        function hideEmailAuthAlert() {
+            document.getElementById('emailAuthAlertBox')?.classList.add('hidden');
+        }
+
+        async function handleEmailLoginSubmit(event) {
+            event.preventDefault();
+            hideEmailAuthAlert();
+            const email = document.getElementById('emailLoginInput').value.trim();
+            const password = document.getElementById('emailLoginPassword').value;
+            const btn = document.getElementById('emailLoginSubmitBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/login-email`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'เข้าสู่ระบบด้วยอีเมลไม่สำเร็จ');
+                document.getElementById('emailLoginForm').reset();
+                closeEmailAuthModal();
+                completeAuthentication(data.token, data.user, `เข้าสู่ระบบด้วยอีเมลสำเร็จ (${data.user.email || data.user.username})`, true);
+            } catch (err) {
+                showEmailAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function handleEmailRegisterSubmit(event) {
+            event.preventDefault();
+            hideEmailAuthAlert();
+            const email = document.getElementById('emailRegInput').value.trim();
+            const full_name = document.getElementById('emailRegNameInput').value.trim();
+            const password = document.getElementById('emailRegPassword').value;
+            const confirmPw = document.getElementById('emailRegConfirm').value;
+            if (password.length < 4) {
+                showEmailAuthAlert('รหัสผ่านต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
+                return;
+            }
+            if (password !== confirmPw) {
+                showEmailAuthAlert('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
+                return;
+            }
+            const btn = document.getElementById('emailRegisterSubmitBtn');
+            btn.disabled = true;
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/register-email`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, full_name })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'สมัครสมาชิกด้วยอีเมลไม่สำเร็จ');
+                document.getElementById('emailRegisterForm').reset();
+                closeEmailAuthModal();
+                completeAuthentication(data.token, data.user, `สมัครและเข้าใช้งานด้วยอีเมลสำเร็จ (${data.user.email || data.user.username})`, true);
+            } catch (err) {
+                showEmailAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function loadExternalScriptOnce(src, id) {
+            return new Promise((resolve, reject) => {
+                if (document.getElementById(id)) {
+                    resolve();
+                    return;
+                }
+                const s = document.createElement('script');
+                s.id = id;
+                s.src = src;
+                s.async = true;
+                s.defer = true;
+                s.onload = () => resolve();
+                s.onerror = () => reject(new Error(`ไม่สามารถโหลดสคริปต์ ${src} ได้`));
+                document.head.appendChild(s);
+            });
+        }
+
+        function closeOAuthSetupModal() {
+            document.getElementById('oauthSetupModal').classList.add('hidden');
+        }
+
+        function openOAuthSetupModal(provider, liveGoogleBtn = false) {
+            const modal = document.getElementById('oauthSetupModal');
+            const badge = document.getElementById('oauthModalBadge');
+            const title = document.getElementById('oauthModalTitle');
+            const desc = document.getElementById('oauthModalDesc');
+            const gContainer = document.getElementById('googleSignInBtnContainer');
+            const guideBox = document.getElementById('oauthEnvGuideBox');
+            const guideHeading = document.getElementById('oauthEnvGuideHeading');
+            const guideBody = document.getElementById('oauthEnvGuideBody');
+            const origin = window.location.origin;
+
+            gContainer.classList.add('hidden');
+            gContainer.innerHTML = '';
+            guideBox.classList.remove('hidden');
+
+            if (provider === 'google') {
+                badge.innerHTML = document.getElementById('btnAuthGoogle').innerHTML;
+                title.textContent = liveGoogleBtn ? 'เลือกบัญชี Google เพื่อเข้าสู่ระบบ' : 'เชื่อมต่อ Google Sign-In';
+                if (liveGoogleBtn) {
+                    desc.textContent = 'คลิกปุ่ม Google ด้านล่างเพื่อยืนยันตัวตนและเข้าใช้งาน Bone Detect AI ทันที';
+                    guideBox.classList.add('hidden');
+                    gContainer.classList.remove('hidden');
+                } else {
+                    desc.textContent = 'ระบบรองรับ Google Sign-In (OAuth 2.0 / OIDC) พร้อมใช้งานแล้ว เหลือเพียงตั้งค่า Client ID (ฟรีจาก Google Cloud Console)';
+                    guideHeading.textContent = 'วิธีเปิดใช้งาน Google Sign-In (ฟรี):';
+                    guideBody.innerHTML = `
+                        <p>1. สร้าง <strong>OAuth 2.0 Client ID (Web)</strong> ที่ Google Cloud Console</p>
+                        <p>2. ใส่ Authorized JavaScript Origins: <code class="px-1.5 py-0.5 rounded bg-white border border-[#E6E4DC] font-mono text-[11px]">${origin}</code></p>
+                        <p>3. ตั้งค่า Environment Variable: <code class="px-1.5 py-0.5 rounded bg-white border border-[#E6E4DC] font-mono text-[11px]">GOOGLE_CLIENT_ID=...</code> แล้วรีสตาร์ตเซิร์ฟเวอร์</p>
+                    `;
+                }
+            } else {
+                badge.innerHTML = document.getElementById('btnAuthApple').innerHTML;
+                title.textContent = 'เชื่อมต่อ Apple ID (Sign in with Apple)';
+                desc.textContent = 'ระบบรองรับการตรวจสอบลายเซ็น Apple ID Token (RS256 JWKS) แล้ว จำเป็นต้องตั้งค่า Services ID จากบัญชี Apple Developer';
+                guideHeading.textContent = 'วิธีเปิดใช้งาน Sign in with Apple:';
+                guideBody.innerHTML = `
+                    <p>1. สร้าง <strong>Services ID</strong> และยืนยันโดเมนใน Apple Developer Portal</p>
+                    <p>2. ใส่ Return URL: <code class="px-1.5 py-0.5 rounded bg-white border border-[#E6E4DC] font-mono text-[11px]">${origin}/</code></p>
+                    <p>3. ตั้งค่า Environment Variable: <code class="px-1.5 py-0.5 rounded bg-white border border-[#E6E4DC] font-mono text-[11px]">APPLE_CLIENT_ID=...</code> และ <code class="px-1.5 py-0.5 rounded bg-white border border-[#E6E4DC] font-mono text-[11px]">APPLE_REDIRECT_URI=${origin}/</code></p>
+                `;
+            }
+
+            modal.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        async function handleGoogleCredentialResponse(response) {
+            if (!response || !response.credential) {
+                showAuthAlert('ไม่ได้รับข้อมูลยืนยันตัวตนจาก Google');
+                return;
+            }
+            try {
+                const res = await fetch(`${API_BASE_URL}/auth/google`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_token: response.credential })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ');
+                closeOAuthSetupModal();
+                completeAuthentication(data.token, data.user, `เข้าสู่ระบบด้วย Google สำเร็จ (${data.user.email || data.user.username})`, true);
+            } catch (err) {
+                closeOAuthSetupModal();
+                showAuthAlert(err.message || 'เกิดข้อผิดพลาดในการเข้าสู่ระบบด้วย Google');
+            }
+        }
+
+        async function handleGoogleAuthClick() {
+            hideAuthAlert();
+            if (!authProvidersState.google || !authProvidersState.google_client_id) {
+                await loadAuthProviders();
+            }
+            if (!authProvidersState.google || !authProvidersState.google_client_id) {
+                openOAuthSetupModal('google', false);
+                return;
+            }
+            try {
+                await loadExternalScriptOnce('https://accounts.google.com/gsi/client', 'google-gsi-sdk');
+                if (!window.google?.accounts?.id) {
+                    throw new Error('Google Identity Services ยังไม่พร้อมใช้งาน');
+                }
+                if (!googleGsiInitialized) {
+                    window.google.accounts.id.initialize({
+                        client_id: authProvidersState.google_client_id,
+                        callback: handleGoogleCredentialResponse,
+                        ux_mode: 'popup'
+                    });
+                    googleGsiInitialized = true;
+                }
+                openOAuthSetupModal('google', true);
+                const container = document.getElementById('googleSignInBtnContainer');
+                window.google.accounts.id.renderButton(container, {
+                    theme: 'outline',
+                    size: 'large',
+                    shape: 'pill',
+                    width: 280,
+                    text: 'signin_with'
+                });
+                window.google.accounts.id.prompt();
+            } catch (err) {
+                showAuthAlert(err.message || 'ไม่สามารถเปิดหน้าต่าง Google Sign-In ได้');
+            }
+        }
+
+        async function handleAppleAuthClick() {
+            hideAuthAlert();
+            if (!authProvidersState.apple || !authProvidersState.apple_client_id) {
+                await loadAuthProviders();
+            }
+            if (!authProvidersState.apple || !authProvidersState.apple_client_id) {
+                openOAuthSetupModal('apple', false);
+                return;
+            }
+            try {
+                await loadExternalScriptOnce(
+                    'https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js',
+                    'apple-signin-sdk'
+                );
+                if (!window.AppleID?.auth) {
+                    throw new Error('Apple Sign In SDK ยังไม่พร้อมใช้งาน');
+                }
+                window.AppleID.auth.init({
+                    clientId: authProvidersState.apple_client_id,
+                    scope: 'name email',
+                    redirectURI: authProvidersState.apple_redirect_uri || `${window.location.origin}/`,
+                    usePopup: true
+                });
+                const appleRes = await window.AppleID.auth.signIn();
+                const idToken = appleRes?.authorization?.id_token;
+                if (!idToken) throw new Error('ไม่ได้รับ Apple ID Token');
+                const firstName = appleRes?.user?.name?.firstName || '';
+                const lastName = appleRes?.user?.name?.lastName || '';
+                const fullName = `${firstName} ${lastName}`.trim();
+
+                const res = await fetch(`${API_BASE_URL}/auth/apple`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id_token: idToken, full_name: fullName })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || 'เข้าสู่ระบบด้วย Apple ID ไม่สำเร็จ');
+                completeAuthentication(data.token, data.user, `เข้าสู่ระบบด้วย Apple ID สำเร็จ (${data.user.email || data.user.username})`, true);
+            } catch (err) {
+                if (err?.error === 'popup_closed_by_user') return;
+                showAuthAlert(err.message || 'ไม่สามารถเข้าสู่ระบบด้วย Apple ID ได้');
             }
         }
 
@@ -3835,16 +4825,22 @@
             roleBadge.className = isStaff ? meta.headerBadgeClass : 'hidden';
             avatar.className = `w-5 h-5 sm:w-6 sm:h-6 rounded-full ${meta.avatarBg} text-white flex items-center justify-center shrink-0 overflow-hidden`;
 
-            if (user.avatar_data_url) {
-                avatar.innerHTML = '';
-                const img = document.createElement('img');
-                img.src = user.avatar_data_url;
-                img.alt = displayName;
-                img.className = 'w-full h-full object-cover';
-                avatar.appendChild(img);
-            } else {
-                avatar.innerHTML = `<i data-lucide="${meta.icon === 'user' ? 'user-check' : meta.icon}" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>`;
-                lucide.createIcons();
+            const nextAvatarKey = user.avatar_data_url
+                ? `img:${user.avatar_data_url}`
+                : `icon:${meta.icon === 'user' ? 'user-check' : meta.icon}`;
+            if (avatar.dataset.avatarKey !== nextAvatarKey) {
+                avatar.dataset.avatarKey = nextAvatarKey;
+                if (user.avatar_data_url) {
+                    avatar.innerHTML = '';
+                    const img = document.createElement('img');
+                    img.src = user.avatar_data_url;
+                    img.alt = displayName;
+                    img.className = 'w-full h-full object-cover';
+                    avatar.appendChild(img);
+                } else {
+                    avatar.innerHTML = `<i data-lucide="${meta.icon === 'user' ? 'user-check' : meta.icon}" class="w-3 h-3 sm:w-3.5 sm:h-3.5"></i>`;
+                    lucide.createIcons();
+                }
             }
         }
 
@@ -3868,6 +4864,7 @@
             switchAppView('home');
 
             document.getElementById('authScreen').classList.add('hidden');
+            document.body.classList.add('app-shell-active');
             const appShell = document.getElementById('mainAppShell');
             appShell.classList.remove('hidden');
             appShell.classList.add('flex');
@@ -3906,8 +4903,21 @@
 
             state.token = '';
             state.currentUser = null;
+            state.viewInitialized = false;
+            if (state.viewRefreshTimer) {
+                clearTimeout(state.viewRefreshTimer);
+                state.viewRefreshTimer = null;
+            }
+            state.historyLoaded = false;
+            state.lastHistoryFingerprint = '';
+            state.lastProfileFingerprint = '';
+            state.lastFriendsFingerprint = '';
+            state.lastAdminUsersFingerprint = '';
+            const myHistEl = document.getElementById('myHistoryList');
+            if (myHistEl) myHistEl.innerHTML = '';
             syncAuthToFdrFrame();
             syncFdrBodyClass();
+            document.body.classList.remove('app-shell-active');
             state.adminOverview = null;
             state.friendsData = null;
             state.activeChatFriendId = null;
@@ -3932,21 +4942,46 @@
             if (view === 'admin' && !isStaffRole(state.currentUser?.role)) {
                 view = 'home';
             }
+            const prevView = state.activeView;
+            if (state.viewInitialized && prevView === view) {
+                return;
+            }
+            const animateTransition = state.viewInitialized && prevView !== view;
+            state.viewInitialized = true;
             state.activeView = view;
 
-            const views = {
+            const scrollViews = {
                 home: document.getElementById('homeView'),
-                workspace: document.getElementById('workspaceView'),
                 history: document.getElementById('historyView'),
                 friends: document.getElementById('friendsView'),
                 profile: document.getElementById('profileView'),
                 admin: document.getElementById('adminView'),
                 settings: document.getElementById('settingsView')
             };
-            Object.entries(views).forEach(([key, el]) => {
+            const workspaceEl = document.getElementById('workspaceView');
+
+            // Keep #workspaceView iframe permanently mounted (never display:none) so switching to/from X-ray has zero flash & zero layout rebuild
+            if (workspaceEl) {
+                const isWorkspace = view === 'workspace';
+                workspaceEl.classList.toggle('workspace-view-inactive', !isWorkspace);
+                workspaceEl.setAttribute('aria-hidden', isWorkspace ? 'false' : 'true');
+                if ('inert' in workspaceEl) {
+                    workspaceEl.inert = !isWorkspace;
+                }
+            }
+
+            Object.entries(scrollViews).forEach(([key, el]) => {
                 if (!el) return;
-                if (key === view) el.classList.remove('hidden');
-                else el.classList.add('hidden');
+                el.classList.remove('view-fade-smooth');
+                if (key === view) {
+                    el.classList.remove('hidden');
+                    el.scrollTop = 0;
+                    if (animateTransition) {
+                        el.classList.add('view-fade-smooth');
+                    }
+                } else {
+                    el.classList.add('hidden');
+                }
             });
 
             const headerSettingsBtn = document.getElementById('headerSettingsBtn');
@@ -4000,20 +5035,45 @@
                 stopAdminPolling();
             }
 
-            if (view === 'workspace') {
-                resizeAndRenderCanvas();
-            } else if (view === 'history') {
-                loadMyHistory();
-            } else if (view === 'friends') {
-                loadFriendsDashboard();
-                startChatPolling();
-            } else if (view === 'profile') {
-                loadMyProfile();
-            } else if (view === 'admin') {
-                loadAdminDashboard();
-                startAdminPolling();
-            } else if (view === 'settings') {
-                syncSettingsUI();
+            if (state.viewRefreshTimer) {
+                clearTimeout(state.viewRefreshTimer);
+                state.viewRefreshTimer = null;
+            }
+
+            const runViewLoader = () => {
+                if (state.activeView !== view) return;
+                if (view === 'workspace') {
+                    const classicGrid = document.getElementById('classicWorkspaceGrid');
+                    if (classicGrid && !classicGrid.classList.contains('hidden')) {
+                        resizeAndRenderCanvas();
+                    }
+                } else if (view === 'history') {
+                    loadMyHistory(state.historyLoaded);
+                } else if (view === 'friends') {
+                    loadFriendsDashboard(Boolean(state.friendsData));
+                    startChatPolling();
+                } else if (view === 'profile') {
+                    loadMyProfile(Boolean(state.lastProfileFingerprint));
+                } else if (view === 'admin') {
+                    loadAdminDashboard(Boolean(state.adminOverview));
+                    startAdminPolling();
+                } else if (view === 'settings') {
+                    syncSettingsUI();
+                }
+            };
+
+            const isCachedRevisit = (
+                (view === 'history' && state.historyLoaded) ||
+                (view === 'friends' && Boolean(state.friendsData)) ||
+                (view === 'profile' && Boolean(state.lastProfileFingerprint)) ||
+                (view === 'admin' && Boolean(state.adminOverview))
+            );
+
+            // On cached revisits, let the 180ms fade + nav pill spring finish at locked 60fps before silently syncing fresh data
+            if (animateTransition && isCachedRevisit) {
+                state.viewRefreshTimer = setTimeout(runViewLoader, 200);
+            } else {
+                requestAnimationFrame(runViewLoader);
             }
         }
 
@@ -4037,8 +5097,8 @@
                     dot.className = 'relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500';
                     text.textContent = (I18N_DICT[appSettings.language] || I18N_DICT.th).statusOnline;
 
-                    authDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                    authText.textContent = 'FastAPI Backend พร้อมใช้งาน';
+                    if (authDot) authDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                    if (authText) authText.textContent = 'FastAPI Backend พร้อมใช้งาน';
 
                     if (!state.hasAnalyzedUpload && typeof data.default_conf === 'number') {
                         const pct = appSettings.customConfSet ? appSettings.defaultConfPct : Math.round(data.default_conf * 100);
@@ -4058,41 +5118,265 @@
                 dot.className = 'relative inline-flex rounded-full h-2 w-2 bg-rose-500';
                 text.textContent = (I18N_DICT[appSettings.language] || I18N_DICT.th).statusOffline;
 
-                authDot.className = 'w-2 h-2 rounded-full bg-rose-500';
-                authText.textContent = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้';
+                if (authDot) authDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                if (authText) authText.textContent = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้';
                 return false;
             }
         }
 
         // ==================== INITIALIZATION ====================
-        window.addEventListener('DOMContentLoaded', async () => {
-            loadAppSettings();
-            initWorkspaceMode();
-            setupSettingsHandlers();
-            setupUploadHandlers();
-            setupCanvasPanHandlers();
-            resizeAndRenderCanvas();
-            await checkServerHealth();
+        const BOOT_START_MS = performance.now();
+        let bootSkeletonDismissed = false;
 
-            if (state.token) {
-                try {
-                    const res = await fetch(`${API_BASE_URL}/auth/me`, { headers: authHeaders() });
-                    if (res.ok) {
-                        const user = await res.json();
-                        completeAuthentication(state.token, user, null);
-                    } else {
-                        state.token = '';
-                        safeStorageRemove(AUTH_TOKEN_KEY);
-                    }
-                } catch {
-                    // keep on auth screen if backend unreachable
+        function dismissBootSkeleton() {
+            if (bootSkeletonDismissed) return;
+            bootSkeletonDismissed = true;
+            const bootEl = document.getElementById('appBootSkeleton');
+            if (!bootEl) return;
+            const reduceMotion = document.documentElement.getAttribute('data-reduce-motion') === 'true';
+            const elapsed = performance.now() - BOOT_START_MS;
+            const minHold = reduceMotion ? 0 : Math.max(0, 320 - elapsed);
+            setTimeout(() => {
+                if (reduceMotion) {
+                    bootEl.style.display = 'none';
+                    return;
                 }
+                bootEl.classList.add('boot-skel-done');
+                setTimeout(() => {
+                    bootEl.style.display = 'none';
+                }, 340);
+            }, minHold);
+        }
+        setTimeout(dismissBootSkeleton, 6000);
+
+        // ==================== PULSE -> CROSSFADE SKELETON ENGINE ====================
+        let skelSeqCounter = 0;
+
+        function isReduceMotionActive() {
+            return document.documentElement.getAttribute('data-reduce-motion') === 'true';
+        }
+
+        function buildHistoryCardSkeletonsHtml(count = 2) {
+            return Array.from({ length: count }, (_, idx) => `
+                <div class="bg-white rounded-2xl border border-[#EAE8E1] p-5 space-y-4 shadow-xs">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 flex-1 min-w-0">
+                            <div class="w-10 h-10 rounded-full skel-block shrink-0 ${idx % 2 ? 'skel-d1' : ''}"></div>
+                            <div class="flex-1 space-y-2 min-w-0">
+                                <div class="h-3.5 w-3/5 skel-block skel-d1"></div>
+                                <div class="h-2.5 w-2/5 skel-block skel-d2"></div>
+                            </div>
+                        </div>
+                        <div class="h-6 w-20 rounded-full skel-block skel-d2 shrink-0"></div>
+                    </div>
+                    <div class="w-full h-52 sm:h-60 skel-media skel-d1"></div>
+                    <div class="space-y-2.5 pt-0.5">
+                        <div class="h-3 w-[88%] skel-block skel-d2"></div>
+                        <div class="h-3 w-[74%] skel-block skel-d3"></div>
+                        <div class="h-3 w-[56%] skel-block skel-d4"></div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-1">
+                        <div class="h-8 w-28 skel-block skel-d2"></div>
+                        <div class="h-8 w-24 skel-block skel-d3"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function buildFriendRowSkeletonsHtml(count = 4) {
+            return Array.from({ length: count }, (_, idx) => `
+                <div class="p-2.5 rounded-xl border border-[#ECEAE2] bg-white flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full skel-block shrink-0 skel-d${(idx % 3) + 1}"></div>
+                    <div class="flex-1 min-w-0 space-y-2">
+                        <div class="h-3 w-3/5 skel-block skel-d1"></div>
+                        <div class="h-2.5 w-4/5 skel-block skel-d2"></div>
+                    </div>
+                    <div class="h-4 w-11 skel-block skel-d3 shrink-0"></div>
+                </div>
+            `).join('');
+        }
+
+        function buildChatBubbleSkeletonsHtml() {
+            return `
+                <div class="space-y-3.5 py-1">
+                    <div class="flex flex-col items-start">
+                        <div class="w-[64%] max-w-[280px] rounded-2xl rounded-bl-sm bg-white border border-[#EAE8E1] p-3.5 space-y-2">
+                            <div class="h-3 w-[86%] skel-block"></div>
+                            <div class="h-3 w-[58%] skel-block skel-d1"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <div class="w-[54%] max-w-[230px] rounded-2xl rounded-br-sm bg-white border border-[#EAE8E1] p-3.5 space-y-2">
+                            <div class="h-3 w-[82%] skel-block skel-d1"></div>
+                            <div class="h-3 w-[48%] skel-block skel-d2"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <div class="w-[72%] max-w-[300px] rounded-2xl rounded-bl-sm bg-white border border-[#EAE8E1] p-3.5 space-y-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-7 h-7 rounded-full skel-block shrink-0"></div>
+                                <div class="flex-1 space-y-1.5">
+                                    <div class="h-2.5 w-3/5 skel-block skel-d1"></div>
+                                    <div class="h-2 w-2/5 skel-block skel-d2"></div>
+                                </div>
+                            </div>
+                            <div class="w-full h-32 skel-media skel-d1"></div>
+                            <div class="space-y-1.5">
+                                <div class="h-2.5 w-[84%] skel-block skel-d2"></div>
+                                <div class="h-2.5 w-[60%] skel-block skel-d3"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-end">
+                        <div class="w-[46%] max-w-[190px] rounded-2xl rounded-br-sm bg-white border border-[#EAE8E1] p-3">
+                            <div class="h-3 w-[78%] skel-block skel-d3"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function buildAvatarGridSkeletonsHtml(count = 12) {
+            return Array.from({ length: count }, (_, idx) => `
+                <div class="flex flex-col items-center gap-1.5 p-1">
+                    <span class="w-12 h-12 rounded-full skel-block skel-d${(idx % 4) + 1}"></span>
+                    <span class="w-10 h-2 skel-block skel-d${((idx + 1) % 4) + 1}"></span>
+                </div>
+            `).join('');
+        }
+
+        function buildAdminTableRowSkeletonsHtml(count = 5) {
+            return Array.from({ length: count }, (_, idx) => `
+                <tr data-skel-row="1">
+                    <td class="px-5 py-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-full skel-block shrink-0 skel-d${(idx % 3) + 1}"></div>
+                            <div class="space-y-1.5">
+                                <div class="h-3 w-32 skel-block skel-d1"></div>
+                                <div class="h-2.5 w-24 skel-block skel-d2"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-5 py-3.5"><div class="flex items-center gap-1.5"><div class="h-5 w-16 skel-block skel-d1"></div><div class="h-5 w-14 skel-block skel-d2"></div></div></td>
+                    <td class="px-5 py-3.5"><div class="h-6 w-24 rounded-lg skel-block skel-d2"></div></td>
+                    <td class="px-5 py-3.5"><div class="h-3.5 w-12 mx-auto skel-block skel-d3"></div></td>
+                    <td class="px-5 py-3.5"><div class="h-3 w-24 skel-block skel-d3"></div></td>
+                    <td class="px-5 py-3.5"><div class="flex justify-end gap-1.5"><div class="h-7 w-24 rounded-lg skel-block skel-d2"></div><div class="h-7 w-14 rounded-lg skel-block skel-d3"></div></div></td>
+                </tr>
+            `).join('');
+        }
+
+        function buildCompactPickerSkeletonsHtml(count = 4, squareThumb = true) {
+            return Array.from({ length: count }, (_, idx) => `
+                <div class="p-3 rounded-xl border border-[#ECEAE2] bg-white flex items-center gap-3">
+                    <div class="${squareThumb ? 'w-14 h-14 rounded-lg skel-media' : 'w-9 h-9 rounded-full skel-block'} shrink-0 skel-d${(idx % 3) + 1}"></div>
+                    <div class="flex-1 min-w-0 space-y-2">
+                        <div class="h-3.5 w-3/5 skel-block skel-d1"></div>
+                        <div class="h-2.5 w-2/5 skel-block skel-d2"></div>
+                    </div>
+                    <div class="h-7 w-16 rounded-full skel-block skel-d3 shrink-0"></div>
+                </div>
+            `).join('');
+        }
+
+        function showPulseSkeleton(container, html, mode = 'block', overlayClass = '') {
+            if (!container) return null;
+            const token = String(++skelSeqCounter);
+            container.dataset.skelToken = token;
+            container.querySelectorAll(':scope > .skel-swap-overlay').forEach(n => n.remove());
+            container.innerHTML = html;
+            return { token, startedAt: performance.now(), html, mode, overlayClass };
+        }
+
+        async function crossfadeSwapContent(container, ctx, renderRealFn, minPulseMs = 280) {
+            if (!container) return false;
+            if (!ctx) {
+                renderRealFn();
+                return true;
+            }
+            const reduceMotion = isReduceMotionActive();
+            const waitMs = reduceMotion ? 0 : Math.max(0, minPulseMs - (performance.now() - ctx.startedAt));
+            if (waitMs > 0) {
+                await new Promise(resolve => setTimeout(resolve, waitMs));
+            }
+            if (container.dataset.skelToken !== ctx.token) {
+                return false;
             }
 
-            window.addEventListener('resize', resizeAndRenderCanvas);
-            window.addEventListener('orientationchange', () => setTimeout(resizeAndRenderCanvas, 200));
-            if (window.visualViewport) {
-                window.visualViewport.addEventListener('resize', resizeAndRenderCanvas);
+            if (reduceMotion) {
+                renderRealFn();
+                return true;
+            }
+
+            if (ctx.mode === 'tbody') {
+                container.querySelectorAll('tr[data-skel-row="1"]').forEach(r => r.classList.add('skel-swap-out-inline'));
+                await new Promise(resolve => setTimeout(resolve, 150));
+                if (container.dataset.skelToken !== ctx.token) return false;
+                renderRealFn();
+                Array.from(container.children).forEach(ch => ch.classList.add('skel-content-in'));
+                setTimeout(() => {
+                    Array.from(container.children).forEach(ch => ch.classList.remove('skel-content-in'));
+                }, 320);
+                return true;
+            }
+
+            // True overlapping Pulse -> Crossfade: mount real content fading IN while skeleton dissolves OUT on top
+            container.classList.add('skel-crossfade-host');
+            const overlay = document.createElement('div');
+            overlay.className = `skel-swap-overlay ${ctx.overlayClass || ''}`.trim();
+            overlay.setAttribute('aria-hidden', 'true');
+            overlay.innerHTML = ctx.html;
+
+            renderRealFn();
+            const realChildren = Array.from(container.children);
+            realChildren.forEach(ch => ch.classList.add('skel-content-in'));
+            container.appendChild(overlay);
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    overlay.classList.add('is-fading-out');
+                });
+            });
+
+            setTimeout(() => {
+                overlay.remove();
+                realChildren.forEach(ch => ch.classList.remove('skel-content-in'));
+            }, 310);
+            return true;
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                loadAppSettings();
+                initWorkspaceMode();
+                setupSettingsHandlers();
+                setupUploadHandlers();
+                setupCanvasPanHandlers();
+                resizeAndRenderCanvas();
+                await Promise.all([checkServerHealth(), loadAuthProviders()]);
+
+                if (state.token) {
+                    try {
+                        const res = await fetch(`${API_BASE_URL}/auth/me`, { headers: authHeaders() });
+                        if (res.ok) {
+                            const user = await res.json();
+                            completeAuthentication(state.token, user, null);
+                        } else {
+                            state.token = '';
+                            safeStorageRemove(AUTH_TOKEN_KEY);
+                        }
+                    } catch {
+                        // keep on auth screen if backend unreachable
+                    }
+                }
+
+                window.addEventListener('resize', resizeAndRenderCanvas);
+                window.addEventListener('orientationchange', () => setTimeout(resizeAndRenderCanvas, 200));
+                if (window.visualViewport) {
+                    window.visualViewport.addEventListener('resize', resizeAndRenderCanvas);
+                }
+            } finally {
+                dismissBootSkeleton();
             }
         });
 
@@ -5415,30 +6699,52 @@
         }
 
         // ==================== USER HISTORY ====================
-        async function loadMyHistory() {
+        async function loadMyHistory(silent = false) {
             const container = document.getElementById('myHistoryList');
-            container.innerHTML = '<p class="text-sm text-slate-500 col-span-full">กำลังโหลดประวัติการวิเคราะห์...</p>';
+            if (!container) return;
+            let skelCtx = null;
+            if (!silent || !state.historyLoaded || container.children.length === 0) {
+                skelCtx = showPulseSkeleton(
+                    container,
+                    buildHistoryCardSkeletonsHtml(2),
+                    'grid',
+                    'grid grid-cols-1 md:grid-cols-2 gap-6'
+                );
+            }
             try {
                 const res = await fetch(`${API_BASE_URL}/history`, { headers: authHeaders() });
                 if (!res.ok) throw new Error('โหลดประวัติไม่สำเร็จ');
                 const data = await res.json();
                 const records = Array.isArray(data.records) ? data.records : [];
-                container.innerHTML = '';
+                const fingerprint = records.map(r => `${r.id}:${r.created_at || ''}:${r.count ?? 0}:${r.max_confidence ?? 0}:${Array.isArray(r.series_items) ? r.series_items.length : 1}:${(r.annotated_image_data_url || '').length}`).join('|');
 
-                if (records.length === 0) {
-                    container.innerHTML = `
-                        <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-                            <p class="text-sm font-semibold text-slate-700">ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray</p>
-                            <p class="text-xs text-slate-500 mt-1">นำเข้าและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” แล้วกดปุ่ม “บันทึกผลตรวจ” เพื่อบันทึกเป็นซี่รี่ลงประวัติ</p>
-                        </div>
-                    `;
+                if (!skelCtx && silent && state.historyLoaded && fingerprint === state.lastHistoryFingerprint) {
                     return;
                 }
+                state.historyLoaded = true;
+                state.lastHistoryFingerprint = fingerprint;
 
-                records.forEach(rec => container.appendChild(buildScanRecordCard(rec, false)));
-                lucide.createIcons();
+                await crossfadeSwapContent(container, skelCtx, () => {
+                    if (records.length === 0) {
+                        container.innerHTML = `
+                            <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                                <p class="text-sm font-semibold text-slate-700">ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray</p>
+                                <p class="text-xs text-slate-500 mt-1">นำเข้าและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” แล้วกดปุ่ม “บันทึกผลตรวจ” เพื่อบันทึกเป็นซี่รี่ลงประวัติ</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    const frag = document.createDocumentFragment();
+                    records.forEach(rec => frag.appendChild(buildScanRecordCard(rec, false)));
+                    container.replaceChildren(frag);
+                    lucide.createIcons();
+                }, 300);
             } catch (err) {
-                container.innerHTML = `<p class="text-sm text-rose-600 col-span-full">${err.message}</p>`;
+                if (!silent || !state.historyLoaded || skelCtx) {
+                    await crossfadeSwapContent(container, skelCtx, () => {
+                        container.innerHTML = `<p class="text-sm text-rose-600 col-span-full">${err.message}</p>`;
+                    }, 180);
+                }
             }
         }
 
@@ -5480,12 +6786,14 @@
             const placeholderIcon = document.getElementById('profileAvatarPlaceholderIcon');
             const removeBtn = document.getElementById('removeAvatarBtn');
             if (user.avatar_data_url) {
-                imgEl.src = user.avatar_data_url;
+                if (imgEl.getAttribute('src') !== user.avatar_data_url) {
+                    imgEl.src = user.avatar_data_url;
+                }
                 imgEl.classList.remove('hidden');
                 placeholderIcon.classList.add('hidden');
                 removeBtn.classList.remove('hidden');
             } else {
-                imgEl.src = '';
+                if (imgEl.getAttribute('src')) imgEl.src = '';
                 imgEl.classList.add('hidden');
                 placeholderIcon.classList.remove('hidden');
                 removeBtn.classList.add('hidden');
@@ -5500,7 +6808,6 @@
             document.getElementById('profOrganization').value = user.organization || '';
             document.getElementById('profBio').value = user.bio || '';
             renderCartoonAvatarPicker();
-            lucide.createIcons();
         }
 
         async function loadCartoonAvatars() {
@@ -5509,6 +6816,12 @@
                 return;
             }
             const grid = document.getElementById('cartoonAvatarGrid');
+            const skelCtx = showPulseSkeleton(
+                grid,
+                buildAvatarGridSkeletonsHtml(12),
+                'grid',
+                'grid grid-cols-4 gap-2 bg-white'
+            );
             try {
                 const res = await fetch(`${API_BASE_URL}/profile/avatars`);
                 if (!res.ok) throw new Error('โหลดอวตาร์ไม่สำเร็จ');
@@ -5516,10 +6829,14 @@
                 state.cartoonAvatars = Array.isArray(data.avatars) ? data.avatars : [];
                 const countEl = document.getElementById('cartoonAvatarCount');
                 if (countEl) countEl.textContent = `${state.cartoonAvatars.length} แบบ`;
-                renderCartoonAvatarPicker();
+                await crossfadeSwapContent(grid, skelCtx, () => {
+                    renderCartoonAvatarPicker();
+                }, 260);
             } catch {
                 if (grid) {
-                    grid.innerHTML = '<p class="col-span-4 text-center text-xs text-rose-500 py-2">โหลดรายการอวตาร์ไม่สำเร็จ</p>';
+                    await crossfadeSwapContent(grid, skelCtx, () => {
+                        grid.innerHTML = '<p class="col-span-4 text-center text-xs text-rose-500 py-2">โหลดรายการอวตาร์ไม่สำเร็จ</p>';
+                    }, 150);
                 }
             }
         }
@@ -5530,7 +6847,15 @@
             if (!Array.isArray(state.cartoonAvatars) || state.cartoonAvatars.length === 0) return;
 
             const activeUrl = state.currentUser?.avatar_data_url || '';
-            grid.innerHTML = '';
+            if (
+                grid.dataset.renderedCount === String(state.cartoonAvatars.length) &&
+                grid.dataset.activeAvatarUrl === activeUrl
+            ) {
+                return;
+            }
+            grid.dataset.renderedCount = String(state.cartoonAvatars.length);
+            grid.dataset.activeAvatarUrl = activeUrl;
+            const frag = document.createDocumentFragment();
 
             state.cartoonAvatars.forEach(item => {
                 const isSelected = Boolean(activeUrl) && activeUrl === item.data_url;
@@ -5566,8 +6891,9 @@
                 `;
                 btn.querySelector('.avatar-label').textContent = item.name;
                 btn.addEventListener('click', () => selectCartoonAvatar(item.id, item.name));
-                grid.appendChild(btn);
+                frag.appendChild(btn);
             });
+            grid.replaceChildren(frag);
         }
 
         async function selectCartoonAvatar(avatarId, avatarName) {
@@ -5594,8 +6920,8 @@
             }
         }
 
-        async function loadMyProfile() {
-            if (state.currentUser) {
+        async function loadMyProfile(silent = false) {
+            if (state.currentUser && !state.lastProfileFingerprint) {
                 populateProfileUI(state.currentUser);
             }
             loadCartoonAvatars();
@@ -5603,9 +6929,18 @@
                 const res = await fetch(`${API_BASE_URL}/profile`, { headers: authHeaders() });
                 if (!res.ok) throw new Error('โหลดข้อมูลโปรไฟล์ไม่สำเร็จ');
                 const user = await res.json();
+                const fp = JSON.stringify([
+                    user.username, user.full_name, user.gender, user.birth_date,
+                    user.phone, user.email, user.position, user.organization,
+                    user.bio, user.role, user.account_code, user.avatar_data_url
+                ]);
+                if (silent && fp === state.lastProfileFingerprint) {
+                    return;
+                }
+                state.lastProfileFingerprint = fp;
                 populateProfileUI(user);
             } catch (err) {
-                showToast(err.message, 'error');
+                if (!silent) showToast(err.message, 'error');
             }
         }
 
@@ -5727,6 +7062,16 @@
         });
 
         async function loadAdminDashboard(silent = false) {
+            const tbody = document.getElementById('adminUsersTableBody');
+            const kpiIds = ['statTotalUsers', 'statTotalScans', 'statFractureScans', 'statModelStatus'];
+            let skelCtx = null;
+            if (!silent || !state.adminOverview) {
+                skelCtx = showPulseSkeleton(tbody, buildAdminTableRowSkeletonsHtml(5), 'tbody');
+                kpiIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) el.innerHTML = '<span class="inline-block h-6 w-14 align-middle skel-block"></span>';
+                });
+            }
             try {
                 const res = await fetch(`${API_BASE_URL}/admin/overview`, { headers: authHeaders() });
                 const data = await res.json();
@@ -5764,12 +7109,23 @@
                     saveBtn.classList.toggle('cursor-not-allowed', !isSuper);
                 }
 
-                document.getElementById('statTotalUsers').textContent = sys.total_users ?? 0;
-                document.getElementById('statActiveUsers').textContent = `ออนไลน์อยู่ ${sys.online_users ?? 0} คน • ใช้งานปกติ ${sys.active_users ?? 0} บัญชี`;
-                document.getElementById('statTotalScans').textContent = sys.total_scans ?? 0;
-                document.getElementById('statFractureScans').textContent = sys.fracture_scans ?? 0;
-                document.getElementById('statModelStatus').textContent = sys.model_loaded ? 'Online (Ready)' : 'Offline';
-                document.getElementById('statModelPath').textContent = sys.model_path || '-';
+                const applyKpis = () => {
+                    const setKpi = (id, val) => {
+                        const el = document.getElementById(id);
+                        if (!el) return;
+                        el.textContent = val;
+                        if (skelCtx) {
+                            el.classList.add('skel-content-in');
+                            setTimeout(() => el.classList.remove('skel-content-in'), 300);
+                        }
+                    };
+                    setKpi('statTotalUsers', sys.total_users ?? 0);
+                    document.getElementById('statActiveUsers').textContent = `ออนไลน์อยู่ ${sys.online_users ?? 0} คน • ใช้งานปกติ ${sys.active_users ?? 0} บัญชี`;
+                    setKpi('statTotalScans', sys.total_scans ?? 0);
+                    setKpi('statFractureScans', sys.fracture_scans ?? 0);
+                    setKpi('statModelStatus', sys.model_loaded ? 'Online (Ready)' : 'Offline');
+                    document.getElementById('statModelPath').textContent = sys.model_path || '-';
+                };
 
                 if (!silent) {
                     const confPct = Math.round((sys.default_conf ?? 0.30) * 100);
@@ -5778,9 +7134,33 @@
                     document.getElementById('adminAllowRegToggle').checked = Boolean(sys.allow_registration);
                 }
 
-                renderAdminUsersTable();
-                lucide.createIcons();
+                const usersList = Array.isArray(data.users) ? data.users : [];
+                const usersFp = JSON.stringify(usersList.map(u => [
+                    u.id, u.username, u.role, u.is_active, u.is_online,
+                    u.scan_count, u.fracture_count, u.avatar_data_url ? u.avatar_data_url.length : 0
+                ])) + '|' + Array.from(state.revealedPasswords).sort().join(',');
+
+                if (skelCtx) {
+                    state.lastAdminUsersFingerprint = usersFp;
+                    await crossfadeSwapContent(tbody, skelCtx, () => {
+                        applyKpis();
+                        renderAdminUsersTable();
+                        lucide.createIcons();
+                    }, 300);
+                } else {
+                    applyKpis();
+                    if (!silent || usersFp !== state.lastAdminUsersFingerprint) {
+                        state.lastAdminUsersFingerprint = usersFp;
+                        renderAdminUsersTable();
+                        lucide.createIcons();
+                    }
+                }
             } catch (err) {
+                if (skelCtx && tbody) {
+                    await crossfadeSwapContent(tbody, skelCtx, () => {
+                        tbody.innerHTML = `<tr><td colspan="6" class="px-5 py-6 text-center text-xs text-rose-600">${err.message}</td></tr>`;
+                    }, 150);
+                }
                 if (!silent) showToast(err.message, 'error');
             }
         }
@@ -6046,7 +7426,12 @@
             const modal = document.getElementById('adminUserRecordsModal');
             const body = document.getElementById('modalUserRecordsBody');
             modal.classList.remove('hidden');
-            body.innerHTML = '<p class="text-sm text-slate-500">กำลังโหลดข้อมูลและภาพเอกซเรย์...</p>';
+            const skelCtx = showPulseSkeleton(
+                body,
+                buildHistoryCardSkeletonsHtml(2),
+                'block',
+                'space-y-4'
+            );
 
             try {
                 const res = await fetch(`${API_BASE_URL}/admin/users/${userId}/records`, {
@@ -6069,20 +7454,25 @@
                 document.getElementById('modalUserTitle').textContent = `ภาพ X-ray และผลวิเคราะห์ของ: ${user.username}`;
                 document.getElementById('modalUserSubtitle').textContent = `ID: ${user.account_code || '-'} | Role: ${user.role.toUpperCase()} | Password: ${user.password} | จำนวนทั้งหมด: ${records.length} ภาพ${profileDetails ? ' | ' + profileDetails : ''}`;
 
-                body.innerHTML = '';
-                if (records.length === 0) {
-                    body.innerHTML = `
-                        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
-                            <p class="text-sm font-semibold text-slate-700">ผู้ใช้งาน "${user.username}" ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                records.forEach(rec => body.appendChild(buildScanRecordCard(rec, true)));
-                lucide.createIcons();
+                await crossfadeSwapContent(body, skelCtx, () => {
+                    body.innerHTML = '';
+                    if (records.length === 0) {
+                        body.innerHTML = `
+                            <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+                                <p class="text-sm font-semibold text-slate-700">ผู้ใช้งาน "${user.username}" ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    const frag = document.createDocumentFragment();
+                    records.forEach(rec => frag.appendChild(buildScanRecordCard(rec, true)));
+                    body.replaceChildren(frag);
+                    lucide.createIcons();
+                }, 280);
             } catch (err) {
-                body.innerHTML = `<p class="text-sm text-rose-600">${err.message}</p>`;
+                await crossfadeSwapContent(body, skelCtx, () => {
+                    body.innerHTML = `<p class="text-sm text-rose-600">${err.message}</p>`;
+                }, 150);
             }
         }
 
@@ -6227,6 +7617,16 @@
 
         async function loadFriendsDashboard(silent = false) {
             if (!state.token) return;
+            const listBox = document.getElementById('friendsListContainer');
+            let skelCtx = null;
+            if (!silent || !state.friendsData) {
+                skelCtx = showPulseSkeleton(
+                    listBox,
+                    buildFriendRowSkeletonsHtml(4),
+                    'block',
+                    'space-y-2 bg-white'
+                );
+            }
             try {
                 const res = await fetch(`${API_BASE_URL}/friends`, { headers: authHeaders() });
                 if (!res.ok) throw new Error('โหลดรายชื่อเพื่อนไม่สำเร็จ');
@@ -6247,8 +7647,25 @@
                     (data.friends || []).length
                 );
 
-                renderFriendsList(data.friends || []);
-                renderFriendRequests(data.incoming_requests || [], data.outgoing_requests || []);
+                const friendsFp = JSON.stringify({
+                    active: state.activeChatFriendId || null,
+                    friends: (data.friends || []).map(f => [f.id, f.username, f.full_name, f.is_online, f.unread_count, f.last_message_preview, f.avatar_data_url ? f.avatar_data_url.length : 0]),
+                    incoming: (data.incoming_requests || []).map(r => [r.request_id, r.id]),
+                    outgoing: (data.outgoing_requests || []).map(r => [r.request_id, r.id])
+                });
+                if (skelCtx) {
+                    state.lastFriendsFingerprint = friendsFp;
+                    await crossfadeSwapContent(listBox, skelCtx, () => {
+                        renderFriendsList(data.friends || []);
+                        renderFriendRequests(data.incoming_requests || [], data.outgoing_requests || []);
+                        lucide.createIcons();
+                    }, 280);
+                } else if (!silent || friendsFp !== state.lastFriendsFingerprint) {
+                    state.lastFriendsFingerprint = friendsFp;
+                    renderFriendsList(data.friends || []);
+                    renderFriendRequests(data.incoming_requests || [], data.outgoing_requests || []);
+                    lucide.createIcons();
+                }
 
                 if (state.activeChatFriendId) {
                     const stillFriend = (data.friends || []).find(f => f.id === state.activeChatFriendId);
@@ -6256,8 +7673,12 @@
                         closeActiveChatArea();
                     }
                 }
-                lucide.createIcons();
             } catch (err) {
+                if (skelCtx && listBox) {
+                    await crossfadeSwapContent(listBox, skelCtx, () => {
+                        listBox.innerHTML = `<p class="text-xs text-rose-600 text-center py-4">${err.message}</p>`;
+                    }, 150);
+                }
                 if (!silent) showToast(err.message, 'error');
             }
         }
@@ -6419,7 +7840,12 @@
         async function runFriendSearchQuery(query) {
             const box = document.getElementById('friendSearchResults');
             if (!box) return;
-            box.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">กำลังค้นหา...</p>';
+            const skelCtx = showPulseSkeleton(
+                box,
+                buildFriendRowSkeletonsHtml(3),
+                'block',
+                'space-y-2 bg-white'
+            );
             try {
                 const res = await fetch(`${API_BASE_URL}/friends/search?q=${encodeURIComponent(query)}`, {
                     headers: authHeaders()
@@ -6427,68 +7853,74 @@
                 if (!res.ok) throw new Error('ค้นหาไม่สำเร็จ');
                 const data = await res.json();
                 const results = Array.isArray(data.results) ? data.results : [];
-                box.innerHTML = '';
 
-                if (results.length === 0) {
-                    box.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">ไม่พบบัญชีผู้ใช้ที่ตรงกับคำค้นหา</p>';
-                    return;
-                }
-
-                results.forEach(peer => {
-                    const card = document.createElement('div');
-                    card.className = 'p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2.5';
-
-                    const left = document.createElement('div');
-                    left.className = 'flex items-center gap-2.5 min-w-0 flex-1';
-                    left.appendChild(buildAvatarElement(peer, 'w-9 h-9'));
-                    const info = document.createElement('div');
-                    info.className = 'min-w-0 flex-1';
-                    info.innerHTML = `
-                        <p class="sr-name text-xs font-bold text-slate-900 truncate"></p>
-                        <p class="sr-meta text-[11px] font-mono text-slate-500 truncate"></p>
-                    `;
-                    info.querySelector('.sr-name').textContent = peer.full_name || peer.username;
-                    info.querySelector('.sr-meta').textContent = `${peer.account_code} • @${peer.username}`;
-                    left.appendChild(info);
-
-                    const actionBtn = document.createElement('button');
-                    actionBtn.type = 'button';
-                    actionBtn.dataset.searchActionUser = String(peer.id);
-
-                    if (peer.friendship_status === 'accepted') {
-                        actionBtn.className = 'px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-medical-800 border border-sky-200 text-xs font-bold shrink-0';
-                        actionBtn.textContent = 'แชท';
-                        actionBtn.addEventListener('click', () => {
-                            switchFriendsSubTab('list');
-                            openFriendChat(peer);
-                        });
-                    } else if (peer.friendship_status === 'pending_sent') {
-                        actionBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-semibold shrink-0 cursor-default';
-                        actionBtn.textContent = 'ส่งคำขอแล้ว';
-                        actionBtn.disabled = true;
-                    } else if (peer.friendship_status === 'pending_received') {
-                        actionBtn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0';
-                        actionBtn.textContent = 'ยอมรับ';
-                        actionBtn.addEventListener('click', async () => {
-                            await respondFriendRequest(peer.friendship_id, 'accept');
-                            await runFriendSearchQuery(document.getElementById('friendSearchInput').value.trim());
-                        });
-                    } else {
-                        actionBtn.className = 'px-2.5 py-1.5 rounded-lg bg-medical-600 hover:bg-medical-700 text-white text-xs font-bold shrink-0 transition-colors';
-                        actionBtn.textContent = '+ เพิ่มเพื่อน';
-                        actionBtn.addEventListener('click', async () => {
-                            await sendFriendRequestTo(peer.id);
-                            await runFriendSearchQuery(document.getElementById('friendSearchInput').value.trim());
-                        });
+                await crossfadeSwapContent(box, skelCtx, () => {
+                    box.innerHTML = '';
+                    if (results.length === 0) {
+                        box.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">ไม่พบบัญชีผู้ใช้ที่ตรงกับคำค้นหา</p>';
+                        return;
                     }
 
-                    card.appendChild(left);
-                    card.appendChild(actionBtn);
-                    box.appendChild(card);
-                });
-                lucide.createIcons();
+                    const frag = document.createDocumentFragment();
+                    results.forEach(peer => {
+                        const card = document.createElement('div');
+                        card.className = 'p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2.5';
+
+                        const left = document.createElement('div');
+                        left.className = 'flex items-center gap-2.5 min-w-0 flex-1';
+                        left.appendChild(buildAvatarElement(peer, 'w-9 h-9'));
+                        const info = document.createElement('div');
+                        info.className = 'min-w-0 flex-1';
+                        info.innerHTML = `
+                            <p class="sr-name text-xs font-bold text-slate-900 truncate"></p>
+                            <p class="sr-meta text-[11px] font-mono text-slate-500 truncate"></p>
+                        `;
+                        info.querySelector('.sr-name').textContent = peer.full_name || peer.username;
+                        info.querySelector('.sr-meta').textContent = `${peer.account_code} • @${peer.username}`;
+                        left.appendChild(info);
+
+                        const actionBtn = document.createElement('button');
+                        actionBtn.type = 'button';
+                        actionBtn.dataset.searchActionUser = String(peer.id);
+
+                        if (peer.friendship_status === 'accepted') {
+                            actionBtn.className = 'px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-medical-800 border border-sky-200 text-xs font-bold shrink-0';
+                            actionBtn.textContent = 'แชท';
+                            actionBtn.addEventListener('click', () => {
+                                switchFriendsSubTab('list');
+                                openFriendChat(peer);
+                            });
+                        } else if (peer.friendship_status === 'pending_sent') {
+                            actionBtn.className = 'px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-semibold shrink-0 cursor-default';
+                            actionBtn.textContent = 'ส่งคำขอแล้ว';
+                            actionBtn.disabled = true;
+                        } else if (peer.friendship_status === 'pending_received') {
+                            actionBtn.className = 'px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0';
+                            actionBtn.textContent = 'ยอมรับ';
+                            actionBtn.addEventListener('click', async () => {
+                                await respondFriendRequest(peer.friendship_id, 'accept');
+                                await runFriendSearchQuery(document.getElementById('friendSearchInput').value.trim());
+                            });
+                        } else {
+                            actionBtn.className = 'px-2.5 py-1.5 rounded-lg bg-medical-600 hover:bg-medical-700 text-white text-xs font-bold shrink-0 transition-colors';
+                            actionBtn.textContent = '+ เพิ่มเพื่อน';
+                            actionBtn.addEventListener('click', async () => {
+                                await sendFriendRequestTo(peer.id);
+                                await runFriendSearchQuery(document.getElementById('friendSearchInput').value.trim());
+                            });
+                        }
+
+                        card.appendChild(left);
+                        card.appendChild(actionBtn);
+                        frag.appendChild(card);
+                    });
+                    box.replaceChildren(frag);
+                    lucide.createIcons();
+                }, 240);
             } catch (err) {
-                box.innerHTML = `<p class="text-xs text-rose-600 text-center py-4">${err.message}</p>`;
+                await crossfadeSwapContent(box, skelCtx, () => {
+                    box.innerHTML = `<p class="text-xs text-rose-600 text-center py-4">${err.message}</p>`;
+                }, 150);
             }
         }
 
@@ -6579,18 +8011,22 @@
             if (state.friendsData?.friends) {
                 renderFriendsList(state.friendsData.friends);
             }
-            await loadChatMessages(friend.id, true);
+            await loadChatMessages(friend.id, true, true);
             await loadFriendsDashboard(true);
             lucide.createIcons();
         }
 
-        async function loadChatMessages(friendId, scrollToBottom = true) {
+        async function loadChatMessages(friendId, scrollToBottom = true, showSkeleton = false) {
             if (!friendId || !state.token) return;
             const box = document.getElementById('chatMessagesContainer');
+            const skelCtx = showSkeleton
+                ? showPulseSkeleton(box, buildChatBubbleSkeletonsHtml(), 'block', 'p-3 sm:p-5 bg-[#FAFAF8]/95')
+                : null;
             try {
                 const res = await fetch(`${API_BASE_URL}/messages/${friendId}`, { headers: authHeaders() });
                 if (!res.ok) throw new Error('โหลดข้อความไม่สำเร็จ');
                 const data = await res.json();
+                if (state.activeChatFriendId !== friendId) return;
                 if (data.friend) {
                     state.activeChatFriend = data.friend;
                     const metaParts = [
@@ -6603,9 +8039,15 @@
                     const metaEl = document.getElementById('chatPeerMeta');
                     if (metaEl) metaEl.textContent = metaParts.join(' • ');
                 }
-                renderChatMessages(data.messages || [], scrollToBottom);
+                await crossfadeSwapContent(box, skelCtx, () => {
+                    renderChatMessages(data.messages || [], scrollToBottom);
+                }, 260);
             } catch (err) {
-                if (box && !box.childElementCount) {
+                if (skelCtx) {
+                    await crossfadeSwapContent(box, skelCtx, () => {
+                        box.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">${err.message}</p>`;
+                    }, 150);
+                } else if (box && !box.childElementCount) {
                     box.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">${err.message}</p>`;
                 }
             }
@@ -6779,45 +8221,55 @@
             const modal = document.getElementById('shareScanPickerModal');
             const list = document.getElementById('shareScanPickerList');
             modal.classList.remove('hidden');
-            list.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">กำลังโหลดประวัติผลการตรวจของคุณ...</p>';
+            const skelCtx = showPulseSkeleton(
+                list,
+                buildCompactPickerSkeletonsHtml(4, true),
+                'block',
+                'p-4 space-y-2.5 bg-slate-50/95'
+            );
             try {
                 const res = await fetch(`${API_BASE_URL}/history`, { headers: authHeaders() });
                 if (!res.ok) throw new Error('โหลดประวัติไม่สำเร็จ');
                 const data = await res.json();
                 const records = Array.isArray(data.records) ? data.records : [];
-                list.innerHTML = '';
 
-                if (records.length === 0) {
-                    list.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">คุณยังไม่มีผลการตรวจ X-ray ที่บันทึกไว้</p>';
-                    return;
-                }
-
-                records.forEach(rec => {
-                    const preds = Array.isArray(rec.predictions) ? rec.predictions : [];
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = 'w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-medical-500 hover:bg-sky-50/40 flex items-center gap-3 transition-all';
-                    btn.innerHTML = `
-                        <img class="pick-thumb w-14 h-14 rounded-lg object-cover bg-black border border-slate-200 shrink-0" alt="X-ray" />
-                        <div class="min-w-0 flex-1">
-                            <p class="pick-name text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
-                            <p class="pick-meta text-[11px] font-mono text-slate-500 mt-0.5"></p>
-                        </div>
-                        <span class="pick-badge px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0"></span>
-                    `;
-                    btn.querySelector('.pick-thumb').src = rec.annotated_data_url;
-                    btn.querySelector('.pick-name').textContent = rec.filename || `scan_${rec.id}.jpg`;
-                    btn.querySelector('.pick-meta').textContent = formatThaiDateTime(rec.created_at);
-                    const bEl = btn.querySelector('.pick-badge');
-                    bEl.className = preds.length > 0
-                        ? 'pick-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700 shrink-0'
-                        : 'pick-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-700 shrink-0';
-                    bEl.textContent = preds.length > 0 ? `พบ ${preds.length} จุด` : 'ปกติ';
-                    btn.addEventListener('click', () => attachScanToChat(rec));
-                    list.appendChild(btn);
-                });
+                await crossfadeSwapContent(list, skelCtx, () => {
+                    list.innerHTML = '';
+                    if (records.length === 0) {
+                        list.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">คุณยังไม่มีผลการตรวจ X-ray ที่บันทึกไว้</p>';
+                        return;
+                    }
+                    const frag = document.createDocumentFragment();
+                    records.forEach(rec => {
+                        const preds = Array.isArray(rec.predictions) ? rec.predictions : [];
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'w-full text-left p-3 rounded-xl bg-white border border-slate-200 hover:border-medical-500 hover:bg-sky-50/40 flex items-center gap-3 transition-all';
+                        btn.innerHTML = `
+                            <img class="pick-thumb w-14 h-14 rounded-lg object-cover bg-black border border-slate-200 shrink-0" alt="X-ray" />
+                            <div class="min-w-0 flex-1">
+                                <p class="pick-name text-xs sm:text-sm font-bold text-slate-900 truncate"></p>
+                                <p class="pick-meta text-[11px] font-mono text-slate-500 mt-0.5"></p>
+                            </div>
+                            <span class="pick-badge px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0"></span>
+                        `;
+                        btn.querySelector('.pick-thumb').src = rec.annotated_data_url;
+                        btn.querySelector('.pick-name').textContent = rec.filename || `scan_${rec.id}.jpg`;
+                        btn.querySelector('.pick-meta').textContent = formatThaiDateTime(rec.created_at);
+                        const bEl = btn.querySelector('.pick-badge');
+                        bEl.className = preds.length > 0
+                            ? 'pick-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-100 text-rose-700 shrink-0'
+                            : 'pick-badge px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-700 shrink-0';
+                        bEl.textContent = preds.length > 0 ? `พบ ${preds.length} จุด` : 'ปกติ';
+                        btn.addEventListener('click', () => attachScanToChat(rec));
+                        frag.appendChild(btn);
+                    });
+                    list.replaceChildren(frag);
+                }, 260);
             } catch (err) {
-                list.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">${err.message}</p>`;
+                await crossfadeSwapContent(list, skelCtx, () => {
+                    list.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">${err.message}</p>`;
+                }, 150);
             }
         }
 
@@ -6866,7 +8318,12 @@
             const modal = document.getElementById('quickShareModal');
             const list = document.getElementById('quickShareFriendsList');
             modal.classList.remove('hidden');
-            list.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">กำลังโหลดรายชื่อเพื่อน...</p>';
+            const skelCtx = showPulseSkeleton(
+                list,
+                buildCompactPickerSkeletonsHtml(3, false),
+                'block',
+                'space-y-2 bg-white'
+            );
 
             try {
                 const res = await fetch(`${API_BASE_URL}/friends`, { headers: authHeaders() });
@@ -6874,47 +8331,53 @@
                 const data = await res.json();
                 state.friendsData = data;
                 const friends = Array.isArray(data.friends) ? data.friends : [];
-                list.innerHTML = '';
 
-                if (friends.length === 0) {
-                    list.innerHTML = `
-                        <div class="rounded-xl border border-dashed border-slate-200 p-5 text-center space-y-2">
-                            <p class="text-xs font-bold text-slate-700">คุณยังไม่มีเพื่อนในรายชื่อ</p>
-                            <button type="button" onclick="closeQuickShareModal(); switchAppView('friends'); switchFriendsSubTab('search');"
-                                class="px-3 py-1.5 rounded-lg bg-medical-600 text-white text-xs font-bold">
-                                ไปหน้าค้นหาเพื่อน
-                            </button>
-                        </div>
-                    `;
-                    return;
-                }
+                await crossfadeSwapContent(list, skelCtx, () => {
+                    list.innerHTML = '';
+                    if (friends.length === 0) {
+                        list.innerHTML = `
+                            <div class="rounded-xl border border-dashed border-slate-200 p-5 text-center space-y-2">
+                                <p class="text-xs font-bold text-slate-700">คุณยังไม่มีเพื่อนในรายชื่อ</p>
+                                <button type="button" onclick="closeQuickShareModal(); switchAppView('friends'); switchFriendsSubTab('search');"
+                                    class="px-3 py-1.5 rounded-lg bg-medical-600 text-white text-xs font-bold">
+                                    ไปหน้าค้นหาเพื่อน
+                                </button>
+                            </div>
+                        `;
+                        return;
+                    }
 
-                friends.forEach(friend => {
-                    const row = document.createElement('div');
-                    row.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3';
-                    const left = document.createElement('div');
-                    left.className = 'flex items-center gap-2.5 min-w-0';
-                    left.appendChild(buildAvatarElement(friend, 'w-9 h-9'));
-                    const meta = document.createElement('div');
-                    meta.className = 'min-w-0';
-                    meta.innerHTML = `<p class="qs-name text-xs font-bold text-slate-900 truncate"></p><p class="qs-code text-[10px] font-mono text-slate-500"></p>`;
-                    meta.querySelector('.qs-name').textContent = friend.full_name || friend.username;
-                    meta.querySelector('.qs-code').textContent = `${friend.account_code} • @${friend.username}`;
-                    left.appendChild(meta);
+                    const frag = document.createDocumentFragment();
+                    friends.forEach(friend => {
+                        const row = document.createElement('div');
+                        row.className = 'p-2.5 rounded-xl border border-slate-200 bg-slate-50/50 flex items-center justify-between gap-3';
+                        const left = document.createElement('div');
+                        left.className = 'flex items-center gap-2.5 min-w-0';
+                        left.appendChild(buildAvatarElement(friend, 'w-9 h-9'));
+                        const meta = document.createElement('div');
+                        meta.className = 'min-w-0';
+                        meta.innerHTML = `<p class="qs-name text-xs font-bold text-slate-900 truncate"></p><p class="qs-code text-[10px] font-mono text-slate-500"></p>`;
+                        meta.querySelector('.qs-name').textContent = friend.full_name || friend.username;
+                        meta.querySelector('.qs-code').textContent = `${friend.account_code} • @${friend.username}`;
+                        left.appendChild(meta);
 
-                    const sendBtn = document.createElement('button');
-                    sendBtn.type = 'button';
-                    sendBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition-colors';
-                    sendBtn.textContent = 'แชร์เลย';
-                    sendBtn.addEventListener('click', () => sendQuickShareToFriend(friend, sendBtn));
+                        const sendBtn = document.createElement('button');
+                        sendBtn.type = 'button';
+                        sendBtn.className = 'px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 transition-colors';
+                        sendBtn.textContent = 'แชร์เลย';
+                        sendBtn.addEventListener('click', () => sendQuickShareToFriend(friend, sendBtn));
 
-                    row.appendChild(left);
-                    row.appendChild(sendBtn);
-                    list.appendChild(row);
-                });
-                lucide.createIcons();
+                        row.appendChild(left);
+                        row.appendChild(sendBtn);
+                        frag.appendChild(row);
+                    });
+                    list.replaceChildren(frag);
+                    lucide.createIcons();
+                }, 260);
             } catch (err) {
-                list.innerHTML = `<p class="text-xs text-rose-600 text-center py-4">${err.message}</p>`;
+                await crossfadeSwapContent(list, skelCtx, () => {
+                    list.innerHTML = `<p class="text-xs text-rose-600 text-center py-4">${err.message}</p>`;
+                }, 150);
             }
         }
 
@@ -7112,7 +8575,8 @@
             if (fdrContainer) fdrContainer.classList.remove('hidden');
             if (classicGrid) classicGrid.classList.add('hidden');
             if (wsMain) {
-                wsMain.className = 'flex-1 w-full mx-auto p-0 flex flex-col min-h-0 overflow-hidden';
+                wsMain.classList.add('workspace-view-stage', 'p-0');
+                wsMain.classList.toggle('workspace-view-inactive', state.activeView !== 'workspace');
             }
             syncFdrBodyClass();
         }
@@ -7139,6 +8603,7 @@
                 setFdrEmbedFullscreen(Boolean(data.active), false);
             } else if (data.type === 'fdr-scan-saved' && data.recordId) {
                 state.latestRecordId = data.recordId;
+                state.lastHistoryFingerprint = '';
             } else if (data.type === 'fdr-share-record' && data.recordId) {
                 if (state.isFdrEmbedFullscreen) {
                     setFdrEmbedFullscreen(false, true);
