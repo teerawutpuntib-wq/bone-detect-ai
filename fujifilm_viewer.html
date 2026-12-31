@@ -891,22 +891,64 @@
             background-color: #FBEDB9 !important;
             color: #000000 !important;
         }
-        /* Prominent Full-Width Green Save Record CTA Button */
+        /* Prominent Full-Width Green Save Record CTA Button (100% Flat — Zero Shadow) */
         #btnSaveQaRecord {
             background: #16A34A !important;
             border-color: #15803D !important;
             color: #FFFFFF !important;
             border-radius: 9999px !important;
-            box-shadow: 0 5px 16px rgba(22, 163, 74, 0.32) !important;
+            box-shadow: none !important;
         }
         #btnSaveQaRecord:hover:not(:disabled) {
             background: #15803D !important;
             border-color: #166534 !important;
             color: #FFFFFF !important;
-            box-shadow: 0 6px 18px rgba(21, 128, 61, 0.42) !important;
+            box-shadow: none !important;
         }
         #btnSaveQaRecord *,
         #btnSaveQaRecord svg {
+            color: #FFFFFF !important;
+        }
+        /* Spinner -> Flat Emerald Green Check Animation for Download & Save Buttons */
+        @keyframes fdrBtnSpin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes fdrBtnPop {
+            0% { opacity: 0; transform: scale(0.7); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .fdr-btn-spinner {
+            width: 17px;
+            height: 17px;
+            border-radius: 9999px;
+            border: 2.2px solid rgba(255, 255, 255, 0.32);
+            border-top-color: #FFFFFF;
+            animation: fdrBtnSpin 0.7s linear infinite;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+        .fdr-btn-spinner.is-dark {
+            border-color: rgba(0, 0, 0, 0.16);
+            border-top-color: #000000;
+        }
+        .fdr-btn-success-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: #FFFFFF !important;
+            animation: fdrBtnPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #btnExportRadiograph.is-action-success,
+        #btnSaveQaRecord.is-action-success {
+            background: #16A34A !important;
+            border-color: #16A34A !important;
+            color: #FFFFFF !important;
+            opacity: 1 !important;
+            box-shadow: none !important;
+        }
+        #btnExportRadiograph.is-action-success *,
+        #btnExportRadiograph.is-action-success svg {
             color: #FFFFFF !important;
         }
 
@@ -1093,6 +1135,19 @@
             font-size: 12px !important;
             font-weight: 600 !important;
         }
+        /* Flat Zero-Shadow Buttons (Clean Color-Fade Only) */
+        button,
+        a.fdr-btn,
+        .fdr-btn,
+        .fdr-btn.active,
+        .fdr-btn.active-cyan,
+        .fdr-btn.active-amber,
+        #fdrAnalyzeBtn,
+        #btnSaveQaRecord,
+        #hudSideMarkerBtn {
+            box-shadow: none !important;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+        }
         /* Smooth Tactile Press Feedback */
         .fdr-btn:not(:disabled):active,
         #fdrAnalyzeBtn:not(:disabled):active {
@@ -1266,7 +1321,7 @@
                             <span id="studyCountBadge" class="px-1.5 py-0.5 rounded bg-fuji-surface text-[10px] font-mono text-fuji-cyan border border-fuji-border">0 IMAGES</span>
                             <button type="button" id="btnNewStudy" onclick="startNewStudy()"
                                 class="fdr-btn px-1.5 py-0.5 rounded text-[10px] font-semibold flex items-center gap-0.5"
-                                title="เริ่มซี่รี่เคสใหม่ (ล้างรายการภาพปัจจุบัน)">
+                                title="เริ่มซีรีส์เคสใหม่ (ล้างรายการภาพปัจจุบัน)">
                                 <i data-lucide="file-plus-2" class="w-3 h-3 text-fuji-bright"></i>
                                 <span>เคสใหม่</span>
                             </button>
@@ -1555,7 +1610,7 @@
                 <button type="button" id="mobileTabStudy" onclick="setMobileConsoleTab('study')"
                     class="fdr-btn active-cyan flex-1 min-w-0 py-1.5 px-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5">
                     <i data-lucide="layers" class="w-3.5 h-3.5 shrink-0"></i>
-                    <span class="truncate">ซี่รี่ภาพ &amp; AI</span>
+                    <span class="truncate">ซีรีส์ภาพ &amp; AI</span>
                     <span id="mobileTabStudyBadge" class="px-1.5 py-0.5 rounded bg-black/25 text-[10px] font-mono leading-none shrink-0">0</span>
                 </button>
                 <button type="button" id="mobileTabQa" onclick="setMobileConsoleTab('qa')"
@@ -1750,9 +1805,9 @@
                     </div>
 
                     <div class="grid grid-cols-2 gap-1.5">
-                        <button type="button" onclick="resetAllQa()" class="fdr-btn rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1" title="รีเซ็ตมุมมองและค่า QA">
+                        <button type="button" onclick="resetAllQa()" class="fdr-btn rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1" title="รีเซ็ตมุมมองและรูปภาพ">
                             <i data-lucide="refresh-ccw" class="w-3.5 h-3.5 shrink-0"></i>
-                            <span class="truncate">รีเซ็ต QA</span>
+                            <span class="truncate">รีเซ็ตรูปภาพ</span>
                         </button>
                         <button type="button" id="btnToggleShutter" onclick="toggleShutter()" class="fdr-btn rounded-md py-1.5 px-2 text-[11px] font-semibold flex items-center justify-center gap-1" title="ครอปภาพ / ปรับกรอบชัตเตอร์เอกซเรย์ (ลากมุมหรือขอบภาพ)">
                             <i data-lucide="crop" class="w-3.5 h-3.5"></i>
@@ -2316,7 +2371,7 @@
                         </div>
                         <div class="text-[10px] font-mono text-slate-400 mt-0.5">#${idx + 1} • ${st.width}×${st.height} • S:${st.sValue}</div>
                     </div>
-                    ${!IS_SHARED_VIEWER ? `<button type="button" class="remove-study-btn p-1 rounded text-slate-400 hover:text-rose-500 shrink-0" title="ลบภาพนี้ออกจากซี่รี่">×</button>` : ''}
+                    ${!IS_SHARED_VIEWER ? `<button type="button" class="remove-study-btn p-1 rounded text-slate-400 hover:text-rose-500 shrink-0" title="ลบภาพนี้ออกจากซีรีส์">×</button>` : ''}
                 `;
                 rowWrap.querySelector('.study-row-name').textContent = st.filename;
                 const rmBtn = rowWrap.querySelector('.remove-study-btn');
@@ -3760,29 +3815,71 @@
             return expCanvas;
         }
 
-        function exportRadiograph() {
+        const _fdrBtnRestoreTimers = new WeakMap();
+        function setFdrActionBtnState(btn, mode, label = '', darkSpinner = false) {
+            if (!btn) return;
+            const prevTimer = _fdrBtnRestoreTimers.get(btn);
+            if (prevTimer) {
+                clearTimeout(prevTimer);
+                _fdrBtnRestoreTimers.delete(btn);
+            }
+            if (!btn.dataset.origHtml) {
+                btn.dataset.origHtml = btn.innerHTML;
+            }
+            btn.classList.remove('is-action-success');
+            if (mode === 'loading') {
+                btn.disabled = true;
+                btn.innerHTML = `<span class="fdr-btn-spinner${darkSpinner ? ' is-dark' : ''}" aria-label="Loading"></span>`;
+            } else if (mode === 'success') {
+                btn.disabled = true;
+                btn.classList.add('is-action-success');
+                btn.innerHTML = `<span class="fdr-btn-success-wrap"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>${label}</span></span>`;
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = btn.dataset.origHtml;
+                if (window.lucide) lucide.createIcons();
+                if (btn.id === 'btnSaveQaRecord') updateEditCaseBanner();
+                if (typeof _i18nRunFullPass === 'function' && typeof _currentUiLang !== 'undefined') {
+                    _i18nRunFullPass(_currentUiLang);
+                }
+            }
+        }
+
+        async function exportRadiograph() {
             const study = getActiveStudy();
             if (!study) {
                 showToast('ยังไม่มีภาพสำหรับบันทึก', 'error');
                 return;
             }
-            if (state.cropMode) {
-                applyCropSelection(true);
+            const expBtn = document.getElementById('btnExportRadiograph');
+            const isEn = typeof _currentUiLang !== 'undefined' && _currentUiLang === 'en';
+            setFdrActionBtnState(expBtn, 'loading', '', true);
+            await new Promise(r => setTimeout(r, 240));
+            try {
+                if (state.cropMode) {
+                    applyCropSelection(true);
+                }
+                const expCanvas = buildExportCanvas(study);
+                const a = document.createElement('a');
+                const base = study.filename.replace(/\.[^.]+$/, '');
+                a.href = expCanvas.toDataURL('image/png');
+                a.download = `${base}_fdr_qa${state.showHud ? '_dicom' : ''}.png`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setFdrActionBtnState(expBtn, 'success', isEn ? 'Downloaded' : 'ดาวน์โหลดสำเร็จ');
+                const t = setTimeout(() => setFdrActionBtnState(expBtn, 'idle'), 1300);
+                _fdrBtnRestoreTimers.set(expBtn, t);
+                showToast(
+                    state.showHud
+                        ? 'บันทึกภาพ DR พร้อมข้อมูล DICOM HUD เรียบร้อยแล้ว'
+                        : 'บันทึกภาพ DR (ไม่รวมข้อมูล DICOM HUD) เรียบร้อยแล้ว',
+                    'success'
+                );
+            } catch (err) {
+                setFdrActionBtnState(expBtn, 'idle');
+                showToast(`ดาวน์โหลดภาพไม่สำเร็จ: ${err.message}`, 'error');
             }
-            const expCanvas = buildExportCanvas(study);
-            const a = document.createElement('a');
-            const base = study.filename.replace(/\.[^.]+$/, '');
-            a.href = expCanvas.toDataURL('image/png');
-            a.download = `${base}_fdr_qa${state.showHud ? '_dicom' : ''}.png`;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            showToast(
-                state.showHud
-                    ? 'บันทึกภาพ DR พร้อมข้อมูล DICOM HUD เรียบร้อยแล้ว'
-                    : 'บันทึกภาพ DR (ไม่รวมข้อมูล DICOM HUD) เรียบร้อยแล้ว',
-                'success'
-            );
         }
 
         function compressImageToJpegDataUrl(img, maxSide = 1024, quality = 0.82) {
@@ -3813,11 +3910,13 @@
             }
 
             const saveBtn = document.getElementById('btnSaveQaRecord');
-            const saveTxt = document.getElementById('btnSaveQaText');
             const sendBtn = document.getElementById('btnSendQaToChat');
-            if (saveBtn) saveBtn.disabled = true;
+            const isEn = typeof _currentUiLang !== 'undefined' && _currentUiLang === 'en';
+            const startedAt = Date.now();
+            let saveSucceeded = false;
             if (sendBtn) sendBtn.disabled = true;
-            if (saveTxt && !silent) saveTxt.textContent = 'กำลังบันทึก...';
+            if (!silent) setFdrActionBtnState(saveBtn, 'loading', '', false);
+            else if (saveBtn) saveBtn.disabled = true;
 
             const origIdx = Math.max(0, state.activeIndex);
             try {
@@ -3909,7 +4008,13 @@
                         );
                     }
                     if (!silent) {
-                        const countText = seriesItems.length > 1 ? `ซี่รี่ (${seriesItems.length} ภาพ)` : `"${cover.filename}"`;
+                        const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                        if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
+                        saveSucceeded = true;
+                        setFdrActionBtnState(saveBtn, 'success', isEn ? 'Saved' : 'บันทึกสำเร็จ');
+                        const t = setTimeout(() => setFdrActionBtnState(saveBtn, 'idle'), 1300);
+                        _fdrBtnRestoreTimers.set(saveBtn, t);
+                        const countText = seriesItems.length > 1 ? `ซีรีส์ (${seriesItems.length} ภาพ)` : `"${cover.filename}"`;
                         showToast(
                             wasUpdate
                                 ? `อัปเดตผล ${countText} ชั่วคราวในเซสชันนี้แล้ว`
@@ -3954,7 +4059,13 @@
                     );
                 }
                 if (!silent) {
-                    const countText = seriesItems.length > 1 ? `ซี่รี่ (${seriesItems.length} ภาพ)` : `"${cover.filename}"`;
+                    const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                    if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
+                    saveSucceeded = true;
+                    setFdrActionBtnState(saveBtn, 'success', isEn ? 'Saved' : 'บันทึกสำเร็จ');
+                    const t = setTimeout(() => setFdrActionBtnState(saveBtn, 'idle'), 1300);
+                    _fdrBtnRestoreTimers.set(saveBtn, t);
+                    const countText = seriesItems.length > 1 ? `ซีรีส์ (${seriesItems.length} ภาพ)` : `"${cover.filename}"`;
                     showToast(
                         wasUpdate
                             ? `อัปเดตผลการตรวจ ${countText} ลงประวัติเรียบร้อยแล้ว`
@@ -3971,9 +4082,12 @@
                 showToast(`บันทึกผลไม่สำเร็จ: ${err.message}`, 'error');
                 return null;
             } finally {
-                if (saveBtn) saveBtn.disabled = false;
                 if (sendBtn) sendBtn.disabled = false;
-                updateEditCaseBanner();
+                if (!saveSucceeded) {
+                    if (!silent) setFdrActionBtnState(saveBtn, 'idle');
+                    else if (saveBtn) saveBtn.disabled = false;
+                    updateEditCaseBanner();
+                }
             }
         }
 
@@ -4497,6 +4611,146 @@
             selectStudy(activeIdx >= 0 ? activeIdx : 0, false);
         }
 
+
+        // ==================== FULL-COVERAGE LOSSLESS TH <-> EN I18N ENGINE ====================
+        const _I18N_TH_EN = {"ซี่รี่ภาพ & AI": "Series & AI", "ซีรีส์ภาพ & AI": "Series & AI", "ปรับภาพ & QA": "Adjust & QA", "นำเข้าภาพ X-Ray เพิ่ม": "Add X-Ray Image", "ภาพ": "Add", "AI วิเคราะห์รอยหัก": "Analyze X-Ray", "แชร์ให้เพื่อน": "Share", "แชร์ผลการตรวจนี้ให้เพื่อน": "Share this study with a friend", "เต็มจอ": "Fullscreen", "ออกเต็มจอ": "Exit", "ออกจากโหมดเต็มจอ (Esc)": "Exit fullscreen (Esc)", "เปิดโหมดอ่านภาพเต็มจอ (Esc)": "Enter fullscreen viewer (Esc)", "หน้าหลัก": "Home", "กลับไปหน้าหลัก Bone Detect AI": "Back to Bone Detect AI Home", "สถานะ AI Detector Engine (คลิกเพื่อตรวจสอบ)": "AI Detector Engine status (click to check)", "เคสใหม่": "New Study", "เริ่มซีรีส์เคสใหม่ (ล้างรายการภาพปัจจุบัน)": "Start a new series (clears current images)", "เริ่มใหม่": "Reset", "กำลังแก้ไขเคส #1": "Editing Case #1", "นำเข้าภาพ X-Ray (DR/CR)": "Import X-Ray (DR/CR)", "คลิกหรือลากวางภาพ (เลือกหลายภาพได้)": "Click or drag & drop images (multi-select)", "ยังไม่มีภาพใน Study": "No images in study", "ยังไม่มีภาพ": "No images", "เพิ่มภาพ": "Add Image", "เพิ่มภาพเข้าใน Series": "Add image to series", "0 จุด": "0 findings", "0 เส้น": "0 lines", "นำเข้าภาพ X-Ray แล้วกดปุ่ม “AI วิเคราะห์รอยหัก” ด้านบน": "Import an X-ray, then click “Analyze X-Ray” above", "ตำแหน่งรอยหักที่ AI ตรวจพบ": "Detected fracture findings", "จะแสดงที่นี่": "will appear here", "ลากบนภาพ = ปรับ WW / WL": "Drag = Adjust WW / WL", "Scroll / Pinch = ซูม": "Scroll / Pinch = Zoom", "Ruler / Angle = วัดขนาดและมุม": "Ruler / Angle = Measure", "คลิกเพื่อสลับเครื่องหมายข้างร่างกาย (R / L)": "Click to toggle side marker (R / L)", "ใช้ครอป": "Apply Crop", "เต็มภาพ": "Full Image", "ยกเลิก": "Cancel", "กำลังวิเคราะห์รอยกระดูกหักด้วย YOLO26...": "Analyzing bone fractures with YOLO26...", "W/L: ลากแนวนอน Contrast • แนวตั้ง Brightness": "W/L: Horizontal Contrast • Vertical Brightness", "คลิกขวา = W/L • Scroll = ซูม • Esc = ออกเต็มจอ": "Right-Drag = W/L • Scroll = Zoom • Esc = Exit", "คลิกเพื่อเปิด/ซ่อนแถบปรับความสว่างและคอนทราสต์ (WINDOW / DENSITY)": "Toggle brightness & contrast controls (WINDOW / DENSITY)", "แว่นขยาย": "Loupe", "วัดระยะ": "Ruler", "วัดมุม": "Angle", "ความสว่าง (WL)": "Brightness (WL)", "คอนทราสต์ (WW)": "Contrast (WW)", "ซ่อนแถบ WINDOW / DENSITY": "Hide WINDOW / DENSITY panel", "ล้างเส้นวัด": "Clear Lines", "ลบเส้นวัดระยะและมุมทั้งหมด": "Delete all ruler and angle measurements", "กลับสีฟิล์ม (Invert / Black-Bone)": "Invert Film (Black-Bone)", "Dynamic Visualization — สมดุลกระดูกและเนื้อเยื่อ": "Dynamic Visualization — Balanced bone & soft tissue", "Bone Sharpness — เน้นขอบกระดูกคมชัด": "Bone Sharpness — Enhanced cortical edges", "Bone Edge — แสดงเฉพาะเส้นขอบกระดูก": "Bone Edge — Edge outline view", "หมุนทวนเข็ม 90°": "Rotate CCW 90°", "หมุนตามเข็ม 90°": "Rotate CW 90°", "กลับด้านซ้าย-ขวา (Flip Horizontal)": "Flip Horizontal", "กลับด้านบน-ล่าง (Flip Vertical)": "Flip Vertical", "ย่อภาพ": "Zoom Out", "ขยายภาพ": "Zoom In", "พอดีหน้าจอ": "Fit to Screen", "รีเซ็ตรูปภาพ": "Reset Image", "รีเซ็ตมุมมองและรูปภาพ": "Reset view & image", "รีเซ็ต QA": "Reset Image", "รีเซ็ตมุมมองและค่า QA": "Reset view & image", "ครอปภาพ": "Crop", "ครอปภาพ / ปรับกรอบชัตเตอร์เอกซเรย์ (ลากมุมหรือขอบภาพ)": "Crop / adjust X-ray shutter frame", "ดาวน์โหลดภาพ": "Download", "ดาวน์โหลดภาพผลลัพธ์ (รวมข้อมูล DICOM HUD ตามที่เปิดไว้)": "Download rendered image (includes visible DICOM HUD)", "ส่งให้เพื่อน": "Share", "บันทึกผลล่าสุดและส่งให้เพื่อนทางแชทในเว็บ": "Save & share this case to a friend via chat", "บันทึกผลตรวจ": "Save Study", "บันทึกผลตรวจ (ชั่วคราว)": "Save (Session)", "บันทึกการแก้ไข": "Save Changes", "บันทึกผลการวิเคราะห์ (พร้อมภาพ DICOM/เส้นวัด/AI) ลงประวัติในระบบ": "Save study (with DICOM HUD, lines & AI boxes) to history", "เครื่องมือ QA": "QA Tools"};
+        const _I18N_TH_POLISH = {};
+        const _I18N_NODE_ORIG = new WeakMap();
+        const _I18N_ATTR_ORIG = new WeakMap();
+        let _i18nObserver = null;
+        let _i18nRunning = false;
+        let _currentUiLang = 'th';
+
+        function _i18nTranslateString(raw, lang) {
+            if (!raw) return raw;
+            const mLead = raw.match(/^\s*/)[0];
+            const mTrail = raw.match(/\s*$/)[0];
+            const core = raw.slice(mLead.length, raw.length - mTrail.length);
+            if (!core) return raw;
+            const norm = core.replace(/\s+/g, ' ');
+            if (lang === 'en') {
+                if (Object.prototype.hasOwnProperty.call(_I18N_TH_EN, norm)) {
+                    return mLead + _I18N_TH_EN[norm] + mTrail;
+                }
+                let out = norm;
+                let hit = false;
+                const rules = [
+                    [/^(\d+)\s*จุด$/, '$1 findings'],
+                    [/^(\d+)\s*เส้น$/, '$1 lines'],
+                    [/^(\d+)\s*ภาพ$/, '$1 images'],
+                    [/^(\d+)\s*รายการ$/, '$1 items'],
+                    [/^(\d+)\s*แบบ$/, '$1 styles'],
+                    [/^ใช้งานอยู่\s*(\d+)\s*บัญชี$/, '$1 active accounts'],
+                    [/^พบ\s*(\d+)\s*จุด\s*\(สูงสุด\s*([\d.]+)%\)$/, '$1 findings (max $2%)'],
+                    [/^พบ\s*(\d+)\s*จุด$/, '$1 findings'],
+                    [/^เคสที่บันทึกแล้ว\s*#(\d+)\s*\((\d+)\s*ภาพ\)$/, 'Saved Case #$1 ($2 images)'],
+                    [/^กำลังแก้ไขเคส\s*#(\d+)$/, 'Editing Case #$1'],
+                    [/^สมาชิกตั้งแต่\s*(.+)$/, 'Member since $1'],
+                    [/^ใช้งานล่าสุด:\s*(.+)$/, 'Last seen: $1'],
+                    [/^เพศ:\s*(.+)$/, 'Gender: $1'],
+                    [/^ส่งรหัส OTP 6 หลักไปยัง\s*(.+?)\s*เรียบร้อยแล้ว$/, 'Sent 6-digit OTP to $1'],
+                    [/^กรุณารออีก\s*(\d+)\s*วินาทีก่อนขอส่งรหัส OTP ใหม่อีกครั้ง$/, 'Wait $1s before resending OTP'],
+                    [/^รหัสผ่านไม่ตรงตามเกณฑ์ กรุณาใส่:\s*(.+)$/, 'Password missing: $1'],
+                    [/^อัปเดตผล\s*(.+)\s*ชั่วคราวในเซสชันนี้แล้ว$/, 'Updated $1 in session storage'],
+                    [/^บันทึกผล\s*(.+)\s*ชั่วคราวในเซสชันนี้แล้ว \(ไม่บันทึกลงฐานข้อมูล\)$/, 'Saved $1 temporarily in this session'],
+                    [/^บันทึกผลการตรวจ\s*(.+)\s*ลงประวัติเรียบร้อยแล้ว$/, 'Saved $1 to history'],
+                    [/^อัปเดตผลการตรวจ\s*(.+)\s*ลงประวัติเรียบร้อยแล้ว$/, 'Updated $1 in history'],
+                ];
+                for (const [re, rep] of rules) {
+                    if (re.test(out)) { out = out.replace(re, rep); hit = true; break; }
+                }
+                return hit ? (mLead + out + mTrail) : raw;
+            } else {
+                if (Object.prototype.hasOwnProperty.call(_I18N_TH_POLISH, norm)) {
+                    return mLead + _I18N_TH_POLISH[norm] + mTrail;
+                }
+                return raw;
+            }
+        }
+
+        function _i18nApplyToSubtree(root, lang) {
+            if (!root || _i18nRunning) return;
+            _i18nRunning = true;
+            try {
+                if (root.nodeType === 1) {
+                    ['placeholder', 'title', 'aria-label'].forEach(attr => {
+                        if (!root.hasAttribute(attr)) return;
+                        let store = _I18N_ATTR_ORIG.get(root);
+                        if (!store) { store = {}; _I18N_ATTR_ORIG.set(root, store); }
+                        if (!(attr in store)) store[attr] = root.getAttribute(attr);
+                        const orig = store[attr];
+                        const next = _i18nTranslateString(orig, lang);
+                        if (root.getAttribute(attr) !== next) root.setAttribute(attr, next);
+                    });
+                }
+                const skipTags = new Set(['SCRIPT', 'STYLE', 'SVG', 'PATH', 'TEXTAREA', 'CODE', 'PRE']);
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+                let node = walker.nextNode();
+                while (node) {
+                    if (node.nodeType === 1) {
+                        if (!skipTags.has(node.tagName)) {
+                            ['placeholder', 'title', 'aria-label'].forEach(attr => {
+                                if (!node.hasAttribute(attr)) return;
+                                let store = _I18N_ATTR_ORIG.get(node);
+                                if (!store) { store = {}; _I18N_ATTR_ORIG.set(node, store); }
+                                if (!(attr in store)) store[attr] = node.getAttribute(attr);
+                                const orig = store[attr];
+                                const next = _i18nTranslateString(orig, lang);
+                                if (node.getAttribute(attr) !== next) node.setAttribute(attr, next);
+                            });
+                        }
+                    } else if (node.nodeType === 3) {
+                        const p = node.parentElement;
+                        if (p && !skipTags.has(p.tagName) && !p.closest('svg')) {
+                            if (!_I18N_NODE_ORIG.has(node)) {
+                                _I18N_NODE_ORIG.set(node, node.nodeValue);
+                            }
+                            const orig = _I18N_NODE_ORIG.get(node);
+                            const next = _i18nTranslateString(orig, lang);
+                            if (node.nodeValue !== next) node.nodeValue = next;
+                        }
+                    }
+                    node = walker.nextNode();
+                }
+            } finally {
+                _i18nRunning = false;
+            }
+        }
+
+        function _i18nRunFullPass(lang) {
+            _currentUiLang = lang === 'en' ? 'en' : 'th';
+            document.documentElement.lang = _currentUiLang;
+            if (document.body) _i18nApplyToSubtree(document.body, _currentUiLang);
+            if (!window._origDocTitle) window._origDocTitle = document.title;
+            document.title = _i18nTranslateString(window._origDocTitle, _currentUiLang);
+            if (!_i18nObserver && document.body) {
+                _i18nObserver = new MutationObserver((muts) => {
+                    if (_i18nRunning) return;
+                    for (const m of muts) {
+                        if (m.type === 'childList') {
+                            m.addedNodes.forEach(n => {
+                                if (n.nodeType === 1 || n.nodeType === 3) {
+                                    if (n.nodeType === 3 && n.parentElement) {
+                                        _i18nApplyToSubtree(n.parentElement, _currentUiLang);
+                                    } else {
+                                        _i18nApplyToSubtree(n, _currentUiLang);
+                                    }
+                                }
+                            });
+                        } else if (m.type === 'characterData' && m.target && m.target.nodeType === 3) {
+                            const cur = m.target.nodeValue;
+                            const prevOrig = _I18N_NODE_ORIG.get(m.target);
+                            if (prevOrig !== undefined && cur !== _i18nTranslateString(prevOrig, _currentUiLang)) {
+                                _I18N_NODE_ORIG.set(m.target, cur);
+                            }
+                            if (m.target.parentElement) _i18nApplyToSubtree(m.target.parentElement, _currentUiLang);
+                        }
+                    }
+                });
+                _i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             if (IS_EMBEDDED) {
                 document.getElementById('fdrBackHomeLink')?.classList.add('hidden');
@@ -4525,6 +4779,9 @@
                     state.authToken = typeof event.data.token === 'string' ? event.data.token : '';
                     state.isGuest = Boolean(event.data.isGuest || state.authToken.startsWith('guest.'));
                     syncGuestModeUI();
+                    if (event.data.language === 'en' || event.data.language === 'th') {
+                        _i18nRunFullPass(event.data.language);
+                    }
                 } else if (event.data?.type === 'fdr-guest-save-ack' && event.data.recordId) {
                     state.seriesRecordId = event.data.recordId;
                     state.studies.forEach(st => { st.recordId = event.data.recordId; });
@@ -4542,6 +4799,12 @@
             }
             lucide.createIcons();
             syncGuestModeUI();
+            try {
+                const savedCfg = JSON.parse(localStorage.getItem('bone_detect_app_settings_v1') || '{}');
+                _i18nRunFullPass(savedCfg.language === 'en' ? 'en' : 'th');
+            } catch {
+                _i18nRunFullPass('th');
+            }
             checkBackendHealth();
             bindCanvasInteractions();
 

@@ -1039,13 +1039,21 @@
             padding: 0 18px !important;
             font-size: 13.5px !important;
             font-weight: 600 !important;
-            box-shadow: 0 4px 12px rgba(11, 15, 25, 0.14) !important;
+            box-shadow: none !important;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
         }
-        #headerLogoutBtn:hover {
+        #headerLogoutBtn:hover:not(:disabled) {
             background-color: #303030 !important;
             border-color: #303030 !important;
             color: #FFFFFF !important;
-            box-shadow: 0 6px 16px rgba(11, 15, 25, 0.22) !important;
+            box-shadow: none !important;
+        }
+        #headerLogoutBtn.is-logout-success {
+            background-color: #DC2626 !important;
+            border-color: #DC2626 !important;
+            color: #FFFFFF !important;
+            opacity: 1 !important;
+            box-shadow: none !important;
         }
         #headerLogoutBtn svg,
         #headerLogoutBtn span {
@@ -1840,6 +1848,442 @@
             text-wrap: balance;
             line-height: 1.38;
         }
+        /* ==================== CUSTOM ROUNDED THEME SELECT & THAI DATE PICKER (ZERO NATIVE BLUE!) ==================== */
+        .custom-native-hidden {
+            position: absolute !important;
+            width: 1px !important;
+            height: 1px !important;
+            padding: 0 !important;
+            margin: -1px !important;
+            overflow: hidden !important;
+            clip: rect(0, 0, 0, 0) !important;
+            white-space: nowrap !important;
+            border: 0 !important;
+            pointer-events: none !important;
+            opacity: 0 !important;
+        }
+        .cselect-trigger,
+        .cdate-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+        }
+        .cselect-trigger.is-field,
+        .cdate-trigger {
+            width: 100%;
+            min-height: 44px;
+            padding: 0 14px;
+            border-radius: 12px !important;
+            border: 1.5px solid #E2E0D7 !important;
+            background-color: #F6F6F4 !important;
+            color: #000000 !important;
+            font-size: 14px !important;
+            font-weight: 500;
+        }
+        .cselect-trigger.is-field:hover,
+        .cdate-trigger:hover {
+            border-color: #CFCBC0 !important;
+            background-color: #FFFFFF !important;
+        }
+        .cselect-trigger.is-field.is-open,
+        .cdate-trigger.is-open,
+        .cselect-trigger.is-field:focus-visible,
+        .cdate-trigger:focus-visible {
+            outline: none;
+            background-color: #FFFFFF !important;
+            border-color: #000000 !important;
+            box-shadow: 0 0 0 3px rgba(255, 216, 94, 0.42) !important;
+        }
+        .cselect-trigger.is-pill {
+            min-height: 34px;
+            padding: 0 12px 0 14px;
+            border-radius: 9999px !important;
+            font-size: 12.75px !important;
+            font-weight: 700 !important;
+            min-width: 122px;
+            border-width: 1px !important;
+            border-style: solid !important;
+        }
+        .cselect-trigger.is-pill.is-open {
+            border-color: #000000 !important;
+            box-shadow: 0 0 0 3px rgba(255, 216, 94, 0.45) !important;
+        }
+        .cselect-chevron {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity: 0.72;
+        }
+        .cselect-trigger.is-open .cselect-chevron {
+            transform: rotate(180deg);
+            opacity: 1;
+        }
+        /* Floating Rounded Popovers (Rendered on document.body so tables/overflow never clip!) */
+        @keyframes themePopoverIn {
+            0% { opacity: 0; transform: translateY(-4px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .cselect-popover {
+            position: fixed;
+            z-index: 9999;
+            background-color: #FFFFFF;
+            border: 1.5px solid #E6E4DC;
+            border-radius: 18px;
+            padding: 6px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.14), 0 4px 12px rgba(0, 0, 0, 0.05);
+            animation: themePopoverIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+            max-height: 290px;
+            overflow-y: auto;
+        }
+        .cselect-option {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px;
+            border-radius: 12px !important;
+            border: none !important;
+            background-color: transparent;
+            color: #1F1F1E;
+            font-size: 13.5px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.14s ease, color 0.14s ease;
+        }
+        .cselect-option:hover,
+        .cselect-option.is-active {
+            background-color: #FBEDB9;
+            color: #000000;
+        }
+        .cselect-option.is-selected {
+            background-color: #000000;
+            color: #FFD85E;
+            font-weight: 700;
+        }
+        .cselect-option.is-selected:hover {
+            background-color: #1F1F1E;
+            color: #FFD85E;
+        }
+        .cselect-check {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+        /* Theme-Matched Rounded Thai Calendar Date Picker */
+        .cdate-popover {
+            position: fixed;
+            z-index: 9999;
+            width: 308px;
+            max-width: calc(100vw - 24px);
+            background-color: #FFFFFF;
+            border: 1.5px solid #E6E4DC;
+            border-radius: 22px;
+            padding: 16px;
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.05);
+            animation: themePopoverIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+            user-select: none;
+        }
+        .cdate-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .cdate-month-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            height: 36px;
+            padding: 0 12px;
+            border-radius: 9999px !important;
+            border: 1px solid #E6E4DC;
+            background-color: #F6F6F4;
+            color: #000000;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .cdate-month-btn:hover {
+            background-color: #FBEDB9;
+            border-color: #E8C043;
+        }
+        .cdate-nav-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 9999px !important;
+            border: 1px solid #E6E4DC;
+            background-color: #F6F6F4;
+            color: #303030;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .cdate-nav-btn:hover {
+            background-color: #FFD85E;
+            border-color: #E8C043;
+            color: #000000;
+        }
+        .cdate-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            margin-bottom: 6px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #75746E;
+        }
+        .cdate-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+        .cdate-day {
+            width: 36px;
+            height: 36px;
+            margin: 0 auto;
+            border-radius: 9999px !important;
+            border: 1.5px solid transparent;
+            background-color: transparent;
+            color: #1F1F1E;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+        }
+        .cdate-day:hover {
+            background-color: #FBEDB9;
+            color: #000000;
+        }
+        .cdate-day.is-outside {
+            color: #B5B2A8;
+            font-weight: 500;
+        }
+        .cdate-day.is-today:not(.is-selected) {
+            border-color: #FFD85E;
+            color: #000000;
+            font-weight: 800;
+        }
+        .cdate-day.is-selected {
+            background-color: #000000 !important;
+            color: #FFD85E !important;
+            border-color: #000000 !important;
+            font-weight: 800;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+        .cdate-picker-months {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .cdate-month-chip {
+            height: 34px;
+            border-radius: 10px !important;
+            border: 1px solid #E6E4DC;
+            background-color: #F6F6F4;
+            color: #303030;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.14s ease, color 0.14s ease;
+        }
+        .cdate-month-chip:hover {
+            background-color: #FBEDB9;
+            color: #000000;
+        }
+        .cdate-month-chip.is-selected {
+            background-color: #000000;
+            border-color: #000000;
+            color: #FFD85E;
+            font-weight: 700;
+        }
+        .cdate-year-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .cdate-year-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            max-height: 156px;
+            overflow-y: auto;
+            padding: 2px;
+        }
+        .cdate-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #ECEAE2;
+        }
+        .cdate-foot-btn {
+            height: 34px;
+            padding: 0 14px;
+            border-radius: 9999px !important;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.14s ease, color 0.14s ease;
+        }
+        .cdate-foot-btn.is-clear {
+            background-color: #F6F6F4;
+            border: 1px solid #E6E4DC;
+            color: #52524E;
+        }
+        .cdate-foot-btn.is-clear:hover {
+            background-color: #FFE4E6;
+            border-color: #FECDD3;
+            color: #BE123C;
+        }
+        .cdate-foot-btn.is-today {
+            background-color: #FFD85E;
+            border: 1px solid #E8C043;
+            color: #000000;
+        }
+        .cdate-foot-btn.is-today:hover {
+            background-color: #000000;
+            border-color: #000000;
+            color: #FFD85E;
+        }
+        /* ==================== ADMIN INFOGRAPHIC DASHBOARD STYLING ==================== */
+        .admin-dark-kpi {
+            background: linear-gradient(145deg, #161615 0%, #262522 100%) !important;
+            border-color: #353430 !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14) !important;
+        }
+        .admin-dark-kpi * {
+            border-color: rgba(255, 255, 255, 0.12);
+        }
+        .admin-kpi-bar-track {
+            height: 7px;
+            border-radius: 9999px;
+            background-color: #ECEAE2;
+            overflow: hidden;
+        }
+        .admin-kpi-bar-fill {
+            height: 100%;
+            border-radius: 9999px;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .admin-donut-segment {
+            transition: stroke-dasharray 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                        stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .admin-role-bar-seg {
+            height: 100%;
+            transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        /* ==================== FLAT ZERO-SHADOW BUTTON SYSTEM (CLEAN COLOR FADE ONLY) ==================== */
+        button,
+        a.fdr-btn,
+        #loginSubmitBtn,
+        #registerSubmitBtn,
+        #emailLoginSubmitBtn,
+        #emailRegisterSubmitBtn,
+        #oauthFallbackEmailBtn,
+        #fpSendOtpBtn,
+        #fpVerifyOtpBtn,
+        #fpResetSubmitBtn,
+        #headerLogoutBtn,
+        #homeHeroCtaBtn,
+        #homeHeroGuideBtn,
+        #homeHeroHistoryBtn,
+        #authScreen .auth-circle-chip,
+        .auth-circle-chip,
+        .auth-tab-slider,
+        .font-choice-btn[aria-pressed="true"],
+        .lang-choice-btn[aria-pressed="true"],
+        #mainAppShell button,
+        #authScreen button {
+            box-shadow: none !important;
+        }
+        #loginSubmitBtn,
+        #registerSubmitBtn,
+        #emailLoginSubmitBtn,
+        #emailRegisterSubmitBtn,
+        #oauthFallbackEmailBtn,
+        #fpSendOtpBtn,
+        #fpVerifyOtpBtn,
+        #fpResetSubmitBtn {
+            background: #000000 !important;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+        }
+        #loginSubmitBtn:hover:not(:disabled),
+        #registerSubmitBtn:hover:not(:disabled),
+        #emailLoginSubmitBtn:hover:not(:disabled),
+        #emailRegisterSubmitBtn:hover:not(:disabled),
+        #oauthFallbackEmailBtn:hover:not(:disabled),
+        #fpSendOtpBtn:hover:not(:disabled),
+        #fpVerifyOtpBtn:hover:not(:disabled),
+        #fpResetSubmitBtn:hover:not(:disabled) {
+            background: #2B2A27 !important;
+            box-shadow: none !important;
+        }
+        #authScreen .auth-circle-chip:hover {
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        #mainAppShell button,
+        #authScreen button {
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+        }
+        /* Auth Submit Button: Smooth Loading Spinner -> Flat Emerald Green Success State */
+        @keyframes authBtnSpin {
+            to { transform: rotate(360deg); }
+        }
+        @keyframes authBtnCheckPop {
+            0% { opacity: 0; transform: scale(0.65); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .auth-btn-spinner {
+            width: 22px;
+            height: 22px;
+            border-radius: 9999px;
+            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border-top-color: #FFFFFF;
+            animation: authBtnSpin 0.72s linear infinite;
+            display: inline-block;
+        }
+        .auth-btn-success-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #FFFFFF;
+            animation: authBtnCheckPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #loginSubmitBtn.is-auth-success,
+        #registerSubmitBtn.is-auth-success,
+        #emailLoginSubmitBtn.is-auth-success,
+        #emailRegisterSubmitBtn.is-auth-success {
+            background: #16A34A !important;
+            border-color: #16A34A !important;
+            color: #FFFFFF !important;
+            opacity: 1 !important;
+            box-shadow: none !important;
+        }
         /* Smooth Tactile Press Feedback Across All Standard Buttons */
         #mainAppShell button:not(:disabled):active,
         #authScreen button:not(:disabled):active {
@@ -1983,8 +2427,8 @@
                     <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 pointer-events-none">
                         <i data-lucide="mail" class="w-[18px] h-[18px]"></i>
                     </span>
-                    <input type="text" id="loginUsername" required autocomplete="username" aria-label="อีเมล (Email) หรือบัญชีแอดมิน"
-                        placeholder="อีเมลของคุณ (Email) หรือบัญชีแอดมิน"
+                    <input type="text" id="loginUsername" required autocomplete="username" aria-label="อีเมล"
+                        placeholder="อีเมล"
                         class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <span id="loginEmailStatusBadge" class="email-status-badge" aria-hidden="true"></span>
                 </div>
@@ -2303,7 +2747,7 @@
                                 ยินดีต้อนรับสู่ <span class="underline decoration-[#FFD85E] decoration-4 underline-offset-4">Bone Detect AI</span>
                             </h2>
                             <p class="text-[14px] sm:text-[16px] text-slate-600 leading-relaxed">
-                                แพลตฟอร์มเว็บแอปพลิเคชันสำหรับ <strong>ตรวจจับรอยกระดูกหักจากภาพถ่ายรังสีเอกซเรย์</strong> ด้วยโมเดลปัญญาประดิษฐ์ <strong>YOLO26 (ONNX Runtime)</strong> ผสานหน้าจอ <strong>Radiography Viewer</strong> ระดับมืออาชีพ ปรับแสง-คอนทราสต์ ครอปภาพ วัดระยะ-วัดมุม บันทึกประวัติเป็นซี่รี่ และแชร์ผลตรวจให้เพื่อนร่วมงานเปิดดูแบบอินเทอร์แอกทีฟได้ทันที
+                                แพลตฟอร์มเว็บแอปพลิเคชันสำหรับ <strong>ตรวจจับรอยกระดูกหักจากภาพถ่ายรังสีเอกซเรย์</strong> ด้วยโมเดลปัญญาประดิษฐ์ <strong>YOLO26 (ONNX Runtime)</strong> ผสานหน้าจอ <strong>Radiography Viewer</strong> ระดับมืออาชีพ ปรับแสง-คอนทราสต์ ครอปภาพ วัดระยะ-วัดมุม บันทึกประวัติเป็นซีรีส์ และแชร์ผลตรวจให้เพื่อนร่วมงานเปิดดูแบบอินเทอร์แอกทีฟได้ทันที
                             </p>
                         </div>
 
@@ -2339,7 +2783,7 @@
                             </div>
                             <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3.5 flex sm:block items-center justify-between gap-3">
                                 <div class="text-[13px] font-extrabold text-[#000000] font-mono shrink-0">CLOUD SYNC</div>
-                                <div class="text-[12.5px] text-slate-600 sm:mt-1 leading-snug text-right sm:text-left">บันทึกประวัติซี่รี่ &amp; แชร์แชทเต็มจอ</div>
+                                <div class="text-[12.5px] text-slate-600 sm:mt-1 leading-snug text-right sm:text-left">บันทึกประวัติซีรีส์ &amp; แชร์แชทเต็มจอ</div>
                             </div>
                         </div>
                     </div>
@@ -2515,7 +2959,7 @@
                                 <circle cx="108" cy="40" r="11" fill="#FFD85E"/>
                                 <path d="M108 44 V36 M104.5 39.5 L108 36 L111.5 39.5" stroke="#000000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
                                 <text x="82" y="106" text-anchor="middle" font-family="'Sarabun', sans-serif" font-size="10.5" font-weight="800" fill="#000000">นำเข้าภาพ X-Ray</text>
-                                <text x="82" y="121" text-anchor="middle" font-family="'Sarabun', sans-serif" font-size="8.5" fill="#75746E">ลากวางได้หลายภาพเป็นซี่รี่</text>
+                                <text x="82" y="121" text-anchor="middle" font-family="'Sarabun', sans-serif" font-size="8.5" fill="#75746E">ลากวางได้หลายภาพเป็นซีรีส์</text>
 
                                 <!-- Arrow -->
                                 <path d="M160 78 H186 M180 72 L187 78 L180 84" stroke="#000000" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
@@ -2552,7 +2996,7 @@
                                     <h4 class="text-base font-extrabold text-[#000000] min-w-0 leading-snug">นำเข้าภาพ X-ray และเลือกส่วนกระดูก</h4>
                                 </div>
                                 <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-                                    เข้าไปที่แท็บ <strong>วิเคราะห์ X-ray</strong> แล้วคลิกปุ่ม <strong>นำเข้าภาพ X-Ray (DR/CR)</strong> หรือลากไฟล์ภาพมาวางได้ทีละหลายภาพเพื่อสร้างเป็นซี่รี่ จากนั้นกดเลือกบริเวณกระดูกส่วนขา (<strong>HIP, FEMUR, KNEE, TIBIA/FIB, ANKLE, FOOT</strong>)
+                                    เข้าไปที่แท็บ <strong>วิเคราะห์ X-ray</strong> แล้วคลิกปุ่ม <strong>นำเข้าภาพ X-Ray (DR/CR)</strong> หรือลากไฟล์ภาพมาวางได้ทีละหลายภาพเพื่อสร้างเป็นซีรีส์ จากนั้นกดเลือกบริเวณกระดูกส่วนขา (<strong>HIP, FEMUR, KNEE, TIBIA/FIB, ANKLE, FOOT</strong>)
                                 </p>
                             </div>
                         </div>
@@ -2709,7 +3153,7 @@
                                 <rect x="14" y="28" width="132" height="100" rx="14" fill="#FFFFFF" stroke="#E5E3DA" stroke-width="1.2"/>
                                 <text x="26" y="46" font-family="'JetBrains Mono', monospace" font-size="7.5" font-weight="700" fill="#75746E">SAVE &amp; SHARE</text>
                                 <rect x="24" y="54" width="52" height="22" rx="11" fill="#F6F6F4" stroke="#DCD9CE"/>
-                                <text x="50" y="68" text-anchor="middle" font-family="'Sarabun', sans-serif" font-size="8" font-weight="700" fill="#303030">รีเซ็ต QA</text>
+                                <text x="50" y="68" text-anchor="middle" font-family="'Sarabun', sans-serif" font-size="8" font-weight="700" fill="#303030">รีเซ็ตรูปภาพ</text>
                                 <rect x="82" y="54" width="54" height="22" rx="11" fill="#000000"/>
                                 <text x="109" y="68" text-anchor="middle" font-family="'Sarabun', sans-serif" font-size="8" font-weight="700" fill="#FFFFFF">ส่งให้เพื่อน</text>
                                 <rect x="24" y="84" width="112" height="30" rx="15" fill="#16A34A"/>
@@ -2744,7 +3188,7 @@
                                     <h4 class="text-base font-extrabold text-[#000000] min-w-0 leading-snug">บันทึกผลตรวจ แก้ไขย้อนหลัง และแชร์ให้เพื่อน</h4>
                                 </div>
                                 <p class="text-xs sm:text-[13px] text-slate-600 leading-relaxed">
-                                    กดปุ่มสีเขียว <strong>บันทึกผลตรวจ</strong> เพื่อเก็บซี่รี่ภาพไว้ในแท็บ <strong>ประวัติ</strong> (คลิก <strong>เปิดแก้ไขผลตรวจ</strong> กลับมาปรับแก้ต่อได้) หรือกด <strong>ส่งให้เพื่อน</strong> เพื่อแชร์เคสทางแชทให้เพื่อนเปิดดูเต็มจอ ปรับแสง และเปิด/ปิดกรอบ AI ได้ทันที
+                                    กดปุ่มสีเขียว <strong>บันทึกผลตรวจ</strong> เพื่อเก็บซีรีส์ภาพไว้ในแท็บ <strong>ประวัติ</strong> (คลิก <strong>เปิดแก้ไขผลตรวจ</strong> กลับมาปรับแก้ต่อได้) หรือกด <strong>ส่งให้เพื่อน</strong> เพื่อแชร์เคสทางแชทให้เพื่อนเปิดดูเต็มจอ ปรับแสง และเปิด/ปิดกรอบ AI ได้ทันที
                                 </p>
                             </div>
                         </div>
@@ -2813,11 +3257,11 @@
                         </div>
                         <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3">
                             <div class="font-bold text-[#000000]">แถบควบคุมแบ่งหมวด</div>
-                            <p class="text-slate-600 mt-1">สลับแท็บซี่รี่ภาพ ผล AI และเครื่องมือ QA ได้สะดวกในหน้าจอเดียว</p>
+                            <p class="text-slate-600 mt-1">สลับแท็บซีรีส์ภาพ ผล AI และเครื่องมือ QA ได้สะดวกในหน้าจอเดียว</p>
                         </div>
                         <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] p-3">
                             <div class="font-bold text-[#000000]">โหมดเต็มจอ (Fullscreen)</div>
-                            <p class="text-slate-600 mt-1">มีแถบเลือกซี่รี่ด้านบน และลิ้นชักเครื่องมือ QA แบบพับเปิด-ปิดได้</p>
+                            <p class="text-slate-600 mt-1">มีแถบเลือกซีรีส์ด้านบน และลิ้นชักเครื่องมือ QA แบบพับเปิด-ปิดได้</p>
                         </div>
                     </div>
                 </div>
@@ -2890,7 +3334,7 @@
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
-                        src="/fujifilm?embed=1&v=20261231i"
+                        src="/fujifilm?embed=1&v=20261231m"
                         onload="syncThemeToFdrFrame()"
                         title="Viewer Console Advance — Bone Detect AI Digital Radiography Viewer"
                         class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
@@ -3330,8 +3774,8 @@
             <!-- Admin Header -->
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <div class="flex items-center gap-2.5">
-                        <span id="adminHeaderRoleBadge" class="px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider">Super Admin</span>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span id="adminHeaderRoleBadge" class="whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFD85E] text-xs font-bold uppercase tracking-wider">Super Admin</span>
                         <h2 class="text-xl sm:text-2xl font-bold text-slate-900">แดชบอร์ดผู้ดูแลระบบ (System Dashboard)</h2>
                     </div>
                     <p id="adminHeaderSubtitle" class="text-sm text-slate-500 mt-1">
@@ -3345,50 +3789,200 @@
                 </button>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-500">ผู้ใช้งานทั้งหมด</span>
-                        <div class="w-9 h-9 rounded-xl bg-sky-50 text-medical-600 flex items-center justify-center">
+            <!-- Infographic KPI Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500">ผู้ใช้งานทั้งหมด</span>
+                            <p id="statTotalUsers" class="text-3xl font-extrabold text-[#000000] mt-1 font-mono leading-none">0</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-[#000000] text-[#FFD85E] flex items-center justify-center shrink-0">
                             <i data-lucide="users" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <p id="statTotalUsers" class="text-2xl font-bold text-slate-900 mt-2 font-mono">0</p>
-                    <p id="statActiveUsers" class="text-xs text-emerald-600 font-medium mt-1">ใช้งานอยู่ 0 บัญชี</p>
+                    <div class="space-y-1.5">
+                        <div class="admin-kpi-bar-track">
+                            <div id="adminKpiUsersBar" class="admin-kpi-bar-fill bg-[#000000]" style="width: 0%"></div>
+                        </div>
+                        <p id="statActiveUsers" class="text-xs text-emerald-700 font-semibold">ใช้งานอยู่ 0 บัญชี</p>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-500">ภาพที่วิเคราะห์ทั้งหมด</span>
-                        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                            <i data-lucide="scan" class="w-5 h-5"></i>
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500">ภาพที่วิเคราะห์ทั้งหมด</span>
+                            <p id="statTotalScans" class="text-3xl font-extrabold text-[#000000] mt-1 font-mono leading-none">0</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-[#FFD85E] text-[#000000] flex items-center justify-center shrink-0">
+                            <i data-lucide="scan-line" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <p id="statTotalScans" class="text-2xl font-bold text-slate-900 mt-2 font-mono">0</p>
-                    <p class="text-xs text-slate-500 mt-1">บันทึกจากผู้ใช้งานในระบบ</p>
+                    <div class="space-y-1.5">
+                        <div class="admin-kpi-bar-track flex overflow-hidden">
+                            <div id="adminKpiScansNormalBar" class="admin-kpi-bar-fill bg-[#FFD85E]" style="width: 0%; border-radius: 0"></div>
+                            <div id="adminKpiScansFractureBar" class="admin-kpi-bar-fill bg-[#E11D48]" style="width: 0%; border-radius: 0"></div>
+                        </div>
+                        <p id="statNormalScansText" class="text-xs text-slate-500 font-medium">บันทึกจากผู้ใช้งานในระบบ</p>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-500">เคสที่พบรอยกระดูกหัก</span>
-                        <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-500">เคสที่พบรอยกระดูกหัก</span>
+                            <div class="flex items-baseline gap-2 mt-1">
+                                <p id="statFractureScans" class="text-3xl font-extrabold text-[#E11D48] font-mono leading-none">0</p>
+                                <span id="statFracturePctPill" class="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[#E11D48] font-mono text-[11px] font-bold">0%</span>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 text-[#E11D48] flex items-center justify-center shrink-0">
                             <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <p id="statFractureScans" class="text-2xl font-bold text-rose-600 mt-2 font-mono">0</p>
-                    <p class="text-xs text-slate-500 mt-1">ตรวจพบอย่างน้อย 1 ตำแหน่ง</p>
+                    <div class="space-y-1.5">
+                        <div class="admin-kpi-bar-track">
+                            <div id="adminKpiFractureBar" class="admin-kpi-bar-fill bg-[#E11D48]" style="width: 0%"></div>
+                        </div>
+                        <p class="text-xs text-slate-500 font-medium">ตรวจพบอย่างน้อย 1 ตำแหน่ง</p>
+                    </div>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-500">สถานะโมเดล YOLO</span>
-                        <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div class="admin-dark-kpi rounded-3xl border p-5 flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <span class="text-xs font-semibold text-[#D4D2C9]">สถานะโมเดล AI</span>
+                            <div class="flex items-center gap-2 mt-1.5">
+                                <span class="relative flex h-2.5 w-2.5 shrink-0">
+                                    <span id="statModelPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                    <span id="statModelDot" class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+                                </span>
+                                <p id="statModelStatus" class="text-lg font-extrabold text-white truncate">Online</p>
+                            </div>
+                        </div>
+                        <div class="w-11 h-11 rounded-2xl bg-white/10 text-[#FFD85E] flex items-center justify-center shrink-0">
                             <i data-lucide="cpu" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <p id="statModelStatus" class="text-lg font-bold text-emerald-700 mt-2">Online</p>
-                    <p id="statModelPath" class="text-xs text-slate-500 mt-1 truncate font-mono">-</p>
+                    <div class="flex items-center justify-between gap-2">
+                        <p id="statModelPath" class="text-[11px] text-[#D4D2C9] truncate font-mono">-</p>
+                        <span id="statDbBadge" class="whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full bg-[#FFD85E] text-[#000000] font-mono text-[10px] font-extrabold uppercase">DB</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Infographic Analytics Row (3 Real-Time SVG Data Cards) -->
+            <div id="adminInfographicRow" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- Card 1: AI Detection Outcome Donut Ring -->
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-[#000000]">สัดส่วนผลตรวจ AI</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">เปรียบเทียบเคสพบหัก vs ปกติ</p>
+                        </div>
+                        <span class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#FBEDB9] border border-[#EED47A] text-[#000000] font-mono text-[10px] font-bold">YOLO26</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-center gap-5 py-1">
+                        <div class="relative w-[136px] h-[136px] shrink-0">
+                            <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true">
+                                <circle cx="60" cy="60" r="46" fill="none" stroke="#F0EEE6" stroke-width="14"/>
+                                <circle id="infogDonutNormal" class="admin-donut-segment" cx="60" cy="60" r="46" fill="none" stroke="#FFD85E" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 289.03" stroke-dashoffset="0"/>
+                                <circle id="infogDonutFracture" class="admin-donut-segment" cx="60" cy="60" r="46" fill="none" stroke="#E11D48" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 289.03" stroke-dashoffset="0"/>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                                <span id="infogDonutPct" class="text-2xl font-extrabold font-mono text-[#000000] leading-none">0%</span>
+                                <span class="text-[11px] font-semibold text-slate-500 mt-1">พบรอยหัก</span>
+                            </div>
+                        </div>
+                        <div class="w-full sm:w-auto flex-1 space-y-2.5 min-w-[140px]">
+                            <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+                                <span class="flex items-center gap-2 text-xs font-bold text-[#000000]">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48] shrink-0"></span>
+                                    <span>พบหัก</span>
+                                </span>
+                                <span id="infogFractureLegend" class="font-mono text-xs font-extrabold text-[#E11D48]">0 (0%)</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-[#FBEDB9]/55 border border-[#EED47A]">
+                                <span class="flex items-center gap-2 text-xs font-bold text-[#000000]">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-[#FFD85E] border border-[#C99B10] shrink-0"></span>
+                                    <span>ไม่พบหัก</span>
+                                </span>
+                                <span id="infogNormalLegend" class="font-mono text-xs font-extrabold text-[#000000]">0 (0%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 2: Role Distribution & Live Presence -->
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-[#000000]">โครงสร้างผู้ใช้ &amp; ออนไลน์</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">แบ่งตามระดับสิทธิ์และสถานะล่าสุด</p>
+                        </div>
+                        <span class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#F6F6F4] border border-[#E5E3DA] text-[#303030] font-mono text-[10px] font-bold">ROLES</span>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="h-4 rounded-full bg-[#F0EEE6] overflow-hidden flex p-0.5 gap-0.5">
+                            <div id="infogRoleAdminBar" class="admin-role-bar-seg rounded-full bg-[#000000]" style="width: 0%"></div>
+                            <div id="infogRoleCoAdminBar" class="admin-role-bar-seg rounded-full bg-[#FFD85E]" style="width: 0%"></div>
+                            <div id="infogRoleUserBar" class="admin-role-bar-seg rounded-full bg-[#C9C6BA]" style="width: 0%"></div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] py-2 px-1.5">
+                                <div class="flex items-center justify-center gap-1 text-[10.5px] font-semibold text-slate-600">
+                                    <span class="w-2 h-2 rounded-full bg-[#000000] shrink-0"></span>
+                                    <span>แอดมิน</span>
+                                </div>
+                                <div id="infogRoleAdminCount" class="text-lg font-extrabold font-mono text-[#000000] mt-0.5">0</div>
+                            </div>
+                            <div class="rounded-2xl bg-[#FBEDB9]/55 border border-[#EED47A] py-2 px-1.5">
+                                <div class="flex items-center justify-center gap-1 text-[10.5px] font-semibold text-slate-700">
+                                    <span class="w-2 h-2 rounded-full bg-[#E8BF3F] shrink-0"></span>
+                                    <span>ผู้ช่วย</span>
+                                </div>
+                                <div id="infogRoleCoAdminCount" class="text-lg font-extrabold font-mono text-[#000000] mt-0.5">0</div>
+                            </div>
+                            <div class="rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA] py-2 px-1.5">
+                                <div class="flex items-center justify-center gap-1 text-[10.5px] font-semibold text-slate-600">
+                                    <span class="w-2 h-2 rounded-full bg-[#B5B2A8] shrink-0"></span>
+                                    <span>สมาชิก</span>
+                                </div>
+                                <div id="infogRoleUserCount" class="text-lg font-extrabold font-mono text-[#000000] mt-0.5">0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-emerald-50/75 border border-emerald-200">
+                            <span class="flex items-center gap-1.5 text-xs font-bold text-emerald-800">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                                <span>ออนไลน์</span>
+                            </span>
+                            <span id="infogOnlineCount" class="font-mono text-sm font-extrabold text-emerald-800">0</span>
+                        </div>
+                        <div class="flex items-center justify-between px-3 py-2.5 rounded-2xl bg-[#F6F6F4] border border-[#E5E3DA]">
+                            <span class="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                                <span class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                                <span>ออฟไลน์</span>
+                            </span>
+                            <span id="infogOfflineCount" class="font-mono text-sm font-extrabold text-slate-700">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card 3: Top Active Users Ranked Bar Chart -->
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 sm:p-6 shadow-xs flex flex-col justify-between gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-sm sm:text-base font-extrabold text-[#000000]">อันดับการใช้งานสูงสุด</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">จำนวนภาพ X-ray ที่บันทึกต่อบัญชี</p>
+                        </div>
+                        <span class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#000000] text-[#FFD85E] font-mono text-[10px] font-bold">TOP 5</span>
+                    </div>
+                    <div id="infogTopUsersList" class="space-y-2.5 flex-1 flex flex-col justify-center">
+                        <p class="text-xs text-slate-400 text-center py-6">ยังไม่มีข้อมูลการวิเคราะห์</p>
+                    </div>
                 </div>
             </div>
 
@@ -3860,7 +4454,7 @@
                             <i data-lucide="bell-ring" class="w-5 h-5 text-medical-600"></i>
                             <span data-i18n="settingsAccessTitle">การแจ้งเตือน คู่มือ และการเข้าถึง</span>
                         </h3>
-                        <p data-i18n="settingsAccessDesc" class="text-[13px] text-slate-500 mt-0.5">จัดการป๊อปอัพแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน</p>
+                        <p data-i18n="settingsAccessDesc" class="text-[13px] text-slate-500 mt-0.5">จัดการป๊อปอัปแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน</p>
                     </div>
 
                     <div class="divide-y divide-[#ECEAE2]">
@@ -3886,7 +4480,7 @@
                         <!-- Toggle: Toast Notifications -->
                         <label class="flex items-center justify-between gap-4 py-4 cursor-pointer">
                             <div class="min-w-0">
-                                <span data-i18n="settingsToastsTitle" class="block text-[14.5px] font-bold text-slate-800">เปิดการแจ้งเตือนแบบป๊อปอัพ (Toast)</span>
+                                <span data-i18n="settingsToastsTitle" class="block text-[14.5px] font-bold text-slate-800">เปิดการแจ้งเตือนแบบป๊อปอัป (Toast)</span>
                                 <span data-i18n="settingsToastsDesc" class="block text-[13px] text-slate-500 mt-0.5">แสดงข้อความสถานะมุมขวาล่างเมื่อบันทึกหรือวิเคราะห์สำเร็จ</span>
                             </div>
                             <span class="pill-switch">
@@ -4847,11 +5441,11 @@
                 settingsShowHudTitle: 'แสดงแถบข้อมูล HUD บนภาพ X-ray',
                 settingsShowHudDesc: 'แสดงความละเอียดภาพ สถานะฟิลเตอร์ และสัญลักษณ์ R บนมุมภาพ',
                 settingsAccessTitle: 'การแจ้งเตือน คู่มือ และการเข้าถึง',
-                settingsAccessDesc: 'จัดการป๊อปอัพแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน',
+                settingsAccessDesc: 'จัดการป๊อปอัปแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน',
                 settingsShowGuideTitle: 'แสดงคู่มือการใช้งานหลังเข้าสู่ระบบ',
                 settingsShowGuideDesc: 'เปิดหน้าต่างแนะนำขั้นตอนการใช้งานทุกครั้งที่ล็อกอิน',
                 settingsOpenGuideBtn: 'เปิดดูคู่มือการใช้งานตอนนี้',
-                settingsToastsTitle: 'เปิดการแจ้งเตือนแบบป๊อปอัพ (Toast)',
+                settingsToastsTitle: 'เปิดการแจ้งเตือนแบบป๊อปอัป (Toast)',
                 settingsToastsDesc: 'แสดงข้อความสถานะมุมขวาล่างเมื่อบันทึกหรือวิเคราะห์สำเร็จ',
                 settingsMotionTitle: 'ลดแอนิเมชันและเอฟเฟกต์เคลื่อนไหว',
                 settingsMotionDesc: 'ลดการเคลื่อนไหวและเอฟเฟกต์แอนิเมชันเพื่อความสบายตาหรือประหยัดแบตเตอรี่',
@@ -5053,6 +5647,413 @@
                 return isoStr;
             }
         }
+
+        // ==================== CUSTOM ROUNDED THEME SELECT & THAI DATE PICKER ENGINE ====================
+        let _activeThemePopover = null;
+        let _activeThemeTrigger = null;
+        let _activeThemeCleanup = null;
+
+        const _THAI_MONTHS_FULL = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+        const _THAI_MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+        const _THAI_WEEKDAYS_SHORT = ['จ','อ','พ','พฤ','ศ','ส','อา'];
+        const _SVG_CHEVRON = '<svg class="cselect-chevron" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7.5L10 12.5L15 7.5"/></svg>';
+        const _SVG_CHECK = '<svg class="cselect-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
+        const _SVG_CAL = '<svg class="w-[17px] h-[17px] text-[#52524E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="4"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+
+        function closeActiveThemePopover() {
+            if (_activeThemeTrigger) _activeThemeTrigger.classList.remove('is-open');
+            if (_activeThemePopover) _activeThemePopover.remove();
+            if (_activeThemeCleanup) _activeThemeCleanup();
+            _activeThemePopover = null;
+            _activeThemeTrigger = null;
+            _activeThemeCleanup = null;
+        }
+
+        function positionThemePopover(triggerEl, popEl, minWidth = 0) {
+            const rect = triggerEl.getBoundingClientRect();
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            const desiredW = Math.max(rect.width, minWidth);
+            const popW = Math.min(desiredW, vw - 24);
+            popEl.style.width = `${popW}px`;
+            popEl.style.left = '0px';
+            popEl.style.top = '0px';
+
+            const popH = popEl.offsetHeight || 220;
+            const spaceBelow = vh - rect.bottom - 12;
+            const spaceAbove = rect.top - 12;
+            const openUp = spaceBelow < popH && spaceAbove > spaceBelow;
+            let top = openUp ? (rect.top - popH - 6) : (rect.bottom + 6);
+            top = Math.max(12, Math.min(top, vh - popH - 12));
+
+            let left = rect.left;
+            if (left + popW > vw - 12) left = vw - popW - 12;
+            left = Math.max(12, left);
+            popEl.style.top = `${top}px`;
+            popEl.style.left = `${left}px`;
+        }
+
+        function syncCustomSelectTrigger(selectEl) {
+            if (!selectEl || !selectEl._customTrigger) return;
+            const opt = selectEl.options[selectEl.selectedIndex];
+            const labelSpan = selectEl._customTrigger.querySelector('.cselect-label');
+            if (labelSpan) labelSpan.textContent = opt ? opt.text : '-- เลือก --';
+            if (selectEl._customIsPill) {
+                const baseMeta = typeof getRoleMeta === 'function' ? getRoleMeta(selectEl.value) : null;
+                selectEl._customTrigger.className = `cselect-trigger is-pill ${baseMeta ? baseMeta.pillClass : 'bg-[#FBEDB9] border-[#E8C043] text-[#000000]'}`;
+            }
+        }
+
+        function enhanceCustomSelect(selectEl, opts = {}) {
+            if (!selectEl || selectEl._customEnhanced) {
+                syncCustomSelectTrigger(selectEl);
+                return;
+            }
+            const isPill = Boolean(opts.pill);
+            selectEl._customEnhanced = true;
+            selectEl._customIsPill = isPill;
+
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = isPill
+                ? `cselect-trigger is-pill ${opts.pillClass || 'bg-[#FBEDB9] border-[#E8C043] text-[#000000]'}`
+                : 'cselect-trigger is-field';
+            trigger.setAttribute('aria-haspopup', 'listbox');
+            trigger.setAttribute('aria-expanded', 'false');
+            trigger.innerHTML = `<span class="cselect-label truncate"></span>${_SVG_CHEVRON}`;
+            selectEl._customTrigger = trigger;
+
+            selectEl.classList.add('custom-native-hidden');
+            selectEl.setAttribute('tabindex', '-1');
+            selectEl.parentNode.insertBefore(trigger, selectEl.nextSibling);
+            syncCustomSelectTrigger(selectEl);
+
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (_activeThemeTrigger === trigger) {
+                    closeActiveThemePopover();
+                    return;
+                }
+                closeActiveThemePopover();
+                const pop = document.createElement('div');
+                pop.className = 'cselect-popover';
+                pop.setAttribute('role', 'listbox');
+                Array.from(selectEl.options).forEach((opt) => {
+                    const item = document.createElement('button');
+                    item.type = 'button';
+                    item.className = `cselect-option${opt.value === selectEl.value ? ' is-selected' : ''}`;
+                    item.setAttribute('role', 'option');
+                    item.setAttribute('aria-selected', opt.value === selectEl.value ? 'true' : 'false');
+                    item.innerHTML = `<span class="truncate">${opt.text}</span>${opt.value === selectEl.value ? _SVG_CHECK : ''}`;
+                    item.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        const changed = selectEl.value !== opt.value;
+                        selectEl.value = opt.value;
+                        syncCustomSelectTrigger(selectEl);
+                        closeActiveThemePopover();
+                        if (changed) {
+                            selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+                        }
+                    });
+                    pop.appendChild(item);
+                });
+
+                document.body.appendChild(pop);
+                positionThemePopover(trigger, pop, isPill ? 156 : 0);
+                trigger.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+                _activeThemePopover = pop;
+                _activeThemeTrigger = trigger;
+
+                const onDocClick = (ev) => {
+                    if (!pop.contains(ev.target) && !trigger.contains(ev.target)) closeActiveThemePopover();
+                };
+                const onKey = (ev) => {
+                    if (ev.key === 'Escape') closeActiveThemePopover();
+                };
+                const onScrollOrResize = (ev) => {
+                    if (ev && ev.type === 'scroll' && pop.contains(ev.target)) return;
+                    closeActiveThemePopover();
+                };
+                setTimeout(() => {
+                    document.addEventListener('click', onDocClick);
+                    document.addEventListener('keydown', onKey);
+                    window.addEventListener('resize', onScrollOrResize);
+                    window.addEventListener('scroll', onScrollOrResize, true);
+                }, 0);
+                _activeThemeCleanup = () => {
+                    trigger.setAttribute('aria-expanded', 'false');
+                    document.removeEventListener('click', onDocClick);
+                    document.removeEventListener('keydown', onKey);
+                    window.removeEventListener('resize', onScrollOrResize);
+                    window.removeEventListener('scroll', onScrollOrResize, true);
+                };
+            });
+        }
+
+        function _formatIsoToDisplayDate(iso) {
+            if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function syncCustomDateTrigger(inputEl) {
+            if (!inputEl || !inputEl._customTrigger) return;
+            const span = inputEl._customTrigger.querySelector('.cdate-label');
+            const disp = _formatIsoToDisplayDate(inputEl.value);
+            if (span) {
+                span.textContent = disp || 'วว/ดด/ปปปป';
+                span.classList.toggle('text-[#8A8880]', !disp);
+                span.classList.toggle('text-[#000000]', Boolean(disp));
+            }
+        }
+
+        function enhanceCustomDatePicker(inputEl) {
+            if (!inputEl || inputEl._customEnhanced) {
+                syncCustomDateTrigger(inputEl);
+                return;
+            }
+            inputEl._customEnhanced = true;
+            const trigger = document.createElement('button');
+            trigger.type = 'button';
+            trigger.className = 'cdate-trigger';
+            trigger.innerHTML = `<span class="cdate-label font-medium">วว/ดด/ปปปป</span>${_SVG_CAL}`;
+            inputEl._customTrigger = trigger;
+
+            inputEl.classList.add('custom-native-hidden');
+            inputEl.setAttribute('tabindex', '-1');
+            inputEl.parentNode.insertBefore(trigger, inputEl.nextSibling);
+            syncCustomDateTrigger(inputEl);
+
+            trigger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (_activeThemeTrigger === trigger) {
+                    closeActiveThemePopover();
+                    return;
+                }
+                closeActiveThemePopover();
+
+                const now = new Date();
+                const parsed = /^\d{4}-\d{2}-\d{2}$/.test(inputEl.value)
+                    ? inputEl.value.split('-').map(Number)
+                    : null;
+                let viewYear = parsed ? parsed[0] : now.getFullYear();
+                let viewMonth = parsed ? parsed[1] - 1 : now.getMonth();
+                let mode = 'days'; // 'days' | 'monthyear'
+
+                const pop = document.createElement('div');
+                pop.className = 'cdate-popover';
+                document.body.appendChild(pop);
+                trigger.classList.add('is-open');
+                _activeThemePopover = pop;
+                _activeThemeTrigger = trigger;
+
+                const commitDate = (iso) => {
+                    inputEl.value = iso;
+                    syncCustomDateTrigger(inputEl);
+                    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    closeActiveThemePopover();
+                };
+
+                const render = () => {
+                    pop.innerHTML = '';
+                    const head = document.createElement('div');
+                    head.className = 'cdate-head';
+
+                    const myBtn = document.createElement('button');
+                    myBtn.type = 'button';
+                    myBtn.className = 'cdate-month-btn';
+                    const _mFull = (appSettings.language === 'en') ? ['January','February','March','April','May','June','July','August','September','October','November','December'] : _THAI_MONTHS_FULL;
+                    myBtn.innerHTML = `<span>${_mFull[viewMonth]} ${viewYear}</span><span style="font-size:10px;opacity:0.7;">${mode === 'days' ? '▾' : '▴'}</span>`;
+                    myBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        mode = mode === 'days' ? 'monthyear' : 'days';
+                        render();
+                        positionThemePopover(trigger, pop, 308);
+                    });
+
+                    const navWrap = document.createElement('div');
+                    navWrap.className = 'flex items-center gap-1.5';
+                    const prevBtn = document.createElement('button');
+                    prevBtn.type = 'button';
+                    prevBtn.className = 'cdate-nav-btn';
+                    prevBtn.title = mode === 'days' ? 'เดือนก่อนหน้า' : 'ปีก่อนหน้า';
+                    prevBtn.innerHTML = '←';
+                    prevBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        if (mode === 'days') {
+                            viewMonth -= 1;
+                            if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+                        } else {
+                            viewYear -= 1;
+                        }
+                        render();
+                    });
+                    const nextBtn = document.createElement('button');
+                    nextBtn.type = 'button';
+                    nextBtn.className = 'cdate-nav-btn';
+                    nextBtn.title = mode === 'days' ? 'เดือนถัดไป' : 'ปีถัดไป';
+                    nextBtn.innerHTML = '→';
+                    nextBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        if (mode === 'days') {
+                            viewMonth += 1;
+                            if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+                        } else {
+                            viewYear += 1;
+                        }
+                        render();
+                    });
+                    navWrap.append(prevBtn, nextBtn);
+                    head.append(myBtn, navWrap);
+                    pop.appendChild(head);
+
+                    if (mode === 'monthyear') {
+                        const mGrid = document.createElement('div');
+                        mGrid.className = 'cdate-picker-months';
+                        ((appSettings.language === 'en') ? ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'] : _THAI_MONTHS_SHORT).forEach((mLabel, mIdx) => {
+                            const chip = document.createElement('button');
+                            chip.type = 'button';
+                            chip.className = `cdate-month-chip${mIdx === viewMonth ? ' is-selected' : ''}`;
+                            chip.textContent = mLabel;
+                            chip.addEventListener('click', (ev) => {
+                                ev.stopPropagation();
+                                viewMonth = mIdx;
+                                mode = 'days';
+                                render();
+                                positionThemePopover(trigger, pop, 308);
+                            });
+                            mGrid.appendChild(chip);
+                        });
+                        pop.appendChild(mGrid);
+
+                        const yGrid = document.createElement('div');
+                        yGrid.className = 'cdate-year-grid';
+                        const curY = now.getFullYear();
+                        let selectedYearBtn = null;
+                        for (let y = curY; y >= curY - 100; y--) {
+                            const yb = document.createElement('button');
+                            yb.type = 'button';
+                            yb.className = `cdate-month-chip${y === viewYear ? ' is-selected' : ''}`;
+                            yb.textContent = String(y);
+                            yb.addEventListener('click', (ev) => {
+                                ev.stopPropagation();
+                                viewYear = y;
+                                render();
+                            });
+                            if (y === viewYear) selectedYearBtn = yb;
+                            yGrid.appendChild(yb);
+                        }
+                        pop.appendChild(yGrid);
+                        if (selectedYearBtn) {
+                            requestAnimationFrame(() => selectedYearBtn.scrollIntoView({ block: 'center' }));
+                        }
+                    } else {
+                        const wdRow = document.createElement('div');
+                        wdRow.className = 'cdate-weekdays';
+                        ((appSettings.language === 'en') ? ['Mo','Tu','We','Th','Fr','Sa','Su'] : _THAI_WEEKDAYS_SHORT).forEach(w => {
+                            const s = document.createElement('span');
+                            s.textContent = w;
+                            wdRow.appendChild(s);
+                        });
+                        pop.appendChild(wdRow);
+
+                        const grid = document.createElement('div');
+                        grid.className = 'cdate-grid';
+                        const firstDay = new Date(viewYear, viewMonth, 1);
+                        const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+                        const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+                        const daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+                        const totalCells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+                        const selIso = inputEl.value || '';
+                        const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+                        for (let i = 0; i < totalCells; i++) {
+                            let dNum, dMonth = viewMonth, dYear = viewYear, outside = false;
+                            if (i < startOffset) {
+                                dNum = daysInPrev - startOffset + i + 1;
+                                dMonth = viewMonth - 1;
+                                if (dMonth < 0) { dMonth = 11; dYear -= 1; }
+                                outside = true;
+                            } else if (i >= startOffset + daysInMonth) {
+                                dNum = i - startOffset - daysInMonth + 1;
+                                dMonth = viewMonth + 1;
+                                if (dMonth > 11) { dMonth = 0; dYear += 1; }
+                                outside = true;
+                            } else {
+                                dNum = i - startOffset + 1;
+                            }
+                            const iso = `${dYear}-${String(dMonth + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+                            const btn = document.createElement('button');
+                            btn.type = 'button';
+                            btn.className = `cdate-day${outside ? ' is-outside' : ''}${iso === todayIso ? ' is-today' : ''}${iso === selIso ? ' is-selected' : ''}`;
+                            btn.textContent = String(dNum);
+                            btn.addEventListener('click', (ev) => {
+                                ev.stopPropagation();
+                                commitDate(iso);
+                            });
+                            grid.appendChild(btn);
+                        }
+                        pop.appendChild(grid);
+                    }
+
+                    const foot = document.createElement('div');
+                    foot.className = 'cdate-footer';
+                    const clearBtn = document.createElement('button');
+                    clearBtn.type = 'button';
+                    clearBtn.className = 'cdate-foot-btn is-clear';
+                    clearBtn.textContent = 'ล้าง';
+                    clearBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        commitDate('');
+                    });
+                    const todayBtn = document.createElement('button');
+                    todayBtn.type = 'button';
+                    todayBtn.className = 'cdate-foot-btn is-today';
+                    todayBtn.textContent = 'วันนี้';
+                    todayBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        const tIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+                        commitDate(tIso);
+                    });
+                    foot.append(clearBtn, todayBtn);
+                    pop.appendChild(foot);
+                };
+
+                render();
+                positionThemePopover(trigger, pop, 308);
+
+                const onDocClick = (ev) => {
+                    if (!pop.contains(ev.target) && !trigger.contains(ev.target)) closeActiveThemePopover();
+                };
+                const onKey = (ev) => {
+                    if (ev.key === 'Escape') closeActiveThemePopover();
+                };
+                const onScrollOrResize = (ev) => {
+                    if (ev && ev.type === 'scroll' && pop.contains(ev.target)) return;
+                    closeActiveThemePopover();
+                };
+                setTimeout(() => {
+                    document.addEventListener('click', onDocClick);
+                    document.addEventListener('keydown', onKey);
+                    window.addEventListener('resize', onScrollOrResize);
+                    window.addEventListener('scroll', onScrollOrResize, true);
+                }, 0);
+                _activeThemeCleanup = () => {
+                    document.removeEventListener('click', onDocClick);
+                    document.removeEventListener('keydown', onKey);
+                    window.removeEventListener('resize', onScrollOrResize);
+                    window.removeEventListener('scroll', onScrollOrResize, true);
+                };
+            });
+        }
+
+        function initThemeCustomControls() {
+            enhanceCustomSelect(document.getElementById('profGender'), { pill: false });
+            enhanceCustomDatePicker(document.getElementById('profBirthDate'));
+        }
+        initThemeCustomControls();
 
         // ==================== AUTHENTICATION LOGIC ====================
         const _stageHeightTimers = new WeakMap();
@@ -5303,6 +6304,28 @@
 
         bindPasswordRulesWatchers();
 
+        function setAuthSubmitBtnState(btn, mode, customLabel = '') {
+            if (!btn) return;
+            if (!btn.dataset.origHtml) {
+                btn.dataset.origHtml = btn.innerHTML;
+            }
+            const isEn = (typeof appSettings !== 'undefined' && appSettings.language === 'en');
+            btn.classList.remove('is-auth-success');
+            if (mode === 'loading') {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="auth-btn-spinner" aria-label="Loading"></span>';
+            } else if (mode === 'success') {
+                btn.disabled = true;
+                btn.classList.add('is-auth-success');
+                const label = customLabel || (isEn ? 'Logged in' : 'เข้าสู่ระบบสำเร็จ');
+                btn.innerHTML = `<span class="auth-btn-success-wrap"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>${label}</span></span>`;
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = btn.dataset.origHtml;
+                if (window.lucide) lucide.createIcons();
+            }
+        }
+
         async function handleRegisterSubmit(event) {
             event.preventDefault();
             hideAuthAlert();
@@ -5329,7 +6352,9 @@
             }
 
             const btn = document.getElementById('registerSubmitBtn');
-            btn.disabled = true;
+            const startedAt = Date.now();
+            let succeeded = false;
+            setAuthSubmitBtnState(btn, 'loading');
 
             try {
                 const res = await fetch(`${API_BASE_URL}/auth/register-email`, {
@@ -5341,6 +6366,13 @@
                 if (!res.ok) {
                     throw new Error(data.detail || 'ลงทะเบียนด้วยอีเมลไม่สำเร็จ');
                 }
+                const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
+                succeeded = true;
+                const isEn = appSettings.language === 'en';
+                setAuthSubmitBtnState(btn, 'success', isEn ? 'Account created' : 'ลงทะเบียนสำเร็จ');
+                await new Promise(r => setTimeout(r, 650));
+
                 document.getElementById('registerForm').reset();
                 updateEmailStatusUI('regEmail', 'regEmailStatusBadge', false, false);
                 updatePasswordRulesUI('regPassword', 'regPasswordRules', false);
@@ -5349,7 +6381,7 @@
             } catch (err) {
                 showAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
-                btn.disabled = false;
+                setAuthSubmitBtnState(btn, 'idle');
             }
         }
 
@@ -5360,7 +6392,8 @@
             const username = document.getElementById('loginUsername').value.trim();
             const password = document.getElementById('loginPassword').value;
             const btn = document.getElementById('loginSubmitBtn');
-            btn.disabled = true;
+            const startedAt = Date.now();
+            setAuthSubmitBtnState(btn, 'loading');
 
             try {
                 const res = await fetch(`${API_BASE_URL}/auth/login`, {
@@ -5372,12 +6405,19 @@
                 if (!res.ok) {
                     throw new Error(data.detail || 'เข้าสู่ระบบไม่สำเร็จ');
                 }
+                const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
+                const isEn = appSettings.language === 'en';
+                setAuthSubmitBtnState(btn, 'success', isEn ? 'Logged in' : 'เข้าสู่ระบบสำเร็จ');
+                await new Promise(r => setTimeout(r, 650));
+
                 document.getElementById('loginForm').reset();
+                updateEmailStatusUI('loginUsername', 'loginEmailStatusBadge', true, false);
                 completeAuthentication(data.token, data.user, `เข้าสู่ระบบสำเร็จ (${data.user.username})`, true);
             } catch (err) {
                 showAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
-                btn.disabled = false;
+                setAuthSubmitBtnState(btn, 'idle');
             }
         }
 
@@ -5795,7 +6835,8 @@
             const email = document.getElementById('emailLoginInput').value.trim();
             const password = document.getElementById('emailLoginPassword').value;
             const btn = document.getElementById('emailLoginSubmitBtn');
-            btn.disabled = true;
+            const startedAt = Date.now();
+            setAuthSubmitBtnState(btn, 'loading');
             try {
                 const res = await fetch(`${API_BASE_URL}/auth/login-email`, {
                     method: 'POST',
@@ -5804,13 +6845,18 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'เข้าสู่ระบบด้วยอีเมลไม่สำเร็จ');
+                const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
+                setAuthSubmitBtnState(btn, 'success', appSettings.language === 'en' ? 'Logged in' : 'เข้าสู่ระบบสำเร็จ');
+                await new Promise(r => setTimeout(r, 650));
+
                 document.getElementById('emailLoginForm').reset();
                 closeEmailAuthModal();
                 completeAuthentication(data.token, data.user, `เข้าสู่ระบบด้วยอีเมลสำเร็จ (${data.user.email || data.user.username})`, true);
             } catch (err) {
                 showEmailAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
-                btn.disabled = false;
+                setAuthSubmitBtnState(btn, 'idle');
             }
         }
 
@@ -5833,7 +6879,8 @@
                 return;
             }
             const btn = document.getElementById('emailRegisterSubmitBtn');
-            btn.disabled = true;
+            const startedAt = Date.now();
+            setAuthSubmitBtnState(btn, 'loading');
             try {
                 const res = await fetch(`${API_BASE_URL}/auth/register-email`, {
                     method: 'POST',
@@ -5842,6 +6889,11 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'สมัครสมาชิกด้วยอีเมลไม่สำเร็จ');
+                const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
+                setAuthSubmitBtnState(btn, 'success', appSettings.language === 'en' ? 'Account created' : 'ลงทะเบียนสำเร็จ');
+                await new Promise(r => setTimeout(r, 650));
+
                 document.getElementById('emailRegisterForm').reset();
                 updateEmailStatusUI('emailRegInput', 'emailRegStatusBadge', false, false);
                 updatePasswordRulesUI('emailRegPassword', 'emailRegPasswordRules', false);
@@ -5851,7 +6903,7 @@
             } catch (err) {
                 showEmailAuthAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
-                btn.disabled = false;
+                setAuthSubmitBtnState(btn, 'idle');
             }
         }
 
@@ -6277,7 +7329,7 @@
                 else el.classList.toggle('hidden', guest);
             });
             if (headerSettingsBtn) {
-                headerSettingsBtn.classList.toggle('hidden', guest);
+                headerSettingsBtn.classList.add('hidden');
                 headerSettingsBtn.classList.toggle('sm:inline-flex', !guest);
             }
             if (mobileSettingsBtn) {
@@ -6337,6 +7389,16 @@
         }
 
         async function handleLogout() {
+            const logoutBtn = document.getElementById('headerLogoutBtn');
+            const isEn = typeof appSettings !== 'undefined' && appSettings.language === 'en';
+            const startedAt = Date.now();
+            if (logoutBtn) {
+                if (!logoutBtn.dataset.origHtml) logoutBtn.dataset.origHtml = logoutBtn.innerHTML;
+                logoutBtn.disabled = true;
+                logoutBtn.classList.remove('is-logout-success');
+                logoutBtn.style.minWidth = `${logoutBtn.offsetWidth}px`;
+                logoutBtn.innerHTML = '<span class="auth-btn-spinner" style="width:16px;height:16px;border-width:2px;" aria-label="Loading"></span>';
+            }
             if (state.isFullscreenViewer) {
                 toggleViewerFullscreen(false);
             }
@@ -6354,6 +7416,20 @@
                 }
             } catch {
                 // ignore network error on logout
+            }
+
+            if (logoutBtn) {
+                const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
+                logoutBtn.classList.add('is-logout-success');
+                logoutBtn.innerHTML = `<span class="auth-btn-success-wrap" style="gap:6px;"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span class="hidden md:inline lg:hidden xl:inline">${isEn ? 'Logged out' : 'ออกแล้ว'}</span></span>`;
+                await new Promise(r => setTimeout(r, 600));
+                logoutBtn.classList.remove('is-logout-success');
+                logoutBtn.style.minWidth = '';
+                logoutBtn.innerHTML = logoutBtn.dataset.origHtml;
+                logoutBtn.disabled = false;
+                if (window.lucide) lucide.createIcons();
+                if (typeof _i18nRunFullPass === 'function') _i18nRunFullPass(appSettings.language || 'th');
             }
 
             state.token = '';
@@ -8047,7 +9123,7 @@
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="rec-badge px-2 py-0.5 rounded text-[11px] font-bold"></span>
-                            ${seriesCount > 1 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#FBEDB9] text-[#000000] border border-[#FFD85E]">ซี่รี่ ${seriesCount} ภาพ</span>` : ''}
+                            ${seriesCount > 1 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-[#FBEDB9] text-[#000000] border border-[#FFD85E]">ซีรีส์ ${seriesCount} ภาพ</span>` : ''}
                             <h4 class="rec-filename text-sm font-bold text-slate-900 truncate"></h4>
                         </div>
                         <p class="rec-meta text-xs text-slate-500 font-mono mt-0.5"></p>
@@ -8056,7 +9132,7 @@
                         <span class="text-xs font-mono font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
                             พบ ${totalDetections} จุด${hasFracture ? ` (สูงสุด ${maxPct}%)` : ''}
                         </span>
-                        ${!canDelete ? `<button type="button" class="rec-edit-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-medical-600 hover:bg-medical-700 text-white text-xs font-bold shadow-2xs transition-colors" title="เปิดซี่รี่นี้ใน Viewer Console เพื่อแก้ไขผลตรวจ"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>เปิดแก้ไขผลตรวจ</span></button>` : ''}
+                        ${!canDelete ? `<button type="button" class="rec-edit-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-medical-600 hover:bg-medical-700 text-white text-xs font-bold shadow-2xs transition-colors" title="เปิดซีรีส์นี้ใน Viewer Console เพื่อแก้ไขผลตรวจ"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>เปิดแก้ไขผลตรวจ</span></button>` : ''}
                         ${!canDelete && !isGuestUser() ? `<button type="button" class="rec-share-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors" title="แชร์ผลตรวจนี้ให้เพื่อน"><i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>แชร์</span></button>` : ''}
                         ${!canDelete ? `<button type="button" class="rec-my-delete-btn p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200" title="ลบรายการนี้"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
                         ${canDelete ? `<button type="button" class="rec-delete-btn p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 border border-transparent hover:border-rose-200" title="ลบรายการนี้"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
@@ -8079,7 +9155,7 @@
             badge.textContent = hasFracture ? 'พบความผิดปกติ' : 'ไม่พบรอยหัก';
 
             card.querySelector('.rec-filename').textContent = record.filename || `scan_${record.id}.jpg`;
-            card.querySelector('.rec-meta').textContent = `${formatThaiDateTime(record.created_at)} • ${seriesCount > 1 ? `${seriesCount} ภาพในซี่รี่ • ` : ''}${record.image_size?.width || '-'}×${record.image_size?.height || '-'} px • conf=${record.conf_used}`;
+            card.querySelector('.rec-meta').textContent = `${formatThaiDateTime(record.created_at)} • ${seriesCount > 1 ? `${seriesCount} ภาพในซีรีส์ • ` : ''}${record.image_size?.width || '-'}×${record.image_size?.height || '-'} px • conf=${record.conf_used}`;
 
             const annImg = card.querySelector('.rec-ann');
             const annTitle = card.querySelector('.rec-ann-title');
@@ -8218,7 +9294,7 @@
                         container.innerHTML = `
                             <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
                                 <p class="text-sm font-semibold text-slate-700">ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray</p>
-                                <p class="text-xs text-slate-500 mt-1">นำเข้าและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” แล้วกดปุ่ม “บันทึกผลตรวจ” เพื่อบันทึกเป็นซี่รี่ลงประวัติ</p>
+                                <p class="text-xs text-slate-500 mt-1">นำเข้าและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” แล้วกดปุ่ม “บันทึกผลตรวจ” เพื่อบันทึกเป็นซีรีส์ลงประวัติ</p>
                             </div>
                         `;
                         return;
@@ -8296,6 +9372,29 @@
             document.getElementById('profPosition').value = user.position || '';
             document.getElementById('profOrganization').value = user.organization || '';
             document.getElementById('profBio').value = user.bio || '';
+            if (state.adminOverview) {
+                const sysD = state.adminOverview.system || {};
+                const hdrSubEl = document.getElementById('adminHeaderSubtitle');
+                if (hdrSubEl) {
+                    const isSuperD = Boolean(state.adminOverview.is_super_admin);
+                    hdrSubEl.textContent = isSuperD
+                        ? (lang === 'en'
+                            ? 'Super Admin: Manage system settings, 3-tier role permissions, live Online/Offline presence, and all accounts'
+                            : 'แอดมินสูงสุด: ควบคุมการตั้งค่าระบบ กำหนดระดับสิทธิ์ 3 ระดับ ตรวจสอบสถานะออนไลน์/ออฟไลน์ และจัดการทุกบัญชี')
+                        : (lang === 'en'
+                            ? 'Assistant Admin: Monitor Online/Offline presence, manage standard user accounts, and review X-ray histories'
+                            : 'ผู้ช่วยแอดมิน: ตรวจสอบสถานะออนไลน์/ออฟไลน์ จัดการบัญชีผู้ใช้งานทั่วไป และดูภาพ X-ray พร้อมผลวิเคราะห์');
+                }
+                const activeEl = document.getElementById('statActiveUsers');
+                if (activeEl) {
+                    activeEl.textContent = lang === 'en'
+                        ? `${sysD.online_users ?? 0} online • ${sysD.active_users ?? 0} active accounts`
+                        : `ออนไลน์อยู่ ${sysD.online_users ?? 0} คน • ใช้งานปกติ ${sysD.active_users ?? 0} บัญชี`;
+                }
+                renderAdminInfographics(state.adminOverview);
+            }
+            syncCustomSelectTrigger(document.getElementById('profGender'));
+            syncCustomDateTrigger(document.getElementById('profBirthDate'));
             renderCartoonAvatarPicker();
         }
 
@@ -8559,6 +9658,130 @@
             document.getElementById('adminDefaultConfBadge').textContent = `${e.target.value}%`;
         });
 
+        function renderAdminInfographics(data) {
+            const sys = data?.system || {};
+            const users = Array.isArray(data?.users) ? data.users : [];
+            const isEn = appSettings.language === 'en';
+
+            const totalUsers = Math.max(0, Number(sys.total_users ?? users.length) || 0);
+            const activeUsers = Math.max(0, Number(sys.active_users ?? 0) || 0);
+            const onlineUsers = Math.max(0, Number(sys.online_users ?? 0) || 0);
+            const offlineUsers = Math.max(0, totalUsers - onlineUsers);
+
+            const totalScans = Math.max(0, Number(sys.total_scans ?? 0) || 0);
+            const fractureScans = Math.max(0, Number(sys.fracture_scans ?? 0) || 0);
+            const normalScans = Math.max(0, totalScans - fractureScans);
+
+            const fracturePct = totalScans > 0 ? Math.round((fractureScans / totalScans) * 100) : 0;
+            const normalPct = totalScans > 0 ? Math.max(0, 100 - fracturePct) : 0;
+            const activePct = totalUsers > 0 ? Math.round((activeUsers / totalUsers) * 100) : 0;
+
+            // KPI Mini Bars & Pills
+            const usersBar = document.getElementById('adminKpiUsersBar');
+            if (usersBar) usersBar.style.width = `${activePct}%`;
+            const scansNormBar = document.getElementById('adminKpiScansNormalBar');
+            const scansFracBar = document.getElementById('adminKpiScansFractureBar');
+            if (scansNormBar && scansFracBar) {
+                scansNormBar.style.width = `${normalPct}%`;
+                scansFracBar.style.width = `${fracturePct}%`;
+            }
+            const normalSub = document.getElementById('statNormalScansText');
+            if (normalSub) {
+                normalSub.textContent = isEn
+                    ? `${normalScans} normal • ${fractureScans} fracture`
+                    : `ปกติ ${normalScans} ภาพ • พบหัก ${fractureScans} ภาพ`;
+            }
+            const fracBar = document.getElementById('adminKpiFractureBar');
+            if (fracBar) fracBar.style.width = `${fracturePct}%`;
+            const fracPill = document.getElementById('statFracturePctPill');
+            if (fracPill) fracPill.textContent = `${fracturePct}%`;
+
+            // Model Status Dark Card
+            const dot = document.getElementById('statModelDot');
+            const ping = document.getElementById('statModelPing');
+            const online = Boolean(sys.model_loaded);
+            if (dot) dot.className = `relative inline-flex rounded-full h-2.5 w-2.5 ${online ? 'bg-emerald-400' : 'bg-rose-400'}`;
+            if (ping) ping.className = `${online ? 'animate-ping' : 'hidden'} absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75`;
+            const dbBadge = document.getElementById('statDbBadge');
+            if (dbBadge) dbBadge.textContent = String(sys.database || 'DB').toUpperCase();
+
+            // Donut Ring SVG (circumference = 2 * pi * 46 = 289.03)
+            const C = 2 * Math.PI * 46;
+            const normLen = totalScans > 0 ? (normalScans / totalScans) * C : 0;
+            const fracLen = totalScans > 0 ? (fractureScans / totalScans) * C : 0;
+            const donutNorm = document.getElementById('infogDonutNormal');
+            const donutFrac = document.getElementById('infogDonutFracture');
+            if (donutNorm) {
+                donutNorm.setAttribute('stroke-dasharray', `${normLen.toFixed(2)} ${C.toFixed(2)}`);
+                donutNorm.setAttribute('stroke-dashoffset', '0');
+            }
+            if (donutFrac) {
+                donutFrac.setAttribute('stroke-dasharray', `${fracLen.toFixed(2)} ${C.toFixed(2)}`);
+                donutFrac.setAttribute('stroke-dashoffset', `${(-normLen).toFixed(2)}`);
+            }
+            const donutPct = document.getElementById('infogDonutPct');
+            if (donutPct) donutPct.textContent = `${fracturePct}%`;
+            const fracLeg = document.getElementById('infogFractureLegend');
+            if (fracLeg) fracLeg.textContent = `${fractureScans} (${fracturePct}%)`;
+            const normLeg = document.getElementById('infogNormalLegend');
+            if (normLeg) normLeg.textContent = `${normalScans} (${normalPct}%)`;
+
+            // Roles Distribution & Online/Offline
+            const adminCnt = users.filter(u => u.role === 'admin').length;
+            const coAdminCnt = users.filter(u => u.role === 'co_admin').length;
+            const userCnt = users.filter(u => u.role !== 'admin' && u.role !== 'co_admin').length;
+            const denom = Math.max(1, users.length);
+            const setW = (id, n) => { const el = document.getElementById(id); if (el) el.style.width = `${(n / denom) * 100}%`; };
+            setW('infogRoleAdminBar', adminCnt);
+            setW('infogRoleCoAdminBar', coAdminCnt);
+            setW('infogRoleUserBar', userCnt);
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            setT('infogRoleAdminCount', adminCnt);
+            setT('infogRoleCoAdminCount', coAdminCnt);
+            setT('infogRoleUserCount', userCnt);
+            setT('infogOnlineCount', onlineUsers);
+            setT('infogOfflineCount', offlineUsers);
+
+            // Top 5 Active Users Ranked Bar Chart
+            const topWrap = document.getElementById('infogTopUsersList');
+            if (!topWrap) return;
+            const top = [...users]
+                .sort((a, b) => (Number(b.scan_count) || 0) - (Number(a.scan_count) || 0))
+                .slice(0, 5);
+            const maxScan = Math.max(1, ...top.map(u => Number(u.scan_count) || 0));
+            if (top.length === 0) {
+                topWrap.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">${isEn ? 'No analysis data yet' : 'ยังไม่มีข้อมูลการวิเคราะห์'}</p>`;
+                return;
+            }
+            topWrap.innerHTML = '';
+            top.forEach((u, idx) => {
+                const sc = Number(u.scan_count) || 0;
+                const fr = Number(u.fracture_scan_count) || 0;
+                const pct = sc > 0 ? Math.max(8, Math.round((sc / maxScan) * 100)) : 0;
+                const display = (u.full_name || u.username || '?').trim();
+                const initial = display.charAt(0).toUpperCase();
+                const row = document.createElement('div');
+                row.className = 'space-y-1';
+                row.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-5 h-5 rounded-full ${idx === 0 ? 'bg-[#FFD85E] text-[#000000]' : 'bg-[#F0EEE6] text-[#303030]'} text-[10px] font-extrabold font-mono flex items-center justify-center shrink-0">${idx + 1}</span>
+                            <span class="infog-u-name font-bold text-[#000000] truncate"></span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
+                            <span class="font-extrabold text-[#000000]">${sc}</span>
+                            ${fr > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-50 text-[#E11D48] font-bold text-[10px]">${fr} ${isEn ? 'fx' : 'หัก'}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="admin-kpi-bar-track">
+                        <div class="admin-kpi-bar-fill ${idx === 0 ? 'bg-[#000000]' : 'bg-[#FFD85E]'}" style="width: ${pct}%"></div>
+                    </div>
+                `;
+                row.querySelector('.infog-u-name').textContent = display;
+                topWrap.appendChild(row);
+            });
+        }
+
         async function loadAdminDashboard(silent = false) {
             const tbody = document.getElementById('adminUsersTableBody');
             const kpiIds = ['statTotalUsers', 'statTotalScans', 'statFractureScans', 'statModelStatus'];
@@ -8583,14 +9806,19 @@
                 if (hdrBadge) {
                     hdrBadge.textContent = isSuper ? 'SUPER ADMIN' : 'CO-ADMIN (ผู้ช่วยแอดมิน)';
                     hdrBadge.className = isSuper
-                        ? 'px-2.5 py-0.5 rounded-md bg-indigo-600 text-white text-xs font-bold uppercase tracking-wider'
-                        : 'px-2.5 py-0.5 rounded-md bg-amber-600 text-white text-xs font-bold uppercase tracking-wider';
+                        ? 'whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-[#000000] text-[#FFD85E] text-xs font-bold uppercase tracking-wider'
+                        : 'whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full bg-[#FFD85E] text-[#000000] text-xs font-bold uppercase tracking-wider';
                 }
                 const hdrSub = document.getElementById('adminHeaderSubtitle');
                 if (hdrSub) {
+                    const isEnLang = appSettings.language === 'en';
                     hdrSub.textContent = isSuper
-                        ? 'แอดมินสูงสุด: ควบคุมการตั้งค่าระบบ กำหนดระดับสิทธิ์ 3 ระดับ ตรวจสอบสถานะ Online/Offline และจัดการทุกบัญชี'
-                        : 'ผู้ช่วยแอดมิน: ตรวจสอบสถานะ Online/Offline จัดการบัญชีผู้ใช้งานทั่วไป และดูภาพ X-ray พร้อมผลวิเคราะห์ (ไม่สามารถแก้ไขบัญชีแอดมินหรือการตั้งค่าระบบได้)';
+                        ? (isEnLang
+                            ? 'Super Admin: Manage system settings, 3-tier role permissions, live Online/Offline presence, and all accounts'
+                            : 'แอดมินสูงสุด: ควบคุมการตั้งค่าระบบ กำหนดระดับสิทธิ์ 3 ระดับ ตรวจสอบสถานะออนไลน์/ออฟไลน์ และจัดการทุกบัญชี')
+                        : (isEnLang
+                            ? 'Assistant Admin: Monitor Online/Offline presence, manage standard user accounts, and review X-ray histories'
+                            : 'ผู้ช่วยแอดมิน: ตรวจสอบสถานะออนไลน์/ออฟไลน์ จัดการบัญชีผู้ใช้งานทั่วไป และดูภาพ X-ray พร้อมผลวิเคราะห์');
                 }
 
                 // Lock System Controls for Assistant Admin (co_admin)
@@ -8618,11 +9846,14 @@
                         }
                     };
                     setKpi('statTotalUsers', sys.total_users ?? 0);
-                    document.getElementById('statActiveUsers').textContent = `ออนไลน์อยู่ ${sys.online_users ?? 0} คน • ใช้งานปกติ ${sys.active_users ?? 0} บัญชี`;
+                    document.getElementById('statActiveUsers').textContent = appSettings.language === 'en'
+                        ? `${sys.online_users ?? 0} online • ${sys.active_users ?? 0} active accounts`
+                        : `ออนไลน์อยู่ ${sys.online_users ?? 0} คน • ใช้งานปกติ ${sys.active_users ?? 0} บัญชี`;
                     setKpi('statTotalScans', sys.total_scans ?? 0);
                     setKpi('statFractureScans', sys.fracture_scans ?? 0);
                     setKpi('statModelStatus', sys.model_loaded ? 'Online (Ready)' : 'Offline');
                     document.getElementById('statModelPath').textContent = sys.model_path || '-';
+                    renderAdminInfographics(data);
                 };
 
                 if (!silent) {
@@ -8862,6 +10093,10 @@
                 }
 
                 tbody.appendChild(tr);
+                const roleSel = tr.querySelector('.role-select');
+                if (roleSel) {
+                    enhanceCustomSelect(roleSel, { pill: true, pillClass: roleMeta.pillClass });
+                }
             });
 
             lucide.createIcons();
@@ -10179,6 +11414,146 @@
             safeLocalSet(APP_SETTINGS_KEY, JSON.stringify(appSettings));
         }
 
+
+        // ==================== FULL-COVERAGE LOSSLESS TH <-> EN I18N ENGINE ====================
+        const _I18N_TH_EN = {"Bone Detect AI - ระบบตรวจจับและวิเคราะห์รอยกระดูกหักจากภาพเอกซเรย์": "Bone Detect AI — X-Ray Bone Fracture Detection", "กำลังโหลดข้อมูลหน้าเว็บ": "Loading web app data", "เข้าสู่ระบบ Bone Detect AI": "Sign in to Bone Detect AI", "วิเคราะห์และตรวจจับรอยกระดูกหักจากภาพ X-ray": "AI-powered X-ray bone fracture detection", "เข้าสู่ระบบ": "Sign In", "สมัครสมาชิก": "Sign Up", "อีเมล": "Email", "อีเมลของคุณ (Email) หรือบัญชีแอดมิน": "Email", "อีเมล (Email) หรือบัญชีแอดมิน": "Email", "รหัสผ่าน (Password)": "Password", "แสดง/ซ่อนรหัสผ่าน": "Show/Hide password", "ลืมรหัสผ่าน?": "Forgot password?", "อีเมลสำหรับลงทะเบียน (Email)": "Email address", "อีเมล (name@example.com)": "Email (name@example.com)", "ชื่อที่แสดง (ไม่บังคับ)": "Display name (optional)", "ชื่อที่แสดง / ชื่อ-นามสกุล (ไม่บังคับ)": "Display name / Full name (optional)", "ตั้งรหัสผ่าน (Password)": "Create password", "ตั้งรหัสผ่าน (อย่างน้อย 8 ตัวอักษร)": "Create password (min. 8 characters)", "ยืนยันรหัสผ่าน": "Confirm password", "ยืนยันรหัสผ่านอีกครั้ง": "Confirm password again", "ลงทะเบียนด้วยอีเมล": "Sign Up with Email", "เข้าใช้งานด่วนโดยไม่ต้องลงทะเบียน": "Quick access without registration", "ใช้งานด่วน": "Guest", "เข้าสู่ระบบด้วย Google": "Sign in with Google", "ข้อมูลผู้จัดทำเว็บไซต์": "Website Creators", "ผู้จัดทำ": "Creators", "อย่างน้อย 8 ตัวอักษร": "At least 8 characters", "มีตัวอักษรภาษาอังกฤษ (A-Z, a-z)": "Contains English letter (A-Z, a-z)", "มีตัวเลข (0-9)": "Contains number (0-9)", "รหัสผ่านตรงกัน": "Passwords match", "รหัสผ่านไม่ตรงกัน กรุณากรอกให้ตรงกัน": "Passwords do not match", "รูปแบบอีเมลถูกต้อง": "Valid email format", "รูปแบบอีเมลไม่ถูกต้อง (เช่น name@example.com)": "Invalid email format (e.g., name@example.com)", "หน้าหลัก": "Home", "หน้าหลักและคู่มือการใช้งาน": "Home & Visual Guide", "วิเคราะห์ X-ray": "X-Ray", "วิเคราะห์": "Analyze", "ประวัติ": "History", "เพื่อน": "Friends", "โปรไฟล์": "Profile", "แอดมิน": "Admin", "ตั้งค่า": "Settings", "การตั้งค่าทั่วไป": "General Settings", "ข้อมูลระบบ": "System Info", "ออกจากระบบ": "Log Out", "กำลังเชื่อมต่อ...": "Connecting...", "คลิกเพื่อตรวจสอบสถานะ FastAPI Backend": "Click to check FastAPI Backend status", "คลิกเพื่อปรับแต่งโปรไฟล์ส่วนตัว": "Click to edit your profile", "โหมดใช้งานด่วน (ไม่บันทึกข้อมูลบัญชี)": "Quick Guest Mode (no account saved)", "ผู้ใช้งานด่วน (Guest)": "Guest User", "พร้อมใช้งาน": "Online", "ออฟไลน์": "Offline", "วิเคราะห์ภาพ X-ray ด้วย AI • YOLO26": "AI X-Ray Analysis • YOLO26", "ยินดีต้อนรับสู่": "Welcome to", "แพลตฟอร์มเว็บแอปพลิเคชันสำหรับ": "A web platform for", "ตรวจจับรอยกระดูกหักจากภาพถ่ายรังสีเอกซเรย์": "detecting bone fractures from X-ray radiographs", "ด้วยโมเดลปัญญาประดิษฐ์": "powered by AI model", "ผสานหน้าจอ": "integrated with a", "ระดับมืออาชีพ ปรับแสง-คอนทราสต์ ครอปภาพ วัดระยะ-วัดมุม บันทึกประวัติเป็นซีรีส์ และแชร์ผลตรวจให้เพื่อนร่วมงานเปิดดูแบบอินเทอร์แอกทีฟได้ทันที": "console featuring window/level, cropping, ruler/angle measurements, series history, and interactive fullscreen case sharing.", "เริ่มวิเคราะห์ภาพ X-ray": "Start X-Ray Analysis", "ดูวิธีใช้งาน 4 ขั้นตอน": "4-Step Guide", "ประวัติของฉัน": "My History", "ตรวจจับรอยหักพร้อมระบุค่าความเชื่อมั่น": "Fracture detection with confidence scores", "W/L, BONE+, EDGE, ครอป & วัดมุม": "W/L, BONE+, EDGE, Crop & Measure", "บันทึกประวัติซีรีส์ & แชร์แชทเต็มจอ": "Series history & fullscreen chat sharing", "ภาพประกอบหน้าจอวิเคราะห์ภาพเอกซเรย์ Bone Detect AI": "Bone Detect AI radiography viewer preview", "คู่มือการใช้งานแบบมีภาพประกอบ": "Illustrated User Guide", "ใช้งานง่ายใน 4 ขั้นตอน": "Easy in 4 Steps", "ทำตามขั้นตอนด้านล่างเพื่อนำเข้าภาพ ปรับแต่งภาพ วิเคราะห์รอยหักด้วย AI และบันทึกหรือแชร์ผลตรวจ": "Follow the steps below to import, adjust, analyze with AI, and save or share your X-ray study", "ทดลองใช้งานเลย": "Try It Now", "นำเข้าภาพ X-ray และเลือกส่วนกระดูก": "Import X-Ray & Select Region", "เข้าไปที่แท็บ": "Open the", "แล้วคลิกปุ่ม": "tab, click", "นำเข้าภาพ X-Ray (DR/CR)": "Import X-Ray (DR/CR)", "หรือลากไฟล์ภาพมาวางได้ทีละหลายภาพเพื่อสร้างเป็นซีรีส์ จากนั้นกดเลือกบริเวณกระดูกส่วนขา (": "or drag multiple images to build a series, then select the lower limb region (", "ปรับแต่งภาพและเครื่องมือ QA": "Adjust Image & QA Tools", "กดปุ่ม": "Click", "เพื่อเปิดแถบปรับความสว่าง-คอนทราสต์ (หรือลากบนภาพโดยตรง), เลือกโหมดคมชัด": "to toggle brightness/contrast sliders (or drag directly on the radiograph), pick processing modes", ", ใช้เครื่องมือ": ", use", "ครอปภาพ": "Crop", "ตัดขอบเฉพาะบริเวณที่สนใจ, วัดระยะ-วัดมุม และคลิก": "to trim the region of interest, measure distances/angles, and click", "มุมขวาบนเพื่อสลับข้าง": "in the top-right to toggle side marker", "วิเคราะห์รอยกระดูกหักด้วย AI (YOLO26)": "Detect Fractures with AI (YOLO26)", "AI วิเคราะห์รอยหัก": "Analyze X-Ray", "ด้านบน รอตัวการ์ตูนโครงกระดูกเติมสีทองจนครบ 100% ระบบจะตีกรอบตำแหน่งที่พบพร้อมค่าความเชื่อมั่น (%) สามารถเลื่อนแถบ": "at the top. Watch the skeleton fill to 100%. Detected boxes and confidence scores appear—slide", "หรือกดปุ่ม": "or click", "เพื่อเปิด/ปิดกรอบได้ตลอดเวลา": "to toggle detection boxes anytime.", "บันทึกผลตรวจ แก้ไขย้อนหลัง และแชร์ให้เพื่อน": "Save, Re-Edit & Share Cases", "กดปุ่มสีเขียว": "Click the green", "บันทึกผลตรวจ": "Save Study", "เพื่อเก็บซีรีส์ภาพไว้ในแท็บ": "button to keep the series in", "(คลิก": "(click", "เปิดแก้ไขผลตรวจ": "Edit Case", "กลับมาปรับแก้ต่อได้) หรือกด": "to resume editing), or click", "ส่งให้เพื่อน": "Share", "เพื่อแชร์เคสทางแชทให้เพื่อนเปิดดูเต็มจอ ปรับแสง และเปิด/ปิดกรอบ AI ได้ทันที": "to send the case via chat for interactive fullscreen viewing.", "การควบคุมบนคอมพิวเตอร์": "Desktop Controls", "เมาส์และคีย์ลัดสำหรับหน้าจอ Radiography Viewer": "Mouse & keyboard shortcuts for the viewer", "ลากเมาส์บนภาพ (W/L)": "Drag on Image (W/L)", "แนวนอน = ปรับ Contrast (WW) • แนวตั้ง = ปรับ Brightness (WL)": "Horizontal = Contrast (WW) • Vertical = Brightness (WL)", "Scroll / คลิกขวาค้าง": "Scroll / Right-Drag", "หมุนลูกกลิ้งเพื่อซูมเข้า-ออก • คลิกขวาค้างปรับ W/L ได้ทุกโหมด": "Scroll wheel to zoom • Right-drag for W/L in any tool", "ปุ่ม Enter (โหมดครอป)": "Enter Key (Crop Mode)", "ยืนยันกรอบครอปภาพที่ลากเลือกไว้ทันที": "Confirm the selected crop region immediately", "ปุ่ม Esc": "Esc Key", "ออกจากโหมดเต็มจอ หรือยกเลิกโหมดครอปภาพ": "Exit fullscreen or cancel crop mode", "การใช้งานบนมือถือและไอแพด": "Mobile & iPad Gestures", "รองรับระบบสัมผัสเต็มรูปแบบทั้งแนวตั้งและแนวนอน": "Full touch support in portrait and landscape", "แตะ 1 นิ้วลาก": "1-Finger Drag", "ปรับแสง-คอนทราสต์ เลื่อนภาพ หรือวาดเส้นวัดระยะ/วัดมุม": "Adjust W/L, pan image, or draw ruler/angle lines", "จีบ 2 นิ้ว (Pinch & Pan)": "2-Finger Pinch & Pan", "ถ่าง-หุบ 2 นิ้วเพื่อซูมเข้า-ออก และเลื่อนตำแหน่งภาพได้ลื่นไหล": "Pinch to zoom and smoothly pan across the radiograph", "แถบควบคุมแบ่งหมวด": "Segmented Console Tabs", "สลับแท็บซีรีส์ภาพ ผล AI และเครื่องมือ QA ได้สะดวกในหน้าจอเดียว": "Switch cleanly between Series, AI results, and QA tools", "โหมดเต็มจอ (Fullscreen)": "Fullscreen Mode", "มีแถบเลือกซีรีส์ด้านบน และลิ้นชักเครื่องมือ QA แบบพับเปิด-ปิดได้": "Includes top series filmstrip and collapsible QA drawer", "เมนูหลักภายในระบบ": "Quick Access", "นำเข้าภาพเอกซเรย์ ปรับแต่ง QA และตรวจจับรอยหักด้วย YOLO26": "Import radiographs, tune QA settings, and run YOLO26", "ประวัติผลตรวจ": "Exam History", "ดูภาพผลวิเคราะห์ล่าสุดที่บันทึกไว้ เปิดแก้ไขย้อนหลัง หรือแชร์ต่อได้": "Review saved studies, re-open for editing, or share", "เพื่อนและแชท": "Friends & Chat", "ค้นหาเพื่อนด้วย Account ID ส่งข้อความปรึกษาและแชร์ผลตรวจเต็มจอ": "Find colleagues by ID, chat, and share fullscreen scans", "โปรไฟล์และการตั้งค่า": "Profile & Settings", "เลือกอวตาร์ แก้ไขข้อมูลส่วนตัว ปรับขนาดอักษร และเปลี่ยนภาษา": "Pick an avatar, edit profile, font size, and language", "ข้อควรทราบทางการแพทย์:": "Medical Disclaimer:", "ระบบ": "The", "พัฒนาขึ้นเพื่อเป็นเครื่องมือช่วยคัดกรองและสนับสนุนการตรวจสอบภาพรังสีเอกซเรย์เบื้องต้นเท่านั้น ผลการตรวจจับจาก AI ไม่สามารถใช้ทดแทนการวินิจฉัยทางการแพทย์โดยรังสีแพทย์หรือแพทย์ผู้เชี่ยวชาญได้": "system is designed for screening assistance and research/education only. AI detections do not replace clinical diagnosis by a licensed radiologist or physician.", "ประวัติผลตรวจ X-ray ของฉัน": "My X-Ray History", "รายการภาพเอกซเรย์และผลการตรวจจับที่บันทึกไว้ในบัญชีของคุณ": "Saved X-ray studies and AI detection results in your account", "รีเฟรชประวัติ": "Refresh History", "ยังไม่มีประวัติการวิเคราะห์ในเซสชันนี้": "No history saved in this session yet", "ในโหมดใช้งานด่วน ระบบจะไม่บันทึกข้อมูลผู้ใช้งานลงฐานข้อมูล (ประวัติที่กด “บันทึกผลตรวจ” จะแสดงชั่วคราวจนกว่าจะออกจากระบบหรือปิดหน้าต่างนี้)": "Guest mode never stores data on the server. Saved studies remain temporarily in this browser session until you log out or close this tab.", "ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray": "No X-ray analysis history yet", "นำเข้าและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” แล้วกดปุ่ม “บันทึกผลตรวจ” เพื่อบันทึกเป็นซีรีส์ลงประวัติ": "Import and analyze radiographs in the X-Ray tab, then click “Save Study” to store the series here.", "เพื่อน แชท และการแชร์ผลการตรวจ": "Friends, Chat & Shared Scans", "ค้นหาเพื่อนด้วย Account ID หรือชื่อผู้ใช้ ส่งข้อความปรึกษาเคส และแชร์ผลวิเคราะห์ X-ray ร่วมกัน": "Find colleagues by Account ID or username, chat, and share X-ray AI results", "Account ID ของคุณ": "Your Account ID", "รหัสบัญชีของคุณ": "Your Account ID", "คลิกเพื่อคัดลอก Account ID สำหรับให้เพื่อนค้นหา": "Click to copy your Account ID to share with friends", "คัดลอก": "Copy", "คำขอ": "Requests", "ค้นหา": "Search", "ค้นหา ID (BD-...) หรือชื่อผู้ใช้": "Search ID (BD-...) or username", "พิมพ์ Account ID หรือชื่อผู้ใช้เพื่อค้นหาเพื่อน": "Enter Account ID or username to find friends", "คำขอเป็นเพื่อนที่ได้รับ": "Incoming Requests", "คำขอที่คุณส่งไป": "Sent Requests", "กำลังโหลดรายชื่อเพื่อน...": "Loading friends list...", "กลับไปรายชื่อเพื่อน": "Back to friends", "รีเฟรชข้อความ": "Refresh messages", "เลือกเพื่อนเพื่อเริ่มสนทนาและแชร์ผลตรวจ": "Select a friend to start chatting and share scans", "คุณสามารถส่งข้อความปรึกษาเคสและแนบผลการตรวจภาพ X-ray พร้อมกรอบตำแหน่ง AI ให้เพื่อนในรายชื่อได้ทันที": "Send messages and attach X-ray studies with interactive AI boxes directly to colleagues.", "แนบผลการตรวจ X-ray": "Attach X-ray study", "แนบผลตรวจ": "Attach Scan", "พิมพ์ข้อความถึงเพื่อน...": "Type a message...", "ส่ง": "Send", "นำไฟล์แนบออก": "Remove attachment", "ลบเพื่อน": "Remove friend", "ปรับแต่งโปรไฟล์และข้อมูลส่วนตัว": "Profile & Personal Info", "อัปโหลดรูปโปรไฟล์ เลือกอวตาร์การ์ตูน แก้ไขข้อมูลส่วนตัว เพศ ข้อมูลติดต่อ และรหัสผ่านของคุณ": "Upload a photo, choose an avatar, and update your personal details and password", "เปลี่ยนรูปโปรไฟล์": "Change photo", "อัปโหลดรูปจากเครื่อง": "Upload Photo", "ลบรูปโปรไฟล์": "Remove Photo", "เลือกอวตาร์การ์ตูน": "Choose Avatar", "12 แบบ": "12 Styles", "เปลี่ยนรหัสผ่าน": "Change Password", "รหัสผ่านปัจจุบัน": "Current Password", "กรอกรหัสผ่านปัจจุบัน": "Enter current password", "รหัสผ่านใหม่": "New Password", "ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)": "New password (min. 8 characters)", "ยืนยันรหัสผ่านใหม่": "Confirm New Password", "กรอกรหัสผ่านใหม่อีกครั้ง": "Re-enter new password", "อัปเดตรหัสผ่าน": "Update Password", "ข้อมูลส่วนตัว (Personal Information)": "Personal Information", "กรอกข้อมูลที่ต้องการแสดงบนโปรไฟล์ของคุณ (สามารถเว้นว่างช่องที่ไม่ต้องการได้)": "Fill in the details shown on your profile (optional fields may be left blank)", "ชื่อ–นามสกุล": "Full Name", "เช่น นพ. สมชาย ใจดี": "e.g., Dr. John Smith", "เพศ (Gender)": "Gender", "-- เลือกเพศ --": "-- Select Gender --", "ชาย (Male)": "Male", "หญิง (Female)": "Female", "อื่นๆ (Other)": "Other", "ไม่ระบุ (Prefer not to say)": "Prefer not to say", "วันเดือนปีเกิด": "Date of Birth", "วว/ดด/ปปปป": "DD/MM/YYYY", "เบอร์โทรศัพท์": "Phone Number", "เช่น 081-234-5678": "e.g., +66 81-234-5678", "อีเมล (Email)": "Email", "เช่น doctor@hospital.org": "e.g., doctor@hospital.org", "ตำแหน่ง / อาชีพ": "Position / Role", "เช่น รังสีแพทย์, แพทย์ออร์โธปิดิกส์, นักวิจัย": "e.g., Radiologist, Orthopedic Surgeon, Researcher", "โรงพยาบาล / หน่วยงาน / สถาบัน": "Hospital / Organization", "เช่น โรงพยาบาลศูนย์..., คณะแพทยศาสตร์...": "e.g., City Hospital, Faculty of Medicine", "ข้อมูลเพิ่มเติม / หมายเหตุส่วนตัว": "Bio / Notes", "แนะนำตัว ความเชี่ยวชาญ หรือบันทึกเพิ่มเติม...": "Short bio, specialty, or notes...", "บันทึกข้อมูลโปรไฟล์": "Save Profile", "แดชบอร์ดผู้ดูแลระบบ (System Dashboard)": "Admin System Dashboard", "ควบคุมการตั้งค่าระบบ กำหนดระดับสิทธิ์ผู้ใช้งาน ตรวจสอบสถานะออนไลน์แบบเรียลไทม์ และดูภาพ X-ray พร้อมผลวิเคราะห์": "Manage system settings, user roles, live online presence, and inspect scan histories", "อัปเดตข้อมูลล่าสุด": "Refresh Data", "ผู้ใช้งานทั้งหมด": "Total Users", "ใช้งานอยู่ 0 บัญชี": "0 active accounts", "ภาพที่วิเคราะห์ทั้งหมด": "Total Scans", "บันทึกจากผู้ใช้งานในระบบ": "Saved across all accounts", "เคสที่พบรอยกระดูกหัก": "Fracture Cases", "ตรวจพบอย่างน้อย 1 ตำแหน่ง": "Detected at least 1 finding", "สถานะโมเดล YOLO": "YOLO Model Status", "ตั้งค่าและควบคุมระบบ (System Controls)": "System Controls", "เฉพาะแอดมินสูงสุดเท่านั้นที่แก้ไขการตั้งค่าระบบได้": "Only Super Admins can modify system settings", "ค่าเริ่มต้น Confidence Threshold": "Default Confidence Threshold", "ใช้เป็นเกณฑ์มาตรฐานของระบบเมื่อเรียก `/predict`": "System default threshold for `/predict`", "เปิดให้ผู้ใช้สมัครสมาชิกใหม่": "Allow New Registrations", "ควบคุมแท็บ Register หน้าเข้าสู่ระบบ": "Controls the Sign Up tab on the login screen", "บันทึกการตั้งค่าระบบ": "Save Settings", "บัญชีผู้ใช้งานและประวัติ:": "User Accounts & History:", "กำหนดระดับสิทธิ์ 3 ระดับ (แอดมินสูงสุด / ผู้ช่วยแอดมิน / ผู้ใช้งาน) และติดตามสถานะ Online/Offline แบบเรียลไทม์": "3 role tiers (Super Admin / Assistant Admin / User) with real-time presence", "ค้นหาชื่อผู้ใช้งาน...": "Search username...", "ผู้ใช้งาน (Username)": "Username", "สิทธิ์ / สถานะ": "Role / Status", "จำนวนภาพ / พบหัก": "Scans / Fractures", "วันที่สร้าง": "Created", "การจัดการ": "Actions", "ดูภาพและผล": "Inspect", "ระงับ": "Suspend", "เปิดใช้": "Enable", "ถูกระงับ": "Suspended", "ผู้ใช้งาน": "User", "ผู้ช่วยแอดมิน": "Assistant Admin", "แอดมินสูงสุด": "Super Admin", "สิทธิ์ระดับสูงกว่า": "Higher Role", "เฉพาะแอดมินสูงสุด": "Super Admin Only", "ลบผู้ใช้งาน": "Delete user", "การตั้งค่าทั่วไปของระบบ": "General Settings", "ปรับแต่งขนาดตัวอักษร ภาษา การแสดงผลภาพ X-ray และการแจ้งเตือนตามสไตล์การใช้งานของคุณ": "Customize font size, language, X-ray viewer defaults, and notifications", "คืนค่าเริ่มต้นทั้งหมด": "Reset All to Default", "ขนาดตัวอักษร (Font Size)": "Font Size", "ปรับขนาดข้อความทั้งเว็บไซต์ให้อ่านง่ายตามความถนัด": "Adjust text size across the entire site", "เล็ก": "Small", "ปกติ": "Normal", "ใหญ่": "Large", "ใหญ่มาก": "Extra Large", "ตัวอย่างการแสดงผลข้อความ": "Text Preview", "Bone Detect AI — ตรวจพบรอยกระดูกหักบริเวณปลายแขน (Forearm Fracture) ความมั่นใจ 88.5%": "Bone Detect AI — Forearm Fracture detected with 88.5% confidence", "ภาษาของระบบ (Language)": "Interface Language", "สลับภาษาของเมนู หัวข้อ และปุ่มคำสั่งได้ทันทีโดยไม่ต้องรีโหลดหน้า": "Switch menus, headings, and controls instantly without reloading", "การตั้งค่าทั้งหมดจะถูกบันทึกอัตโนมัติในเบราว์เซอร์ของคุณทันทีที่ปรับเปลี่ยน": "All preferences save automatically in your browser", "Thai (ค่าเริ่มต้น)": "Thai (Default)", "การตั้งค่าหน้าวิเคราะห์ภาพ X-ray": "X-Ray Viewer Defaults", "กำหนดค่าเริ่มต้นสำหรับหน้าจออ่านภาพรังสีวิทยา": "Configure default options for the radiography viewer", "ค่าความมั่นใจเริ่มต้นส่วนตัว (Confidence)": "Personal Default Confidence", "ปรับเกณฑ์เริ่มต้นของตัวกรองกรอบตำแหน่ง AI ในหน้าวิเคราะห์ภาพ": "Initial threshold for AI bounding boxes in the viewer", "แสดงกรอบตำแหน่ง AI อัตโนมัติ": "Auto-Show AI Boxes", "เปิดการตีกรอบตำแหน่งกระดูกหักทันทีหลังวิเคราะห์เสร็จ": "Display fracture boxes immediately after analysis", "แสดงแถบข้อมูล HUD บนภาพ X-ray": "Show DICOM HUD Overlay", "แสดงความละเอียดภาพ สถานะฟิลเตอร์ และสัญลักษณ์ R บนมุมภาพ": "Show resolution, filter status, and R/L marker on the radiograph", "การแจ้งเตือน คู่มือ และการเข้าถึง": "Notifications, Guide & Accessibility", "จัดการป๊อปอัปแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน": "Manage welcome guide pop-ups, toast alerts, and motion", "แสดงคู่มือการใช้งานหลังเข้าสู่ระบบ": "Show User Guide After Login", "เปิดหน้าต่างแนะนำขั้นตอนการใช้งานทุกครั้งที่ล็อกอิน": "Open the quick-start guide modal upon sign-in", "เปิดดูคู่มือการใช้งานตอนนี้": "Open User Guide Now", "เปิดการแจ้งเตือนแบบป๊อปอัป (Toast)": "Enable Toast Notifications", "แสดงข้อความสถานะมุมขวาล่างเมื่อบันทึกหรือวิเคราะห์สำเร็จ": "Show status pop-ups in the bottom-right corner", "ลดแอนิเมชันและเอฟเฟกต์เคลื่อนไหว": "Reduce Motion & Animations", "ลดการเคลื่อนไหวและเอฟเฟกต์แอนิเมชันเพื่อความสบายตาหรือประหยัดแบตเตอรี่": "Minimize animations for eye comfort or battery saving", "เข้าสู่ระบบด้วยอีเมล": "Sign In with Email", "ใช้อีเมลที่ผูกกับบัญชี Bone Detect AI หรือสมัครบัญชีใหม่ด้วยอีเมล": "Use an existing email account or create a new one", "สมัครด้วยอีเมล": "Sign Up", "อีเมลของคุณ (เช่น name@example.com)": "Your email (e.g., name@example.com)", "อีเมลสำหรับสมัคร (เช่น name@example.com)": "Email to register (e.g., name@example.com)", "ชื่อ-นามสกุล (ไม่บังคับ)": "Full name (optional)", "สมัครและเข้าใช้งานด้วยอีเมล": "Sign Up & Continue", "รีเซ็ตรหัสผ่านด้วย OTP": "Reset Password via OTP", "กรอกอีเมลที่ลงทะเบียนไว้เพื่อรับรหัส OTP 6 หลัก": "Enter your registered email to receive a 6-digit OTP", "1. อีเมล": "1. Email", "2. ยืนยัน OTP": "2. Verify OTP", "3. รหัสใหม่": "3. New Password", "อีเมลที่ใช้ลงทะเบียน (name@example.com)": "Registered email (name@example.com)", "ส่งรหัส OTP ทางอีเมล": "Send OTP Email", "ระบบส่งรหัส OTP 6 หลักไปยัง": "A 6-digit OTP has been sent to", "รหัสมีอายุ 10 นาที • กรุณาตรวจสอบกล่องจดหมายหรือ Spam": "Valid for 10 minutes • Check Inbox or Spam folder", "ยืนยันรหัส OTP": "Verify OTP", "← เปลี่ยนอีเมล": "← Change email", "ส่งรหัสใหม่อีกครั้ง": "Resend OTP", "บันทึกรหัสผ่านใหม่": "Save New Password", "คณะผู้จัดทำเว็บไซต์": "Project Team", "โครงงาน Bone Detect AI — ระบบช่วยวิเคราะห์รอยกระดูกหักจากภาพ X-ray": "Bone Detect AI — X-Ray Bone Fracture Detection Project", "อาจารย์ที่ปรึกษา": "Project Advisor", "อ./ผศ./รศ. ดร. ชื่อ–นามสกุล อาจารย์ที่ปรึกษา": "Dr. / Prof. Advisor Name", "คณะ / มหาวิทยาลัย • ความเชี่ยวชาญหรือข้อมูลติดต่อ (ระบุเพิ่มเติมภายหลัง)": "Faculty / University • Specialty or contact", "คณะผู้จัดทำ (นิสิต 3 คน)": "Developers (3 Students)", "นิสิตคนที่ 1": "Student 1", "นิสิตคนที่ 2": "Student 2", "นิสิตคนที่ 3": "Student 3", "ชื่อ-นามสกุล / ชื่อที่แสดง": "Full Name", "รหัสนิสิต: 6XXXXXXX": "Student ID: 6XXXXXXX", "หน้าที่ / บทบาทในโครงงาน": "Project Role / Responsibility", "Bone Detect AI • จัดทำเพื่อการศึกษาและการวิจัยทางการแพทย์": "Bone Detect AI • Built for Medical Education & Research", "เลือกผลการตรวจ X-ray ที่ต้องการแชร์": "Select X-Ray Study to Share", "เลือกจากประวัติการวิเคราะห์ภาพในบัญชีของคุณ": "Choose from your saved analysis history", "แชร์ผลการตรวจให้เพื่อน": "Share Study with Friend", "เลือกเพื่อนที่ต้องการแชร์ให้": "Choose recipient", "ข้อความเพิ่มเติม (ไม่บังคับ)": "Message (optional)", "เช่น ช่วยดูตำแหน่งรอยหักเคสนี้ให้หน่อยครับ...": "e.g., Please review this possible fracture...", "แชร์ให้เพื่อน": "Share", "ปิดหน้าต่าง": "Close", "ปิดหน้าต่างดูภาพเต็มจอ (Esc)": "Close fullscreen viewer (Esc)", "ผลตรวจ X-ray แบบเต็มจอ": "Fullscreen X-Ray Review", "ประวัติภาพ X-ray และผลวิเคราะห์": "User Scan History", "วิธีการใช้งาน Bone Detect AI": "How to Use Bone Detect AI", "ปิดคู่มือ": "Close Guide", "ไม่ต้องแสดงหน้าต่างนี้อีกในเครื่องนี้": "Don't show again on this device", "เข้าใจแล้ว เริ่มใช้งานเลย": "Got It, Start Now", "เกี่ยวกับ Bone Detect AI": "About Bone Detect AI", "เข้าใจแล้ว": "Got It", "ล้าง": "Clear", "วันนี้": "Today", "แชร์": "Share", "ลบรายการนี้": "Delete", "ออกจากระบบเรียบร้อยแล้ว": "Logged out successfully", "เข้าสู่ระบบด้วยบัญชี Google": "Sign in with Google", "เข้าใช้งานด่วน (โหมดทดลองโดยไม่ลงทะเบียน) เรียบร้อยแล้ว": "Entered Quick Guest Mode", "ลบประวัติชั่วคราวเรียบร้อยแล้ว": "Temporary history item deleted", "ลบประวัติผลตรวจเรียบร้อยแล้ว": "History record deleted", "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว": "Password updated successfully", "บันทึกข้อมูลโปรไฟล์เรียบร้อยแล้ว": "Profile saved successfully", "คัดลอก Account ID เรียบร้อยแล้ว": "Account ID copied", "ข้อจำกัดความรับผิดชอบทางการแพทย์:": "Medical Disclaimer:", "ผลลัพธ์จากระบบ AI ใช้เพื่อช่วยคัดกรองและสนับสนุนการวิจัยเบื้องต้นเท่านั้น ไม่สามารถใช้แทนการวินิจฉัยของแพทย์ผู้เชี่ยวชาญได้": "AI results are for screening assistance and research only and do not replace professional medical diagnosis.", "ระบบนี้พัฒนาขึ้นเพื่อเป็นเครื่องมือสนับสนุนการตัดสินใจและใช้เพื่อการศึกษา/วิจัยเท่านั้น ผลลัพธ์จาก AI ไม่สามารถใช้ทดแทนการวินิจฉัยโดยแพทย์ผู้เชี่ยวชาญได้": "This system is intended solely for decision-support, education, and research. It does not replace diagnosis by a licensed physician.", "เปิดคู่มือการใช้งาน": "Open User Guide", "กลับหน้าหลัก": "Back to Home", "เต็มจอ": "Fullscreen", "ไม่พบตำแหน่งรอยกระดูกหักที่ค่าความเชื่อมั่น": "No fracture findings at confidence", "ภาพผลวิเคราะห์ล่าสุด (QA / Bounding Box)": "Latest Analysis Image (QA / Bounding Box)", "(App Password 16 หลักของ Gmail) ในไฟล์": "(16-digit Gmail App Password) in", "(เริ่มต้น 30%) เพื่อกรองกรอบแบบเรียลไทม์": "(default 30%) to filter boxes in real time", ") ที่รันโมเดล YOLO เพื่อตรวจจับตำแหน่งรอยกระดูกหักจากภาพ X-ray": ") running YOLO to detect bone fractures from X-ray images", ") มาวางในกล่องนำเข้าด้านซ้าย ภาพจะแสดงตัวอย่างบน Viewer ทันที": ") into the import box on the left to preview immediately.", ", ซูม/ลากเลื่อนภาพ และบันทึกภาพผลลัพธ์": ", zoom/pan, and save the rendered image.", "1. นำเข้าภาพเอกซเรย์ (X-Ray Input)": "1. Import X-Ray Image", "10% (ไวต่อรอยร้าวเล็ก)": "10% (Sensitive)", "2. ตั้งค่าเกณฑ์การตรวจจับ (AI Parameters)": "2. AI Detection Parameters", "95% (แม่นยำสูง)": "95% (Strict)", "กรุณาอัปโหลดหรือลากไฟล์ภาพ X-ray ทางด้านซ้ายเพื่อแสดงตัวอย่างและเริ่มวิเคราะห์ด้วย AI": "Upload or drag an X-ray image on the left to preview and run AI analysis.", "กลับสี": "Invert", "กลับสี (Invert)": "Invert", "กำลังวิเคราะห์ภาพ X-ray ด้วยโมเดล YOLO...": "Analyzing X-ray with YOLO...", "กำลังส่งภาพไปยัง http://localhost:8000/predict ...": "Sending image to backend API...", "ขยายภาพ": "Zoom In", "ขอบกระดูก": "Edge", "ข้อเสนอแนะเบื้องต้น:": "Quick tip:", "คมชัด": "Sharp", "คมชัด (Sharpness)": "Sharpness", "คมชัดสมดุล": "Balanced", "คมชัดสูง (200%)": "High Sharpness (200%)", "คลิกหรือลากไฟล์ภาพ X-ray (": "Click or drag X-ray files (", "คลิกเพื่ออัปโหลด หรือลากไฟล์ภาพเอกซเรย์มาวาง": "Click to upload or drag & drop an X-ray image", "ความละเอียดเส้นขอบกระดูก (Edge Sensitivity)": "Edge Sensitivity", "ความสว่าง": "Brightness", "ความสว่าง (Brightness)": "Brightness", "คอนทราสต์": "Contrast", "คอนทราสต์ (Contrast)": "Contrast", "คืนค่า 100%": "Reset 100%", "คืนค่าเดิม": "Reset", "คุณสามารถสลับไปที่แท็บ": "You can switch to the", "ค่าความเชื่อมั่นขั้นต่ำ (Confidence Threshold)": "Confidence Threshold", "ค้นหาและเพิ่มเพื่อนใหม่": "Find & Add Friends", "จัดการผู้ใช้งาน ระดับสิทธิ์ และสถานะการใช้งาน": "Manage accounts, roles, and active status", "ดาวน์โหลดภาพผลลัพธ์พร้อมกรอบ": "Download Image with Boxes", "ดูผลสรุปและประวัติย้อนหลัง": "View summary and past history", "ตรวจสอบรายการตำแหน่งที่พบ ค่าความมั่นใจ (%) และพิกัดกรอบด้านล่าง โดยทุกการวิเคราะห์จะถูกบันทึกไว้ในแท็บ": "Review findings, confidence scores, and coordinates below. Every saved study appears in", "ตั้งค่า OAuth บนเซิร์ฟเวอร์": "Server OAuth Setup", "ตำแหน่ง / อาจารย์ประจำภาควิชา": "Department / Advisor Role", "นำเข้าภาพเอกซเรย์": "Import X-Ray", "นุ่มนวล (20%)": "Soft (20%)", "บันทึกภาพ": "Save Image", "ปรับค่า Confidence Threshold:": "Adjust Confidence Threshold:", "ปรับแถบเลื่อนเพื่อกรองกรอบตรวจจับ (Bounding Box) แบบเรียลไทม์ ค่าเริ่มต้น": "Slide to filter bounding boxes in real time. Default", "ปรับแสงและความคมชัดภาพ (Brightness & Contrast)": "Brightness & Contrast", "พร้อมแถบปรับ": "with sliders", "พื้นที่แสดงภาพเอกซเรย์ (X-Ray Viewer)": "X-Ray Viewer Stage", "มาตรฐาน (100%)": "Standard (100%)", "ยังไม่มีข้อมูลการตรวจจับ": "No detection data yet", "ยังไม่มีภาพเอกซเรย์ที่เลือก": "No radiograph selected", "ยังไม่ได้อัปโหลดภาพ": "No image uploaded", "ยังไม่ได้เลือกภาพ": "No image selected", "ยินดีต้อนรับเข้าสู่ระบบ": "Welcome", "ย่อภาพ": "Zoom Out", "รหัส OTP หลักที่ 1": "OTP digit 1", "รหัส OTP หลักที่ 2": "OTP digit 2", "รหัส OTP หลักที่ 3": "OTP digit 3", "รหัส OTP หลักที่ 4": "OTP digit 4", "รหัส OTP หลักที่ 5": "OTP digit 5", "รหัส OTP หลักที่ 6": "OTP digit 6", "รอการนำเข้าภาพเอกซเรย์ (Waiting for X-Ray Image)": "Waiting for X-Ray Image", "รอการอัปโหลดภาพ X-ray เพื่อเริ่มวิเคราะห์": "Waiting for an X-ray image upload", "รองรับไฟล์": "Supported formats", "ระดับความคมชัด (Sharpness)": "Sharpness", "รายการตำแหน่งที่ตรวจพบ": "Detected Findings", "รีเซ็ต": "Reset", "รีเซ็ตมุมมอง": "Reset View", "ลดความสว่าง 10%": "Decrease brightness 10%", "ลดคอนทราสต์ 10%": "Decrease contrast 10%", "ลักษณะที่ตรวจพบ (Findings):": "Findings:", "วิเคราะห์ด้วย AI และปรับเกณฑ์": "AI Analysis & Threshold", "วิเคราะห์ภาพ X-ray": "Analyze X-Ray", "วิธีเปิดใช้งานส่ง OTP ผ่าน Gmail จริง:": "How to enable OTP email delivery:", "สิทธิ์ผู้ดูแลระบบ (Admin Dashboard)": "Admin Dashboard Access", "หรือ Render Environment Variables": "or Render Environment Variables", "อัตโนมัติ": "Auto", "อัปโหลดภาพ X-ray และกดปุ่ม “วิเคราะห์ภาพ X-ray” เพื่อดูผลลัพธ์": "Upload an X-ray image and click “Analyze X-Ray” to view results.", "อัปโหลดไฟล์ภาพ X-ray ทางด้านซ้ายเพื่อแสดงตัวอย่างและตรวจจับรอยกระดูกหัก": "Upload an X-ray image on the left to preview and detect fractures.", "อัปโหลดไฟล์ภาพด้านซ้ายแล้วกดปุ่ม “วิเคราะห์ภาพ X-ray”": "Upload an image on the left, then click “Analyze X-Ray”.", "เกณฑ์ปัจจุบัน": "Current Threshold", "เข้าสู่ระบบหรือสมัครด้วยอีเมลแทนตอนนี้": "Sign in or sign up with email instead", "เครื่องมือช่วยอ่านภาพรังสีวิทยา (Radiographic Tools)": "Radiographic Tools", "เครื่องมือปรับภาพรังสี:": "Radiographic Adjustments:", "เครื่องมืออ่านภาพรังสีวิทยา": "Radiographic Tools", "เฉพาะขอบหลัก": "Major Edges Only", "เชื่อมต่อโดยตรงกับ FastAPI Backend (": "Connected directly to FastAPI Backend (", "เปิดภาพผลการวิเคราะห์แบบเต็มจอ": "Open fullscreen analysis viewer", "เพื่อควบคุมค่า Confidence เริ่มต้น, เปิด/ปิดการสมัครสมาชิก, ดูรหัสผ่านของผู้ใช้งาน และเปิดดูภาพ X-ray พร้อมผลวิเคราะห์ของแต่ละคนได้": "to control default confidence, toggle registrations, and inspect users' scan histories.", "เพื่อให้โมเดล YOLO ตรวจจับรอยกระดูกหัก และเลื่อนแถบ": "for YOLO fracture detection, then adjust", "เลือกเพื่อนที่ต้องการส่งผลตรวจ": "Choose a friend to send this study", "เลื่อนแถบความเชื่อมั่น (10%–95%) เพื่อกรองกรอบ Bounding Box บนภาพได้ทันที": "Slide confidence (10%–95%) to filter bounding boxes instantly.", "เส้นขอบกระดูก": "Bone Edge", "เห็นรอยร้าวละเอียด": "Fine Crack Detail", "แชร์ผลการตรวจนี้ให้เพื่อน": "Share this study with a friend", "แนบผลการตรวจ X-ray เพื่อแชร์ให้เพื่อน": "Attach an X-ray study to share", "และ": "and", "แสดงกรอบ (Boxes)": "Show Boxes", "แหล่งที่มาของภาพ:": "Image source:", "ใช้กลับสีภาพ (Invert), เพิ่มความคมชัด และซูม/ลากเลื่อนภาพบน Viewer เพื่อตรวจสอบรายละเอียด": "Use Invert, Sharpness, and Zoom/Pan on the viewer to inspect details.", "ใช้ปุ่ม": "Use the", "“ประวัติของฉัน”": "“My History”", "“วิเคราะห์ภาพ X-ray”": "“Analyze X-Ray”", "“แดชบอร์ดแอดมิน”": "“Admin Dashboard”", "ภาพประกอบขั้นตอนที่ 1 การนำเข้าภาพ X-ray และเลือกส่วนกระดูก": "Step 1 illustration: Import X-ray and choose bone region", "ภาพประกอบขั้นตอนที่ 2 เครื่องมือปรับแต่งภาพ ครอปภาพ วัดระยะ และ R/L": "Step 2 illustration: Image adjustments, crop, measure, and R/L marker", "ภาพประกอบขั้นตอนที่ 3 การวิเคราะห์รอยหักด้วย AI YOLO26 และโครงกระดูกโหลด": "Step 3 illustration: YOLO26 fracture detection and skeleton progress", "ภาพประกอบขั้นตอนที่ 4 บันทึกผลตรวจ แก้ไขประวัติย้อนหลัง และส่งแชทให้เพื่อน": "Step 4 illustration: Save study, edit history, and share via chat", "เพิ่มความคมชัด (Sharpness)": "Increase Sharpness", "เพิ่มความสว่าง 10%": "Increase brightness 10%", "เพิ่มคอนทราสต์ 10%": "Increase contrast 10%", "ภาษาไทย": "Thai", "ผลการวิเคราะห์แต่ละครั้งจะถูกบันทึกไว้ในบัญชีของคุณอัตโนมัติ": "Each saved study is stored in your account automatically", "ยืนยันรหัสผ่านใหม่อีกครั้ง": "Confirm new password again", "สรุปผลการวิเคราะห์ (AI Summary)": "AI Summary", "+ นำเข้า X-ray": "+ Import X-ray", "AI วิเคราะห์": "AI Analyze", "กำลังวิเคราะห์ด้วย YOLO26": "Analyzing with YOLO26", "คลิกรายการเพื่อเน้นกรอบบนภาพ": "Click item to highlight box", "นำเข้าภาพ X-Ray": "Import X-Ray", "ประวัติผลตรวจล่าสุด": "Latest Saved Study", "พบ 1 ตำแหน่ง": "1 finding", "พบตำแหน่ง 1 จุด": "1 finding", "รีเซ็ตรูปภาพ": "Reset Image", "รีเซ็ต QA": "Reset Image", "ลากวางได้หลายภาพเป็นซีรีส์": "Drag multiple images as a series", "วัดระยะ / มุม": "Ruler / Angle", "สูงสุด 89%": "Max 89%", "ส่งเพื่อน": "Share", "เปิดดูเต็มจอ • ปรับภาพต่อได้": "Fullscreen • Adjustable", "แชท & แชร์ให้เพื่อน": "Chat & Share", "FastAPI Backend พร้อมใช้งาน (คลิกเพื่อตรวจสอบอีกครั้ง)": "FastAPI Backend online (click to recheck)", "FastAPI Backend ออฟไลน์ (คลิกเพื่อตรวจสอบอีกครั้ง)": "FastAPI Backend offline (click to recheck)", "สถานะโมเดล AI": "AI Model Status", "สัดส่วนผลตรวจ AI": "AI Detection Breakdown", "เปรียบเทียบเคสพบหัก vs ปกติ": "Fracture vs. normal cases", "พบรอยหัก": "Fracture Rate", "พบหัก": "Fracture", "ไม่พบหัก": "Normal", "โครงสร้างผู้ใช้ & ออนไลน์": "Roles & Live Presence", "แบ่งตามระดับสิทธิ์และสถานะล่าสุด": "By permission tier and status", "ผู้ช่วย": "Co-Admin", "สมาชิก": "Member", "ออนไลน์": "Online", "อันดับการใช้งานสูงสุด": "Top Contributors", "จำนวนภาพ X-ray ที่บันทึกต่อบัญชี": "Saved X-ray studies per account", "ยังไม่มีข้อมูลการวิเคราะห์": "No analysis data yet"};
+        const _I18N_TH_POLISH = {"Account ID ของคุณ": "รหัสบัญชีของคุณ", "Online": "ออนไลน์", "Offline": "ออฟไลน์", "USER": "ผู้ใช้งาน"};
+        const _I18N_NODE_ORIG = new WeakMap();
+        const _I18N_ATTR_ORIG = new WeakMap();
+        let _i18nObserver = null;
+        let _i18nRunning = false;
+        let _currentUiLang = 'th';
+
+        function _i18nTranslateString(raw, lang) {
+            if (!raw) return raw;
+            const mLead = raw.match(/^\s*/)[0];
+            const mTrail = raw.match(/\s*$/)[0];
+            const core = raw.slice(mLead.length, raw.length - mTrail.length);
+            if (!core) return raw;
+            const norm = core.replace(/\s+/g, ' ');
+            if (lang === 'en') {
+                if (Object.prototype.hasOwnProperty.call(_I18N_TH_EN, norm)) {
+                    return mLead + _I18N_TH_EN[norm] + mTrail;
+                }
+                let out = norm;
+                let hit = false;
+                const rules = [
+                    [/^(\d+)\s*จุด$/, '$1 findings'],
+                    [/^(\d+)\s*เส้น$/, '$1 lines'],
+                    [/^(\d+)\s*ภาพ$/, '$1 images'],
+                    [/^(\d+)\s*รายการ$/, '$1 items'],
+                    [/^(\d+)\s*แบบ$/, '$1 styles'],
+                    [/^ใช้งานอยู่\s*(\d+)\s*บัญชี$/, '$1 active accounts'],
+                    [/^พบ\s*(\d+)\s*จุด\s*\(สูงสุด\s*([\d.]+)%\)$/, '$1 findings (max $2%)'],
+                    [/^พบ\s*(\d+)\s*จุด$/, '$1 findings'],
+                    [/^เคสที่บันทึกแล้ว\s*#(\d+)\s*\((\d+)\s*ภาพ\)$/, 'Saved Case #$1 ($2 images)'],
+                    [/^กำลังแก้ไขเคส\s*#(\d+)$/, 'Editing Case #$1'],
+                    [/^สมาชิกตั้งแต่\s*(.+)$/, 'Member since $1'],
+                    [/^ใช้งานล่าสุด:\s*(.+)$/, 'Last seen: $1'],
+                    [/^เพศ:\s*(.+)$/, 'Gender: $1'],
+                    [/^ส่งรหัส OTP 6 หลักไปยัง\s*(.+?)\s*เรียบร้อยแล้ว$/, 'Sent 6-digit OTP to $1'],
+                    [/^กรุณารออีก\s*(\d+)\s*วินาทีก่อนขอส่งรหัส OTP ใหม่อีกครั้ง$/, 'Wait $1s before resending OTP'],
+                    [/^รหัสผ่านไม่ตรงตามเกณฑ์ กรุณาใส่:\s*(.+)$/, 'Password missing: $1'],
+                    [/^อัปเดตผล\s*(.+)\s*ชั่วคราวในเซสชันนี้แล้ว$/, 'Updated $1 in session storage'],
+                    [/^บันทึกผล\s*(.+)\s*ชั่วคราวในเซสชันนี้แล้ว \(ไม่บันทึกลงฐานข้อมูล\)$/, 'Saved $1 temporarily in this session'],
+                    [/^บันทึกผลการตรวจ\s*(.+)\s*ลงประวัติเรียบร้อยแล้ว$/, 'Saved $1 to history'],
+                    [/^อัปเดตผลการตรวจ\s*(.+)\s*ลงประวัติเรียบร้อยแล้ว$/, 'Updated $1 in history'],
+                ];
+                for (const [re, rep] of rules) {
+                    if (re.test(out)) { out = out.replace(re, rep); hit = true; break; }
+                }
+                return hit ? (mLead + out + mTrail) : raw;
+            } else {
+                if (Object.prototype.hasOwnProperty.call(_I18N_TH_POLISH, norm)) {
+                    return mLead + _I18N_TH_POLISH[norm] + mTrail;
+                }
+                return raw;
+            }
+        }
+
+        function _i18nApplyToSubtree(root, lang) {
+            if (!root || _i18nRunning) return;
+            _i18nRunning = true;
+            try {
+                if (root.nodeType === 1) {
+                    ['placeholder', 'title', 'aria-label'].forEach(attr => {
+                        if (!root.hasAttribute(attr)) return;
+                        let store = _I18N_ATTR_ORIG.get(root);
+                        if (!store) { store = {}; _I18N_ATTR_ORIG.set(root, store); }
+                        if (!(attr in store)) store[attr] = root.getAttribute(attr);
+                        const orig = store[attr];
+                        const next = _i18nTranslateString(orig, lang);
+                        if (root.getAttribute(attr) !== next) root.setAttribute(attr, next);
+                    });
+                }
+                const skipTags = new Set(['SCRIPT', 'STYLE', 'PATH', 'TEXTAREA', 'CODE', 'PRE']);
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+                let node = walker.nextNode();
+                while (node) {
+                    if (node.nodeType === 1) {
+                        if (!skipTags.has(node.tagName)) {
+                            ['placeholder', 'title', 'aria-label'].forEach(attr => {
+                                if (!node.hasAttribute(attr)) return;
+                                let store = _I18N_ATTR_ORIG.get(node);
+                                if (!store) { store = {}; _I18N_ATTR_ORIG.set(node, store); }
+                                if (!(attr in store)) store[attr] = node.getAttribute(attr);
+                                const orig = store[attr];
+                                const next = _i18nTranslateString(orig, lang);
+                                if (node.getAttribute(attr) !== next) node.setAttribute(attr, next);
+                            });
+                        }
+                    } else if (node.nodeType === 3) {
+                        const p = node.parentElement;
+                        if (p && !skipTags.has(p.tagName) && (!p.closest('svg') || p.tagName.toLowerCase() === 'text')) {
+                            if (!_I18N_NODE_ORIG.has(node)) {
+                                _I18N_NODE_ORIG.set(node, node.nodeValue);
+                            }
+                            const orig = _I18N_NODE_ORIG.get(node);
+                            const next = _i18nTranslateString(orig, lang);
+                            if (node.nodeValue !== next) node.nodeValue = next;
+                        }
+                    }
+                    node = walker.nextNode();
+                }
+            } finally {
+                _i18nRunning = false;
+            }
+        }
+
+        function _i18nRunFullPass(lang) {
+            _currentUiLang = lang === 'en' ? 'en' : 'th';
+            document.documentElement.lang = _currentUiLang;
+            if (document.body) _i18nApplyToSubtree(document.body, _currentUiLang);
+            if (!window._origDocTitle) window._origDocTitle = document.title;
+            document.title = _i18nTranslateString(window._origDocTitle, _currentUiLang);
+            if (!_i18nObserver && document.body) {
+                _i18nObserver = new MutationObserver((muts) => {
+                    if (_i18nRunning) return;
+                    for (const m of muts) {
+                        if (m.type === 'childList') {
+                            m.addedNodes.forEach(n => {
+                                if (n.nodeType === 1 || n.nodeType === 3) {
+                                    if (n.nodeType === 3 && n.parentElement) {
+                                        _i18nApplyToSubtree(n.parentElement, _currentUiLang);
+                                    } else {
+                                        _i18nApplyToSubtree(n, _currentUiLang);
+                                    }
+                                }
+                            });
+                        } else if (m.type === 'characterData' && m.target && m.target.nodeType === 3) {
+                            const cur = m.target.nodeValue;
+                            const prevOrig = _I18N_NODE_ORIG.get(m.target);
+                            if (prevOrig !== undefined && cur !== _i18nTranslateString(prevOrig, _currentUiLang)) {
+                                _I18N_NODE_ORIG.set(m.target, cur);
+                            }
+                            if (m.target.parentElement) _i18nApplyToSubtree(m.target.parentElement, _currentUiLang);
+                        }
+                    }
+                });
+                _i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
+            }
+        }
+
         function applyLanguage(lang) {
             const dict = I18N_DICT[lang] || I18N_DICT.th;
             document.documentElement.lang = lang;
@@ -10197,13 +11572,17 @@
             if (analyzeBtnText && !document.getElementById('analyzeBtn')?.disabled) {
                 analyzeBtnText.textContent = dict.wsAnalyzeBtn;
             }
+            _i18nRunFullPass(lang);
+            syncCustomSelectTrigger(document.getElementById('profGender'));
+            document.querySelectorAll('.role-select').forEach(sel => syncCustomSelectTrigger(sel));
+            syncAuthToFdrFrame();
         }
 
         function syncAuthToFdrFrame() {
             const frame = document.getElementById('fdrConsoleFrame');
             try {
                 frame?.contentWindow?.postMessage(
-                    { type: 'fdr-auth-sync', token: state.token || '', isGuest: isGuestUser() },
+                    { type: 'fdr-auth-sync', token: state.token || '', isGuest: isGuestUser(), language: appSettings.language || 'th' },
                     window.location.origin
                 );
             } catch { /* ignore */ }
