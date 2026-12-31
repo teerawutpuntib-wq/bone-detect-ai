@@ -1098,6 +1098,64 @@
         #fdrAnalyzeBtn:not(:disabled):active {
             transform: scale(0.975);
         }
+
+        /* ==================== MOBILE & IPAD STABILITY & ZERO-OVERLAP POLISH ==================== */
+        button, a, select {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        /* Hide corner DICOM telemetry while no radiograph is loaded so empty dropzone NEVER collides with HUD on any screen size */
+        #fdrCanvasWrap:has(#fdrEmptyOverlay:not(.hidden)) .fdr-hud {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        .fdr-hud {
+            transition: opacity 0.2s ease;
+        }
+        /* Compact empty-state overlay on short mobile & phone-landscape canvases */
+        @media (max-width: 480px), (max-height: 500px) {
+            #fdrEmptyOverlay {
+                padding: 12px 16px !important;
+            }
+            #fdrEmptyOverlay > div:first-child {
+                width: 46px !important;
+                height: 46px !important;
+                margin-bottom: 8px !important;
+                border-radius: 14px !important;
+            }
+            #fdrEmptyOverlay h2 {
+                font-size: 15px !important;
+            }
+            #fdrEmptyOverlay > div:last-child {
+                margin-top: 8px !important;
+                gap: 6px !important;
+            }
+            #fdrEmptyOverlay > div:last-child > span {
+                font-size: 10px !important;
+                padding: 3px 7px !important;
+            }
+        }
+        @media (max-height: 300px) {
+            #fdrEmptyOverlay > div:last-child {
+                display: none !important;
+            }
+        }
+        /* Comfortable touch targets on mobile/tablet console tab switcher */
+        @media (max-width: 1023px) {
+            #mobileConsoleTabs button {
+                min-height: 38px !important;
+            }
+        }
+        /* Keep viewer header crisp on narrow phones & iPad safe areas */
+        @media (max-width: 420px) {
+            #fdrAnalyzeBtn {
+                padding: 0 11px !important;
+                font-size: 11.5px !important;
+            }
+            #fdrFullscreenBtn {
+                padding: 0 10px !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-fuji-bg text-slate-200">
@@ -1199,12 +1257,12 @@
 
                 <!-- 1. Study Import & Multi-Image Exam Strip -->
                 <div class="p-3 border-b border-fuji-border">
-                    <div class="flex items-center justify-between gap-1 mb-2">
-                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 truncate">
+                    <div class="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1.5 mb-2">
+                        <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 whitespace-nowrap">
                             <i data-lucide="folder-open" class="w-3.5 h-3.5 text-fuji-bright shrink-0"></i>
-                            <span class="truncate">EXAM / SERIES</span>
+                            <span>EXAM / SERIES</span>
                         </span>
-                        <div class="flex items-center gap-1 shrink-0">
+                        <div class="flex items-center gap-1 shrink-0 ml-auto">
                             <span id="studyCountBadge" class="px-1.5 py-0.5 rounded bg-fuji-surface text-[10px] font-mono text-fuji-cyan border border-fuji-border">0 IMAGES</span>
                             <button type="button" id="btnNewStudy" onclick="startNewStudy()"
                                 class="fdr-btn px-1.5 py-0.5 rounded text-[10px] font-semibold flex items-center gap-0.5"
@@ -1488,7 +1546,7 @@
                         <span class="w-2 h-2 rounded-full bg-[#FFD85E] border border-[#000000] shrink-0"></span>
                         <span id="toolHintText" class="truncate text-slate-300">W/L: ลากแนวนอน Contrast • แนวตั้ง Brightness</span>
                     </div>
-                    <span class="hidden md:inline text-[10px] text-slate-500 shrink-0">คลิกขวา = W/L • Scroll = ซูม • Esc = ออกเต็มจอ</span>
+                    <span class="hidden lg:inline text-[10px] text-slate-500 shrink-0">คลิกขวา = W/L • Scroll = ซูม • Esc = ออกเต็มจอ</span>
                 </div>
             </main>
 

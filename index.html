@@ -645,12 +645,12 @@
             100% { opacity: 1; }
         }
         @keyframes authFormEnterRight {
-            0% { opacity: 0; transform: translateX(16px); }
-            100% { opacity: 1; transform: translateX(0); }
+            0% { opacity: 0; transform: translateY(4px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
         @keyframes authFormEnterLeft {
-            0% { opacity: 0; transform: translateX(-16px); }
-            100% { opacity: 1; transform: translateX(0); }
+            0% { opacity: 0; transform: translateY(4px); }
+            100% { opacity: 1; transform: translateY(0); }
         }
         @keyframes modalCardPopIn {
             0% { opacity: 0; transform: translateY(12px) scale(0.96); }
@@ -783,13 +783,13 @@
             }
         }
         .auth-form-enter-right {
-            animation: authFormEnterRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: authFormEnterRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .auth-form-enter-left {
-            animation: authFormEnterLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: authFormEnterLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .modal-card-pop {
-            animation: modalCardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: modalCardPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .auth-tab-slider {
             position: absolute;
@@ -800,16 +800,17 @@
             border-radius: 9999px;
             background: #000000;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-            transition: left 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             pointer-events: none;
             z-index: 0;
+            will-change: transform;
         }
         .auth-tab-slider.is-register {
-            left: 50%;
+            transform: translateX(100%);
         }
         .auth-form-stage {
-            transition: height 0.36s cubic-bezier(0.32, 0.72, 0, 1);
-            will-change: height;
+            transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
         }
         html[data-reduce-motion="true"] .view-fade-smooth,
         html[data-reduce-motion="true"] .skel-block,
@@ -1171,12 +1172,70 @@
             background-color: #FFD85E !important;
             color: #000000 !important;
         }
-        /* Auth Minimal Centered Screen (Crextio Obsidian & Sunbeam Gold Palette) */
+        /* Reserve scrollbar track only on wide desktop monitors so Mobile/iPad use 100% true centered width */
+        html {
+            scrollbar-gutter: auto;
+            -webkit-text-size-adjust: 100%;
+        }
         #authScreen {
             background-color: #FFFFFF !important;
             background-image:
                 radial-gradient(ellipse 60% 50% at 92% 8%, rgba(251, 237, 185, 0.42) 0%, rgba(255, 255, 255, 0) 65%),
                 radial-gradient(ellipse 50% 45% at 8% 92%, rgba(246, 246, 244, 0.85) 0%, rgba(255, 255, 255, 0) 65%) !important;
+            overflow-x: hidden;
+            padding-top: max(1.75rem, env(safe-area-inset-top));
+            padding-bottom: max(2.25rem, env(safe-area-inset-bottom));
+            padding-left: max(1.25rem, env(safe-area-inset-left));
+            padding-right: max(1.25rem, env(safe-area-inset-right));
+        }
+        @media (min-width: 1080px) and (pointer: fine) {
+            html:has(#authScreen:not(.hidden)) {
+                scrollbar-gutter: stable;
+            }
+            #authScreen {
+                scrollbar-gutter: stable;
+            }
+        }
+        /* Zero-delay touch & no iOS tap flash / auto-zoom on inputs */
+        button, a, select, label {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        @media (pointer: coarse), (max-width: 767px) {
+            input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not(.otp-digit-input),
+            select,
+            textarea {
+                font-size: 16px !important;
+            }
+        }
+        /* Safe-area insets for notched iPhones / iPads */
+        #mainAppShell > header {
+            padding-top: env(safe-area-inset-top);
+            padding-left: env(safe-area-inset-left);
+            padding-right: env(safe-area-inset-right);
+        }
+        /* Compact single-row chrome on short Phone Landscape (<= 500px tall) so Viewer canvas breathes */
+        @media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
+            #mainAppShell > header > div:first-child {
+                padding-top: 4px !important;
+                padding-bottom: 4px !important;
+                min-height: 44px !important;
+            }
+            #mobileNavBar {
+                padding-top: 3px !important;
+                padding-bottom: 3px !important;
+            }
+            #mobileNavBar button {
+                height: 32px !important;
+            }
+            #headerUserPill,
+            #headerInfoBtn,
+            #headerLogoutBtn {
+                height: 32px !important;
+            }
+            #headerInfoBtn {
+                width: 32px !important;
+            }
         }
         #authScreen #tabLoginBtn,
         #authScreen #tabRegisterBtn {
@@ -1864,10 +1923,10 @@
     <div id="toastContainer" style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed right-3 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
     <!-- ==================== 0. AUTHENTICATION GATE (MINIMAL CENTERED — CREXTIO THEME) ==================== -->
-    <div id="authScreen" class="min-h-screen min-h-[100dvh] w-full flex items-center justify-center px-5 sm:px-8 py-10">
+    <div id="authScreen" class="min-h-screen min-h-[100dvh] w-full flex items-start justify-center px-5 sm:px-8 pt-[clamp(1.75rem,5.5vh,4.25rem)] pb-10">
         <div id="authMinimalWrap" class="w-full max-w-[404px] mx-auto flex flex-col items-center">
             <!-- Centered Minimal Brand Emblem -->
-            <div class="w-16 h-16 rounded-[20px] bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-[0_14px_30px_rgba(0,0,0,0.16)] mb-5">
+            <div class="w-16 h-16 rounded-[20px] bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-[0_14px_30px_rgba(0,0,0,0.16)] mb-4">
                 <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
                     <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
@@ -1951,7 +2010,7 @@
                         <i data-lucide="mail" class="w-[18px] h-[18px]"></i>
                     </span>
                     <input type="email" id="regEmail" required autocomplete="email" aria-label="อีเมลสำหรับลงทะเบียน (Email)"
-                        placeholder="อีเมลสำหรับลงทะเบียน (name@example.com)"
+                        placeholder="อีเมล (name@example.com)"
                         class="auth-input w-full pl-12 pr-12 focus:outline-none transition-all">
                     <span id="regEmailStatusBadge" class="email-status-badge" aria-hidden="true"></span>
                 </div>
@@ -2814,7 +2873,7 @@
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
-                        src="/fujifilm?embed=1&v=20261231g"
+                        src="/fujifilm?embed=1&v=20261231i"
                         onload="syncThemeToFdrFrame()"
                         title="Viewer Console Advance — Bone Detect AI Digital Radiography Viewer"
                         class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
@@ -5004,14 +5063,16 @@
             showForm.classList.add(direction === 'right' ? 'auth-form-enter-right' : 'auth-form-enter-left');
 
             const endH = showForm.offsetHeight;
-            requestAnimationFrame(() => {
-                stageEl.style.height = `${endH}px`;
-            });
+            if (Math.abs(endH - startH) > 1) {
+                requestAnimationFrame(() => {
+                    stageEl.style.height = `${endH}px`;
+                });
+            }
 
             const timer = setTimeout(() => {
                 stageEl.style.height = '';
                 showForm.classList.remove('auth-form-enter-right', 'auth-form-enter-left');
-            }, 390);
+            }, 280);
             _stageHeightTimers.set(stageEl, timer);
         }
 
