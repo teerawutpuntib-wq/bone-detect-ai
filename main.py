@@ -5,6 +5,7 @@ import asyncio
 import base64
 import hashlib
 import hmac
+import html
 import io
 import json
 import logging
@@ -179,6 +180,8 @@ def _build_guest_user_dict() -> dict[str, Any]:
 
 
 def _get_smtp_config() -> dict[str, Any]:
+    webhook_url = os.getenv("OTP_WEBHOOK_URL", "").strip()
+    webhook_secret = os.getenv("OTP_WEBHOOK_SECRET", "").strip()
     host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip() or "smtp.gmail.com"
     port_raw = os.getenv("SMTP_PORT", "465").strip()
     port = int(port_raw) if port_raw.isdigit() else 465
@@ -186,13 +189,21 @@ def _get_smtp_config() -> dict[str, Any]:
     # Gmail App Passwords are displayed with spaces (xxxx xxxx xxxx xxxx); strip them automatically.
     password = re.sub(r"\s+", "", os.getenv("SMTP_APP_PASSWORD", ""))
     from_name = os.getenv("SMTP_FROM_NAME", "Bone Detect AI").strip() or "Bone Detect AI"
+    webhook_ready = bool(webhook_url.startswith("https://") and webhook_secret)
+    smtp_ready = bool(user and password)
+    mode = "webhook" if webhook_ready else ("smtp" if smtp_ready else "none")
     return {
+        "mode": mode,
+        "webhook_url": webhook_url,
+        "webhook_secret": webhook_secret,
+        "webhook_configured": webhook_ready,
+        "smtp_configured": smtp_ready,
         "host": host,
         "port": port,
         "user": user,
         "password": password,
         "from_name": from_name,
-        "configured": bool(user and password),
+        "configured": webhook_ready or smtp_ready,
     }
 
 
@@ -1308,22 +1319,11 @@ def _parse_iso_utc(value: str | None) -> datetime | None:
         return None
 
 
-def _send_otp_email_smtp(to_email: str, otp_code: str, display_name: str = "") -> None:
-    """Send a branded 6-digit password reset OTP email via Gmail SMTP (SSL 465 or STARTTLS 587)."""
-    cfg = _get_smtp_config()
-    if not cfg["configured"]:
-        raise HTTPException(
-            status_code=503,
-            detail="ระบบยังไม่ได้ตั้งค่า Gmail SMTP (SMTP_USER และ SMTP_APP_PASSWORD) สำหรับส่งรหัส OTP ทางอีเมล",
-        )
-
+def _build_otp_email_content(to_email: str, otp_code: str, display_name: str = "") -> tuple[str, str, str]:
     expire_minutes = OTP_EXPIRE_SECONDS // 60
     greeting_name = display_name.strip() or to_email
-    msg = EmailMessage()
-    msg["Subject"] = f"[{otp_code}] รหัส OTP สำหรับรีเซ็ตรหัสผ่าน Bone Detect AI"
-    msg["From"] = formataddr((cfg["from_name"], cfg["user"]))
-    msg["To"] = to_email
-
+    safe_greeting = html.escape(greeting_name)
+    subject = f"[{otp_code}] รหัส OTP สำหรับรีเซ็ตรหัสผ่าน Bone Detect AI"
     text_body = (
         f"สวัสดีคุณ {greeting_name}\n\n"
         f"รหัส OTP สำหรับรีเซ็ตรหัสผ่านบัญชี Bone Detect AI ของคุณคือ:\n\n"
@@ -1345,7 +1345,7 @@ def _send_otp_email_smtp(to_email: str, otp_code: str, display_name: str = "") -
     </tr>
     <tr>
       <td style="padding:28px;">
-        <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#303030;">สวัสดีคุณ <strong>{greeting_name}</strong></p>
+        <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#303030;">สวัสดีคุณ <strong>{safe_greeting}</strong></p>
         <p style="margin:0 0 20px;font-size:14px;line-height:1.6;color:#52524E;">ระบบได้รับคำขอรีเซ็ตรหัสผ่านสำหรับบัญชีที่ผูกกับอีเมลนี้ กรุณานำรหัส OTP 6 หลักด้านล่างไปกรอกในหน้าเว็บไซต์:</p>
         <div style="margin:0 auto 22px;padding:18px 20px;background:#FBEDB9;border:2px solid #FFD85E;border-radius:16px;text-align:center;">
           <span style="font-family:'Courier New',monospace;font-size:34px;font-weight:900;letter-spacing:10px;color:#000000;">{otp_code}</span>
@@ -1363,6 +1363,82 @@ def _send_otp_email_smtp(to_email: str, otp_code: str, display_name: str = "") -
 </body>
 </html>
 """
+    return subject, text_body, html_body
+
+
+def _send_otp_email_webhook(cfg: dict[str, Any], to_email: str, subject: str, text_body: str, html_body: str) -> None:
+    """Send OTP email over HTTPS (port 443) via Google Apps Script Web App relay (works on Render Free Tier)."""
+    payload = json.dumps(
+        {
+            "secret": cfg["webhook_secret"],
+            "to": to_email,
+            "subject": subject,
+            "text": text_body,
+            "html": html_body,
+            "from_name": cfg["from_name"],
+        }
+    ).encode("utf-8")
+    req = urllib.request.Request(
+        cfg["webhook_url"],
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "User-Agent": "BoneDetectAI-OTP-Relay/1.0",
+        },
+        method="POST",
+    )
+    ssl_ctx = ssl.create_default_context()
+    try:
+        with urllib.request.urlopen(req, timeout=20, context=ssl_ctx) as resp:
+            raw = resp.read().decode("utf-8", errors="replace").strip()
+            status = getattr(resp, "status", 200)
+    except Exception as exc:
+        logger.error("OTP webhook request failed for %s: %s", to_email, exc)
+        raise HTTPException(
+            status_code=502,
+            detail="ไม่สามารถเชื่อมต่อระบบส่งอีเมล OTP (HTTPS Relay) ได้ในขณะนี้ กรุณาลองใหม่อีกครั้ง",
+        ) from exc
+
+    if status >= 400:
+        logger.error("OTP webhook returned HTTP %s for %s: %s", status, to_email, raw[:300])
+        raise HTTPException(
+            status_code=502,
+            detail="ระบบส่งอีเมล OTP ตอบกลับผิดพลาด กรุณาตรวจสอบ OTP_WEBHOOK_URL และสิทธิ์การ Deploy ของ Apps Script",
+        )
+    try:
+        data = json.loads(raw)
+    except Exception as exc:
+        logger.error("OTP webhook returned non-JSON for %s: %s", to_email, raw[:300])
+        raise HTTPException(
+            status_code=502,
+            detail="ระบบส่งอีเมล OTP ตอบกลับไม่ถูกต้อง กรุณาตรวจสอบว่า Deploy Google Apps Script เป็น Web App (Anyone)",
+        ) from exc
+    if not data.get("ok"):
+        logger.error("OTP webhook rejected request for %s: %s", to_email, data)
+        raise HTTPException(
+            status_code=502,
+            detail=f"ส่งอีเมล OTP ไม่สำเร็จ: {data.get('error', 'unknown_error')}",
+        )
+
+
+def _send_otp_email_smtp(to_email: str, otp_code: str, display_name: str = "") -> None:
+    """Send a branded 6-digit password reset OTP email via HTTPS Webhook Relay (preferred) or Gmail SMTP fallback."""
+    cfg = _get_smtp_config()
+    if not cfg["configured"]:
+        raise HTTPException(
+            status_code=503,
+            detail="ระบบยังไม่ได้ตั้งค่าตัวส่งอีเมล OTP (OTP_WEBHOOK_URL + OTP_WEBHOOK_SECRET หรือ Gmail SMTP)",
+        )
+
+    subject, text_body, html_body = _build_otp_email_content(to_email, otp_code, display_name)
+    if cfg["webhook_configured"]:
+        _send_otp_email_webhook(cfg, to_email, subject, text_body, html_body)
+        return
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = formataddr((cfg["from_name"], cfg["user"]))
+    msg["To"] = to_email
     msg.set_content(text_body)
     msg.add_alternative(html_body, subtype="html")
 
@@ -1652,6 +1728,7 @@ async def get_auth_providers() -> dict[str, Any]:
         "email": True,
         "registration_mode": "email",
         "smtp_configured": smtp_cfg["configured"],
+        "email_relay": smtp_cfg["mode"],
         "otp_expire_minutes": OTP_EXPIRE_SECONDS // 60,
         "otp_cooldown_seconds": OTP_COOLDOWN_SECONDS,
         "google": bool(GOOGLE_CLIENT_ID),
@@ -1779,7 +1856,7 @@ async def forgot_password_send_otp(payload: ForgotPasswordRequest) -> dict[str, 
     if not smtp_cfg["configured"]:
         raise HTTPException(
             status_code=503,
-            detail="ระบบยังไม่ได้ตั้งค่า Gmail SMTP (SMTP_USER และ SMTP_APP_PASSWORD) กรุณาตั้งค่าในไฟล์ .env หรือ Environment Variables เพื่อส่งอีเมล OTP จริง",
+            detail="ระบบยังไม่ได้ตั้งค่าตัวส่งอีเมล OTP (OTP_WEBHOOK_URL + OTP_WEBHOOK_SECRET หรือ Gmail SMTP)",
         )
 
     now_dt = datetime.now(timezone.utc)
@@ -1817,13 +1894,16 @@ async def forgot_password_send_otp(payload: ForgotPasswordRequest) -> dict[str, 
                         detail=f"กรุณารออีก {wait_sec} วินาทีก่อนขอส่งรหัส OTP ใหม่อีกครั้ง",
                     )
 
-        otp_code = f"{secrets.randbelow(10 ** OTP_DIGITS):0{OTP_DIGITS}d}"
-        otp_hash = _hash_otp(email, otp_code)
+        target_user_id = int(user_row["id"])
         display_name = str(user_row["full_name"] or user_row["username"] or "")
 
-        # Send email first before invalidating previous OTPs so a transient SMTP failure doesn't break the flow
-        await asyncio.to_thread(_send_otp_email_smtp, email, otp_code, display_name)
+    otp_code = f"{secrets.randbelow(10 ** OTP_DIGITS):0{OTP_DIGITS}d}"
+    otp_hash = _hash_otp(email, otp_code)
 
+    # Release DB connection before external HTTPS/SMTP call so DB never blocks during network latency
+    await asyncio.to_thread(_send_otp_email_smtp, email, otp_code, display_name)
+
+    with get_db_connection() as conn:
         conn.execute(
             "UPDATE password_reset_otps SET used = 1 WHERE LOWER(email) = LOWER(?) AND used = 0",
             (email,),
@@ -1834,7 +1914,7 @@ async def forgot_password_send_otp(payload: ForgotPasswordRequest) -> dict[str, 
             INSERT INTO password_reset_otps (user_id, email, otp_hash, attempts, expires_at, used, created_at)
             VALUES (?, ?, ?, 0, ?, 0, ?)
             """,
-            (int(user_row["id"]), email, otp_hash, expires_iso, now_iso),
+            (target_user_id, email, otp_hash, expires_iso, now_iso),
         )
         conn.commit()
 
