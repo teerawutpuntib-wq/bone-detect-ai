@@ -1191,10 +1191,14 @@
                 radial-gradient(ellipse 60% 50% at 92% 8%, rgba(251, 237, 185, 0.42) 0%, rgba(255, 255, 255, 0) 65%),
                 radial-gradient(ellipse 50% 45% at 8% 92%, rgba(246, 246, 244, 0.85) 0%, rgba(255, 255, 255, 0) 65%) !important;
             overflow-x: hidden;
-            padding-top: max(1.75rem, env(safe-area-inset-top));
-            padding-bottom: max(2.25rem, env(safe-area-inset-bottom));
+            padding-top: max(1.5rem, env(safe-area-inset-top));
+            padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
             padding-left: max(1.25rem, env(safe-area-inset-left));
             padding-right: max(1.25rem, env(safe-area-inset-right));
+        }
+        #authMinimalWrap {
+            margin-top: auto;
+            margin-bottom: auto;
         }
         @media (min-width: 1080px) and (pointer: fine) {
             html:has(#authScreen:not(.hidden)) {
@@ -2384,8 +2388,8 @@
     <div id="toastContainer" style="bottom: max(1rem, env(safe-area-inset-bottom));" class="fixed right-3 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-[calc(100vw-1.5rem)]"></div>
 
     <!-- ==================== 0. AUTHENTICATION GATE (MINIMAL CENTERED — CREXTIO THEME) ==================== -->
-    <div id="authScreen" class="min-h-screen min-h-[100dvh] w-full flex items-start justify-center px-5 sm:px-8 pt-[clamp(1.75rem,5.5vh,4.25rem)] pb-10">
-        <div id="authMinimalWrap" class="w-full max-w-[404px] mx-auto flex flex-col items-center">
+    <div id="authScreen" class="min-h-screen min-h-[100dvh] w-full flex flex-col items-center px-5 sm:px-8 py-6">
+        <div id="authMinimalWrap" class="w-full max-w-[404px] mx-auto my-auto flex flex-col items-center">
             <!-- Centered Minimal Brand Emblem -->
             <div class="w-16 h-16 rounded-[20px] bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-[0_14px_30px_rgba(0,0,0,0.16)] mb-4">
                 <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
