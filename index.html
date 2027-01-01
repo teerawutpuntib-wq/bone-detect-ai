@@ -1522,6 +1522,19 @@
         .bg-slate-900 .text-slate-300 {
             color: #F6F6F4 !important;
         }
+        /* Align legacy sky/blue utility accents to Sunbeam Gold on dark surfaces */
+        .bg-sky-500 {
+            background-color: #FFD85E !important;
+            color: #000000 !important;
+        }
+        .text-sky-200,
+        .text-sky-300,
+        .text-sky-400 {
+            color: #FFD85E !important;
+        }
+        .border-sky-400 {
+            border-color: #FFD85E !important;
+        }
         .bg-slate-900 .text-sky-300 {
             color: #FFD85E !important;
         }
@@ -2910,14 +2923,48 @@
             color: #A3E635 !important;
         }
         /* Sliders, Switches & Custom Popovers */
-        html[data-theme="charcoal-lime"] input[type="range"].medical-slider::-webkit-slider-runnable-track,
+        /* Split vendor pseudo-elements so browsers never drop the entire rule! */
+        html[data-theme="charcoal-lime"] input[type="range"].medical-slider::-webkit-slider-runnable-track {
+            background: #374151 !important;
+        }
         html[data-theme="charcoal-lime"] input[type="range"].medical-slider::-moz-range-track {
             background: #374151 !important;
         }
-        html[data-theme="charcoal-lime"] input[type="range"].medical-slider::-webkit-slider-thumb,
+        html[data-theme="charcoal-lime"] input[type="range"].medical-slider::-webkit-slider-thumb {
+            background-color: #A3E635 !important;
+            border: 2.5px solid #111827 !important;
+            box-shadow: none !important;
+        }
         html[data-theme="charcoal-lime"] input[type="range"].medical-slider::-moz-range-thumb {
             background-color: #A3E635 !important;
-            border-color: #111827 !important;
+            border: 2.5px solid #111827 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] {
+            scrollbar-color: #374151 #111827;
+        }
+        html[data-theme="charcoal-lime"] ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        html[data-theme="charcoal-lime"] ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 9999px;
+        }
+        html[data-theme="charcoal-lime"] ::-webkit-scrollbar-thumb:hover {
+            background: #4B5563;
+        }
+        /* Align any legacy sky/blue utility accents to active theme */
+        html[data-theme="charcoal-lime"] .bg-sky-500 {
+            background-color: #A3E635 !important;
+            color: #111827 !important;
+        }
+        html[data-theme="charcoal-lime"] .text-sky-200,
+        html[data-theme="charcoal-lime"] .text-sky-300,
+        html[data-theme="charcoal-lime"] .text-sky-400 {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] .border-sky-400 {
+            border-color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] .pill-switch-track {
             background-color: #374151;
@@ -4451,7 +4498,7 @@
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
-                        src="/fujifilm?embed=1&v=20270101release"
+                        src="/fujifilm?embed=1&v=20270101sliders"
                         onload="syncThemeToFdrFrame()"
                         title="Viewer Console Advance — Bone Detect AI Digital Radiography Viewer"
                         class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
@@ -12409,7 +12456,7 @@
             document.body.style.overflow = 'hidden';
             document.body.classList.add('fdr-console-active');
 
-            const targetUrl = '/fujifilm?embed=1&viewer=shared&v=20270101release';
+            const targetUrl = '/fujifilm?embed=1&viewer=shared&v=20270101sliders';
             if (frame.getAttribute('data-loaded-shared') === '1') {
                 try {
                     frame.contentWindow?.postMessage({ type: 'fdr-exit-fullscreen' }, window.location.origin);

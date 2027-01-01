@@ -644,7 +644,7 @@
         }
         #rightQaPanel .text-amber-400,
         #leftStudyPanel .text-fuji-amber {
-            color: #9A6700 !important;
+            color: #000000 !important;
         }
 
         /* Header Accent Bar, Badges & Primary Gold Pill CTA */
@@ -1318,8 +1318,14 @@
             color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] #rightQaPanel .text-amber-400,
-        html[data-theme="charcoal-lime"] #leftStudyPanel .text-fuji-amber {
-            color: #FCD34D !important;
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-fuji-amber,
+        html[data-theme="charcoal-lime"] #fdrBriBadge,
+        html[data-theme="charcoal-lime"] #fdrConBadge,
+        html[data-theme="charcoal-lime"] #fdrConfBadge {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] .text-sky-200 {
+            color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] #fullscreenSeriesRail .fs-series-badge {
             color: #111827 !important;
@@ -1457,15 +1463,30 @@
             background: #273446 !important;
             border-color: #A3E635 !important;
         }
-        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-runnable-track,
+        /* Split vendor pseudo-elements so browsers never drop the entire rule! */
+        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-runnable-track {
+            background: #374151 !important;
+            border-color: #4B5563 !important;
+        }
         html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-moz-range-track {
             background: #374151 !important;
             border-color: #4B5563 !important;
         }
-        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-thumb,
+        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-thumb {
+            background: #A3E635 !important;
+            border: 2.5px solid #111827 !important;
+            box-shadow: none !important;
+        }
         html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-moz-range-thumb {
             background: #A3E635 !important;
-            border-color: #111827 !important;
+            border: 2.5px solid #111827 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-thumb:hover {
+            background: #BEF264 !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-scroll {
+            scrollbar-color: #374151 #111827;
         }
         html[data-theme="charcoal-lime"] .fdr-scroll::-webkit-scrollbar-track {
             background: #111827 !important;
