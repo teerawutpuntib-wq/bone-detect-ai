@@ -3047,6 +3047,330 @@
         html[data-theme="charcoal-lime"] [stroke="#E8BF3F"] { stroke: #84CC16 !important; }
         html[data-theme="charcoal-lime"] stop[stop-color="#FFD85E"] { stop-color: #A3E635 !important; }
         html[data-theme="charcoal-lime"] stop[stop-color="#FBEDB9"] { stop-color: #ECFCCB !important; }
+        /* Comprehensive Dark-Mode Text, Surface, Hover & Chart Contrast Polish */
+        html[data-theme="charcoal-lime"] .bg-\[\#000000\].text-white,
+        html[data-theme="charcoal-lime"] .bg-\[\#FFD85E\] .text-\[\#000000\],
+        html[data-theme="charcoal-lime"] .bg-\[\#000000\] .text-\[\#000000\],
+        html[data-theme="charcoal-lime"] .bg-\[\#FFD85E\] svg,
+        html[data-theme="charcoal-lime"] .bg-\[\#000000\] svg {
+            color: #111827 !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-\[\#000000\].text-white {
+            background-color: #A3E635 !important;
+            color: #111827 !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-\[\#000000\].text-white:hover {
+            background-color: #BEF264 !important;
+            color: #111827 !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-\[\#FFFDF5\] {
+            background-color: #16202E !important;
+            border-color: rgba(163, 230, 53, 0.40) !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-\[\#FAFAF8\]\/95,
+        html[data-theme="charcoal-lime"] .bg-slate-50\/95 {
+            background-color: rgba(17, 24, 39, 0.96) !important;
+        }
+        html[data-theme="charcoal-lime"] .border-\[\#FBEDB9\] {
+            border-color: rgba(163, 230, 53, 0.45) !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-\[\#DCD9CE\],
+        html[data-theme="charcoal-lime"] .bg-\[\#D4D1C6\],
+        html[data-theme="charcoal-lime"] .bg-\[\#C9C6BA\],
+        html[data-theme="charcoal-lime"] .bg-\[\#B5B2A8\] {
+            background-color: #4B5563 !important;
+        }
+        html[data-theme="charcoal-lime"] .text-\[\#52524E\] {
+            color: #D1D5DB !important;
+        }
+        html[data-theme="charcoal-lime"] .text-\[\#8A8880\] {
+            color: #9CA3AF !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-amber-50\/70 {
+            background-color: rgba(245, 158, 11, 0.14) !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-emerald-50\/75,
+        html[data-theme="charcoal-lime"] .bg-emerald-50\/90 {
+            background-color: rgba(34, 197, 94, 0.16) !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-rose-50\/70,
+        html[data-theme="charcoal-lime"] .bg-rose-50\/90 {
+            background-color: rgba(244, 63, 94, 0.16) !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-indigo-100,
+        html[data-theme="charcoal-lime"] .bg-sky-200\/70,
+        html[data-theme="charcoal-lime"] .bg-sky-50\/40 {
+            background-color: rgba(163, 230, 53, 0.16) !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-slate-200\/70 {
+            background-color: #374151 !important;
+        }
+        html[data-theme="charcoal-lime"] .text-emerald-600,
+        html[data-theme="charcoal-lime"] .text-emerald-950 {
+            color: #86EFAC !important;
+        }
+        html[data-theme="charcoal-lime"] .text-rose-600,
+        html[data-theme="charcoal-lime"] .text-rose-950 {
+            color: #FDA4AF !important;
+        }
+        html[data-theme="charcoal-lime"] .text-amber-600,
+        html[data-theme="charcoal-lime"] .text-amber-900 {
+            color: #FCD34D !important;
+        }
+        html[data-theme="charcoal-lime"] .text-indigo-800,
+        html[data-theme="charcoal-lime"] .text-indigo-900,
+        html[data-theme="charcoal-lime"] .text-indigo-950,
+        html[data-theme="charcoal-lime"] .text-sky-900 {
+            color: #ECFCCB !important;
+        }
+        html[data-theme="charcoal-lime"] .hover\:bg-rose-50:hover,
+        html[data-theme="charcoal-lime"] .hover\:bg-rose-100:hover {
+            background-color: rgba(244, 63, 94, 0.22) !important;
+            border-color: rgba(244, 63, 94, 0.45) !important;
+            color: #FDA4AF !important;
+        }
+        html[data-theme="charcoal-lime"] .hover\:bg-emerald-50:hover {
+            background-color: rgba(34, 197, 94, 0.20) !important;
+            color: #86EFAC !important;
+        }
+        html[data-theme="charcoal-lime"] .hover\:bg-amber-50:hover {
+            background-color: rgba(245, 158, 11, 0.20) !important;
+            color: #FCD34D !important;
+        }
+        /* Keep Admin role & KPI charts distinct in Dark Mode (Soft Gray vs Lime) */
+        html[data-theme="charcoal-lime"] #infogRoleAdminBar,
+        html[data-theme="charcoal-lime"] #adminKpiUsersBar,
+        html[data-theme="charcoal-lime"] #adminInfographicRow span.w-2\.5.h-2\.5.bg-\[\#000000\],
+        html[data-theme="charcoal-lime"] #adminInfographicRow span.w-2.h-2.bg-\[\#000000\] {
+            background-color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] ::selection {
+            background-color: #A3E635;
+            color: #111827;
+        }
+        /* Keep #homeView dark mode disclaimer text readable & crisp */
+        html[data-theme="charcoal-lime"] #homeView .bg-\[\#FBEDB9\]\/75 {
+            color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] #homeView .bg-\[\#FBEDB9\]\/75 .text-\[\#303030\] {
+            color: #E5E7EB !important;
+        }
+        /* Also ensure #authMinimalWrap top icon & modal header badges stay crisp dark-on-lime */
+        html[data-theme="charcoal-lime"] #emailAuthModal .bg-\[\#000000\],
+        html[data-theme="charcoal-lime"] #forgotPasswordModal .bg-\[\#000000\],
+        html[data-theme="charcoal-lime"] #creatorsModal .bg-\[\#000000\] {
+            background-color: #A3E635 !important;
+            color: #111827 !important;
+        }
+        html[data-theme="charcoal-lime"] #emailAuthModal .bg-\[\#000000\] svg,
+        html[data-theme="charcoal-lime"] #forgotPasswordModal .bg-\[\#000000\] svg,
+        html[data-theme="charcoal-lime"] #creatorsModal .bg-\[\#000000\] svg {
+            color: #111827 !important;
+        }
+        /* Ensure dark-mode contrast for Role select pills & Admin dark KPI card text */
+        html[data-theme="charcoal-lime"] .admin-dark-kpi .text-slate-400 {
+            color: #9CA3AF !important;
+        }
+        html[data-theme="charcoal-lime"] .bg-\[\#FBEDB9\].text-\[\#000000\],
+        html[data-theme="charcoal-lime"] .bg-\[\#FBEDB9\] .text-\[\#000000\] {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #appBootSkeleton .boot-skel-row[style*="background: #F6F6F4"] {
+            background: #111827 !important;
+            border-color: #374151 !important;
+        }
+        /* Keep modal close 'X' buttons readable in Dark Mode */
+        html[data-theme="charcoal-lime"] button.bg-\[\#F6F6F4\] {
+            background-color: #111827 !important;
+            color: #E5E7EB !important;
+            border-color: #374151 !important;
+        }
+        html[data-theme="charcoal-lime"] button.bg-\[\#F6F6F4\]:hover {
+            background-color: rgba(163, 230, 53, 0.18) !important;
+            color: #A3E635 !important;
+        }
+        /* ===== FIX ALL HIDDEN BASE-CSS DARK TEXT COLORS IN DARK MODE ===== */
+        html[data-theme="charcoal-lime"] #mainAppShell section label {
+            color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] .cselect-trigger.is-field,
+        html[data-theme="charcoal-lime"] .cdate-trigger {
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+            color: #F3F4F6 !important;
+        }
+        html[data-theme="charcoal-lime"] .cselect-trigger.is-field:hover,
+        html[data-theme="charcoal-lime"] .cdate-trigger:hover,
+        html[data-theme="charcoal-lime"] .cselect-trigger.is-field[aria-expanded="true"],
+        html[data-theme="charcoal-lime"] .cdate-trigger[aria-expanded="true"] {
+            border-color: #A3E635 !important;
+            color: #F9FAFB !important;
+        }
+        html[data-theme="charcoal-lime"] .cdate-trigger svg,
+        html[data-theme="charcoal-lime"] .cselect-trigger.is-field svg {
+            color: #9CA3AF !important;
+        }
+        html[data-theme="charcoal-lime"] .pw-rule-item {
+            color: #9CA3AF !important;
+        }
+        html[data-theme="charcoal-lime"] .pw-rule-item.is-pass {
+            color: #86EFAC !important;
+        }
+        html[data-theme="charcoal-lime"] .pw-rule-item.is-fail {
+            color: #FDA4AF !important;
+        }
+        html[data-theme="charcoal-lime"] #adminView table thead th {
+            color: #CBD5E1 !important;
+            background-color: #16202E !important;
+            border-color: #374151 !important;
+        }
+        html[data-theme="charcoal-lime"] #emailAuthModal #emailTabLoginBtn:hover:not(.auth-tab-active),
+        html[data-theme="charcoal-lime"] #emailAuthModal #emailTabRegisterBtn:hover:not(.auth-tab-active) {
+            color: #F3F4F6 !important;
+        }
+        html[data-theme="charcoal-lime"] #emailAuthModal .auth-eye-btn:hover,
+        html[data-theme="charcoal-lime"] #forgotPasswordModal .auth-eye-btn:hover {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] .text-\[\#E11D48\],
+        html[data-theme="charcoal-lime"] .text-rose-500 {
+            color: #FB7185 !important;
+        }
+        html[data-theme="charcoal-lime"] .text-amber-500 {
+            color: #FCD34D !important;
+        }
+        html[data-theme="charcoal-lime"] .hover\:text-slate-900:hover,
+        html[data-theme="charcoal-lime"] .hover\:text-slate-700:hover,
+        html[data-theme="charcoal-lime"] .hover\:text-\[\#000000\]:hover {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] .cdate-foot-btn.is-clear:hover {
+            background-color: rgba(244, 63, 94, 0.22) !important;
+            border-color: rgba(244, 63, 94, 0.45) !important;
+            color: #FDA4AF !important;
+        }
+        /* Keep #homeView dark mode heading accents, SVG labels & card titles crisp */
+        html[data-theme="charcoal-lime"] #mainAppShell h1,
+        html[data-theme="charcoal-lime"] #mainAppShell h2,
+        html[data-theme="charcoal-lime"] #mainAppShell h3,
+        html[data-theme="charcoal-lime"] #mainAppShell h4 {
+            color: #F9FAFB !important;
+        }
+        html[data-theme="charcoal-lime"] #homeView .text-xs,
+        html[data-theme="charcoal-lime"] #settingsView .text-xs,
+        html[data-theme="charcoal-lime"] #profileView .text-xs,
+        html[data-theme="charcoal-lime"] #historyView .text-xs,
+        html[data-theme="charcoal-lime"] #friendsView .text-xs,
+        html[data-theme="charcoal-lime"] #adminView .text-xs {
+            --tw-text-opacity: 1;
+        }
+        html[data-theme="charcoal-lime"] #homeView .bg-\[\#FBEDB9\]\/75 strong,
+        html[data-theme="charcoal-lime"] #homeView .bg-\[\#FBEDB9\]\/75 b {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #creatorsModal .text-slate-500,
+        html[data-theme="charcoal-lime"] #emailAuthModal .text-slate-500,
+        html[data-theme="charcoal-lime"] #forgotPasswordModal .text-slate-500,
+        html[data-theme="charcoal-lime"] #infoModal .text-slate-500,
+        html[data-theme="charcoal-lime"] #userGuideModal .text-slate-500 {
+            color: #CBD5E1 !important;
+        }
+        html[data-theme="charcoal-lime"] #settingsView code,
+        html[data-theme="charcoal-lime"] #forgotPasswordModal code,
+        html[data-theme="charcoal-lime"] #infoModal code {
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #profileView .font-mono,
+        html[data-theme="charcoal-lime"] #adminView .font-mono {
+            color: inherit;
+        }
+        html[data-theme="charcoal-lime"] #mainAppShell .cselect-trigger.is-pill.bg-\[\#FBEDB9\] {
+            background-color: rgba(163, 230, 53, 0.16) !important;
+            border-color: rgba(163, 230, 53, 0.45) !important;
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #mainAppShell .cselect-trigger.is-pill.bg-emerald-50 {
+            background-color: rgba(34, 197, 94, 0.16) !important;
+            border-color: rgba(34, 197, 94, 0.45) !important;
+            color: #86EFAC !important;
+        }
+        html[data-theme="charcoal-lime"] #mainAppShell .cselect-trigger.is-pill.bg-rose-50 {
+            background-color: rgba(244, 63, 94, 0.16) !important;
+            border-color: rgba(244, 63, 94, 0.45) !important;
+            color: #FDA4AF !important;
+        }
+        /* Instant Sun (Light/Gold) & Moon (Dark/Lime) Icon Swap (Zero JS Flicker) */
+        .theme-icon-sun { display: inline-block; }
+        .theme-icon-moon { display: none; }
+        html[data-theme="charcoal-lime"] .theme-icon-sun { display: none; }
+        html[data-theme="charcoal-lime"] .theme-icon-moon { display: inline-block; }
+
+        /* Login Screen Top-Right Controls (Flat Zero-Shadow Pills, Zero Effect on Centering) */
+        #authTopRightControls {
+            position: absolute;
+            top: max(1rem, env(safe-area-inset-top));
+            right: max(1rem, env(safe-area-inset-right));
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #authLangBtn,
+        #authThemeBtn {
+            height: 40px;
+            background-color: #F6F6F4 !important;
+            border: 1px solid #E6E4DC !important;
+            color: #303030 !important;
+            border-radius: 9999px !important;
+            box-shadow: none !important;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+        }
+        #authLangBtn {
+            padding: 0 14px;
+        }
+        #authThemeBtn {
+            width: 40px;
+            padding: 0;
+        }
+        #authLangBtn:hover,
+        #authThemeBtn:hover {
+            background-color: #FBEDB9 !important;
+            border-color: #E8BF3F !important;
+            color: #000000 !important;
+        }
+        #authThemeBtn .theme-icon-sun,
+        #headerThemeBtn .theme-icon-sun {
+            color: #B45309;
+        }
+        html[data-theme="charcoal-lime"] #authLangBtn,
+        html[data-theme="charcoal-lime"] #authThemeBtn {
+            background-color: #1F2937 !important;
+            border-color: #374151 !important;
+            color: #F3F4F6 !important;
+        }
+        html[data-theme="charcoal-lime"] #authLangBtn:hover,
+        html[data-theme="charcoal-lime"] #authThemeBtn:hover {
+            background-color: rgba(163, 230, 53, 0.16) !important;
+            border-color: #A3E635 !important;
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #authThemeBtn .theme-icon-moon,
+        html[data-theme="charcoal-lime"] #headerThemeBtn .theme-icon-moon {
+            color: #A3E635;
+        }
+        /* Keep #authScreen positioning context for absolute top-right controls */
+        #authScreen {
+            position: relative;
+        }
     </style>
     <script>
         /* Apply saved font size, language, and motion preference before first paint */
@@ -3142,6 +3466,29 @@
 
     <!-- ==================== 0. AUTHENTICATION GATE (MINIMAL CENTERED — CREXTIO THEME) ==================== -->
     <div id="authScreen" class="min-h-screen min-h-[100dvh] w-full flex flex-col items-center px-5 sm:px-8 py-6">
+        <!-- Top-Right Quick Controls: Language & Light/Dark Theme -->
+        <div id="authTopRightControls">
+            <button type="button" id="authLangBtn" onclick="toggleQuickLanguage()"
+                title="สลับภาษา (ไทย / English)" aria-label="สลับภาษา">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M2 12h20"/>
+                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+                </svg>
+                <span id="authLangLabel" class="font-mono text-[12.5px] leading-none">TH</span>
+            </button>
+            <button type="button" id="authThemeBtn" onclick="toggleQuickTheme()"
+                title="สลับเป็นธีมมืด (Charcoal &amp; Lime)" aria-label="สลับธีมสี">
+                <svg class="theme-icon-sun w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                    <path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                </svg>
+                <svg class="theme-icon-moon w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                </svg>
+            </button>
+        </div>
         <div id="authMinimalWrap" class="w-full max-w-[404px] mx-auto my-auto flex flex-col items-center">
             <!-- Centered Minimal Brand Emblem -->
             <div class="w-16 h-16 rounded-[20px] bg-[#000000] text-[#FFD85E] flex items-center justify-center shadow-[0_14px_30px_rgba(0,0,0,0.16)] mb-4">
@@ -3340,8 +3687,8 @@
             <div class="w-full px-2.5 sm:px-4 xl:px-5 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-3 xl:gap-4">
                 <!-- Left: Clean Brand Logo & Title (Click to Return Home) -->
                 <div id="headerBrandBlock" onclick="switchAppView('home')" class="flex items-center gap-2 shrink-0 cursor-pointer select-none" title="กลับหน้าหลัก">
-                    <div class="relative w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-medical-600 to-medical-900 flex items-center justify-center text-white shadow-sm shrink-0">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <div class="relative w-8 h-8 sm:w-9 sm:h-9 rounded-[11px] bg-[#000000] text-[#FFD85E] flex items-center justify-center shrink-0">
+                        <svg class="w-[18px] h-[18px] sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/>
                             <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
                             <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
@@ -3421,8 +3768,15 @@
                     <!-- Soft Circular Utility Icons (Lumen Style) -->
                     <button type="button" id="headerThemeBtn" onclick="toggleQuickTheme()"
                         class="hidden sm:inline-flex items-center justify-center w-9 h-9 xl:w-10 xl:h-10 rounded-full transition-colors shrink-0"
-                        title="สลับธีมสี (Ivory & Gold / Charcoal & Lime)" aria-label="สลับธีมสี">
-                        <span class="theme-dot-swatch" aria-hidden="true"></span>
+                        title="สลับเป็นธีมมืด (Charcoal &amp; Lime)" aria-label="สลับธีมสี">
+                        <svg class="theme-icon-sun w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="4"/>
+                            <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                            <path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                        </svg>
+                        <svg class="theme-icon-moon w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                        </svg>
                     </button>
 
                     <button type="button" id="headerSettingsBtn" onclick="switchAppView('settings')"
@@ -4097,7 +4451,7 @@
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
-                        src="/fujifilm?embed=1&v=20270101darklime"
+                        src="/fujifilm?embed=1&v=20270101release"
                         onload="syncThemeToFdrFrame()"
                         title="Viewer Console Advance — Bone Detect AI Digital Radiography Viewer"
                         class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
@@ -5082,31 +5436,38 @@
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <!-- Theme 1: Ivory & Gold (Default) -->
+                    <!-- Theme 1: Ivory & Gold (Default) — Locked True Swatch Colors -->
                     <button type="button" data-theme-choice="gold" onclick="setAppSetting('theme', 'gold')" aria-pressed="true"
                         class="theme-choice-btn p-4 text-left flex flex-col gap-3">
-                        <div class="w-full h-24 rounded-2xl overflow-hidden border border-[#E6E4DC] bg-[#F6F6F4] flex flex-col">
-                            <div class="h-11 bg-[#000000] px-3 flex items-center justify-between">
+                        <div class="w-full h-24 rounded-2xl overflow-hidden flex flex-col" style="background-color:#F6F6F4 !important; border:1px solid #E6E4DC !important;">
+                            <div class="h-11 px-3 flex items-center justify-between" style="background-color:#000000 !important;">
                                 <div class="flex items-center gap-2">
-                                    <span class="w-5 h-5 rounded-full bg-[#FFD85E] inline-block"></span>
-                                    <span class="w-12 h-2 rounded-full bg-white/80 inline-block"></span>
+                                    <span class="w-5 h-5 rounded-full inline-block" style="background-color:#FFD85E !important;"></span>
+                                    <span class="w-12 h-2 rounded-full inline-block" style="background-color:rgba(255,255,255,0.85) !important;"></span>
                                 </div>
-                                <span class="w-8 h-3.5 rounded-full bg-[#303030] border border-white/15 inline-block"></span>
+                                <span class="w-8 h-3.5 rounded-full inline-block" style="background-color:#303030 !important; border:1px solid rgba(255,255,255,0.18) !important;"></span>
                             </div>
                             <div class="flex-1 p-2.5 grid grid-cols-3 gap-2 items-end">
-                                <span class="h-2.5 rounded-full bg-[#E6E4DC]"></span>
-                                <span class="h-4 rounded-full bg-[#FFD85E]"></span>
-                                <span class="h-6 rounded-full bg-[#000000]"></span>
+                                <span class="h-2.5 rounded-full" style="background-color:#E6E4DC !important;"></span>
+                                <span class="h-4 rounded-full" style="background-color:#FFD85E !important;"></span>
+                                <span class="h-6 rounded-full" style="background-color:#000000 !important;"></span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-2 w-full">
                             <div class="min-w-0">
-                                <span data-i18n="themeGoldName" class="block text-sm font-bold text-slate-900">Ivory &amp; Gold</span>
+                                <span class="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                                    <svg class="w-4 h-4 shrink-0" style="color:#D97706;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="4"/>
+                                        <path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                                        <path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+                                    </svg>
+                                    <span data-i18n="themeGoldName">ธีมสว่าง (Ivory &amp; Gold)</span>
+                                </span>
                                 <span data-i18n="themeGoldDesc" class="block text-[11.5px] text-slate-500">ครีมอุ่น • ดำ • ทอง (ค่าเริ่มต้น)</span>
                                 <div class="flex items-center gap-1.5 mt-1.5">
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#000000] border border-black/15"></span>
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#FFD85E] border border-black/15"></span>
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#F6F6F4] border border-black/15"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full" style="background-color:#000000 !important; border:1px solid rgba(255,255,255,0.28) !important;"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full" style="background-color:#FFD85E !important; border:1px solid rgba(0,0,0,0.18) !important;"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full" style="background-color:#F6F6F4 !important; border:1px solid rgba(0,0,0,0.18) !important;"></span>
                                 </div>
                             </div>
                             <span class="theme-active-check hidden w-6 h-6 rounded-full flex items-center justify-center shrink-0">
@@ -5115,31 +5476,36 @@
                         </div>
                     </button>
 
-                    <!-- Theme 2: Charcoal + Lime + Soft Gray -->
+                    <!-- Theme 2: Charcoal + Lime + Soft Gray — Locked True Swatch Colors -->
                     <button type="button" data-theme-choice="charcoal-lime" onclick="setAppSetting('theme', 'charcoal-lime')" aria-pressed="false"
                         class="theme-choice-btn p-4 text-left flex flex-col gap-3">
-                        <div class="w-full h-24 rounded-2xl overflow-hidden border border-[#374151] bg-[#111827] flex flex-col">
-                            <div class="h-11 bg-[#1F2937] px-3 flex items-center justify-between">
+                        <div class="w-full h-24 rounded-2xl overflow-hidden flex flex-col" style="background-color:#111827 !important; border:1px solid #374151 !important;">
+                            <div class="h-11 px-3 flex items-center justify-between" style="background-color:#1F2937 !important;">
                                 <div class="flex items-center gap-2">
-                                    <span class="w-5 h-5 rounded-full bg-[#A3E635] inline-block"></span>
-                                    <span class="w-12 h-2 rounded-full bg-white/80 inline-block"></span>
+                                    <span class="w-5 h-5 rounded-full inline-block" style="background-color:#A3E635 !important;"></span>
+                                    <span class="w-12 h-2 rounded-full inline-block" style="background-color:rgba(255,255,255,0.85) !important;"></span>
                                 </div>
-                                <span class="w-8 h-3.5 rounded-full bg-[#374151] border border-white/15 inline-block"></span>
+                                <span class="w-8 h-3.5 rounded-full inline-block" style="background-color:#374151 !important; border:1px solid rgba(255,255,255,0.18) !important;"></span>
                             </div>
                             <div class="flex-1 p-2.5 grid grid-cols-3 gap-2 items-end">
-                                <span class="h-2.5 rounded-full bg-[#374151]"></span>
-                                <span class="h-4 rounded-full bg-[#A3E635]"></span>
-                                <span class="h-6 rounded-full bg-[#9CA3AF]"></span>
+                                <span class="h-2.5 rounded-full" style="background-color:#374151 !important;"></span>
+                                <span class="h-4 rounded-full" style="background-color:#A3E635 !important;"></span>
+                                <span class="h-6 rounded-full" style="background-color:#9CA3AF !important;"></span>
                             </div>
                         </div>
                         <div class="flex items-center justify-between gap-2 w-full">
                             <div class="min-w-0">
-                                <span data-i18n="themeLimeName" class="block text-sm font-bold text-slate-900">Charcoal &amp; Lime</span>
+                                <span class="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+                                    <svg class="w-4 h-4 shrink-0" style="color:#84CC16;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                                    </svg>
+                                    <span data-i18n="themeLimeName">ธีมมืด (Charcoal &amp; Lime)</span>
+                                </span>
                                 <span data-i18n="themeLimeDesc" class="block text-[11.5px] text-slate-500">โหมดมืด • เทาเข้ม • เขียวมะนาว</span>
                                 <div class="flex items-center gap-1.5 mt-1.5">
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#1F2937] border border-black/15"></span>
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#A3E635] border border-black/15"></span>
-                                    <span class="w-3.5 h-3.5 rounded-full bg-[#F3F4F6] border border-black/15"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full" style="background-color:#1F2937 !important; border:1px solid rgba(255,255,255,0.28) !important;"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full" style="background-color:#A3E635 !important; border:1px solid rgba(0,0,0,0.18) !important;"></span>
+                                    <span class="w-3.5 h-3.5 rounded-full" style="background-color:#F3F4F6 !important; border:1px solid rgba(0,0,0,0.18) !important;"></span>
                                 </div>
                             </div>
                             <span class="theme-active-check hidden w-6 h-6 rounded-full flex items-center justify-center shrink-0">
@@ -5823,7 +6189,7 @@
     <!-- ==================== MODAL: WEBSITE CREATORS (1 ADVISOR + 3 STUDENTS LAYOUT) ==================== -->
     <div id="creatorsModal" onclick="if (event.target === this) closeCreatorsModal()"
         class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
-        <div style="background-color: #FFFFFF !important;" class="modal-card-pop bg-white rounded-3xl max-w-[640px] w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-[#E6E4DC] p-6 sm:p-8 relative">
+        <div class="modal-card-pop bg-white rounded-3xl max-w-[640px] w-full max-h-[90dvh] overflow-y-auto shadow-2xl border border-[#E6E4DC] p-6 sm:p-8 relative">
             <button type="button" onclick="closeCreatorsModal()"
                 class="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
                 title="ปิดหน้าต่าง">
@@ -5923,7 +6289,7 @@
     <!-- ==================== MODAL: GOOGLE / APPLE OAUTH SIGN-IN & CONFIG ==================== -->
     <div id="oauthSetupModal" onclick="if (event.target === this) closeOAuthSetupModal()"
         class="hidden fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-xs flex items-center justify-center p-4">
-        <div style="background-color: #FFFFFF !important;" class="modal-card-pop bg-white rounded-3xl max-w-[420px] w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-7 sm:p-8 relative space-y-5">
+        <div class="modal-card-pop bg-white rounded-3xl max-w-[420px] w-full shadow-2xl border border-[#E6E4DC] overflow-hidden p-7 sm:p-8 relative space-y-5">
             <button type="button" onclick="closeOAuthSetupModal()"
                 class="absolute top-4 right-4 w-10 h-10 rounded-full bg-[#F6F6F4] hover:bg-[#FBEDB9] text-[#303030] flex items-center justify-center transition-colors"
                 title="ปิดหน้าต่าง">
@@ -6241,9 +6607,9 @@
                 settingsResetBtn: 'คืนค่าเริ่มต้นทั้งหมด',
                 settingsThemeTitle: 'ธีมสีเว็บไซต์',
                 settingsThemeDesc: 'เลือกชุดสีที่ชื่นชอบ ระบบจะปรับทั้งหน้าหลัก แดชบอร์ด และหน้าวิเคราะห์ภาพ X-ray ทันที',
-                themeGoldName: 'Ivory & Gold',
+                themeGoldName: 'ธีมสว่าง (Ivory & Gold)',
                 themeGoldDesc: 'ครีมอุ่น • ดำ • ทอง (ค่าเริ่มต้น)',
-                themeLimeName: 'Charcoal & Lime',
+                themeLimeName: 'ธีมมืด (Charcoal & Lime)',
                 themeLimeDesc: 'โหมดมืด • เทาเข้ม • เขียวมะนาว',
                 themeLightName: '☀️ ธีมขาว',
                 themeLightDesc: 'ขาวสะอาดตา คมชัด อ่านง่ายในที่สว่าง',
@@ -6328,9 +6694,9 @@
                 settingsResetBtn: 'Reset All to Default',
                 settingsThemeTitle: 'Website Theme',
                 settingsThemeDesc: 'Pick a color palette. Applied instantly across Home, Dashboard, and X-Ray Viewer.',
-                themeGoldName: 'Ivory & Gold',
+                themeGoldName: 'Light (Ivory & Gold)',
                 themeGoldDesc: 'Warm ivory • Obsidian • Gold (Default)',
-                themeLimeName: 'Charcoal & Lime',
+                themeLimeName: 'Dark (Charcoal & Lime)',
                 themeLimeDesc: 'Dark mode • Charcoal • Lime',
                 themeLightName: '☀️ White',
                 themeLightDesc: 'Clean crisp white for bright clinical spaces',
@@ -12043,7 +12409,7 @@
             document.body.style.overflow = 'hidden';
             document.body.classList.add('fdr-console-active');
 
-            const targetUrl = '/fujifilm?embed=1&viewer=shared&v=20270101darklime';
+            const targetUrl = '/fujifilm?embed=1&viewer=shared&v=20270101release';
             if (frame.getAttribute('data-loaded-shared') === '1') {
                 try {
                     frame.contentWindow?.postMessage({ type: 'fdr-exit-fullscreen' }, window.location.origin);
@@ -12266,7 +12632,7 @@
 
 
         // ==================== FULL-COVERAGE LOSSLESS TH <-> EN I18N ENGINE ====================
-        const _I18N_TH_EN = {"Bone Detect AI - ระบบตรวจจับและวิเคราะห์รอยกระดูกหักจากภาพเอกซเรย์": "Bone Detect AI — X-Ray Bone Fracture Detection", "กำลังโหลดข้อมูลหน้าเว็บ": "Loading web app data", "เข้าสู่ระบบ Bone Detect AI": "Sign in to Bone Detect AI", "วิเคราะห์และตรวจจับรอยกระดูกหักจากภาพ X-ray": "AI-powered X-ray bone fracture detection", "เข้าสู่ระบบ": "Sign In", "สมัครสมาชิก": "Sign Up", "อีเมล": "Email", "อีเมลของคุณ (Email) หรือบัญชีแอดมิน": "Email", "อีเมล (Email) หรือบัญชีแอดมิน": "Email", "รหัสผ่าน (Password)": "Password", "แสดง/ซ่อนรหัสผ่าน": "Show/Hide password", "ลืมรหัสผ่าน?": "Forgot password?", "อีเมลสำหรับลงทะเบียน (Email)": "Email address", "อีเมล (name@example.com)": "Email (name@example.com)", "ชื่อที่แสดง (ไม่บังคับ)": "Display name (optional)", "ชื่อที่แสดง / ชื่อ-นามสกุล (ไม่บังคับ)": "Display name / Full name (optional)", "ตั้งรหัสผ่าน (Password)": "Create password", "ตั้งรหัสผ่าน (อย่างน้อย 8 ตัวอักษร)": "Create password (min. 8 characters)", "ยืนยันรหัสผ่าน": "Confirm password", "ยืนยันรหัสผ่านอีกครั้ง": "Confirm password again", "ลงทะเบียนด้วยอีเมล": "Sign Up with Email", "เข้าใช้งานด่วนโดยไม่ต้องลงทะเบียน": "Quick access without registration", "ใช้งานด่วน": "Guest", "เข้าสู่ระบบด้วย Google": "Sign in with Google", "ข้อมูลผู้จัดทำเว็บไซต์": "Website Creators", "ผู้จัดทำ": "Creators", "อย่างน้อย 8 ตัวอักษร": "At least 8 characters", "มีตัวอักษรภาษาอังกฤษ (A-Z, a-z)": "Contains English letter (A-Z, a-z)", "มีตัวเลข (0-9)": "Contains number (0-9)", "รหัสผ่านตรงกัน": "Passwords match", "รหัสผ่านไม่ตรงกัน กรุณากรอกให้ตรงกัน": "Passwords do not match", "รูปแบบอีเมลถูกต้อง": "Valid email format", "รูปแบบอีเมลไม่ถูกต้อง (เช่น name@example.com)": "Invalid email format (e.g., name@example.com)", "หน้าหลัก": "Home", "หน้าหลักและคู่มือการใช้งาน": "Home & Visual Guide", "วิเคราะห์ X-ray": "X-Ray", "วิเคราะห์": "Analyze", "ประวัติ": "History", "เพื่อน": "Friends", "โปรไฟล์": "Profile", "แอดมิน": "Admin", "ตั้งค่า": "Settings", "การตั้งค่าทั่วไป": "General Settings", "ข้อมูลระบบ": "System Info", "ออกจากระบบ": "Log Out", "กำลังเชื่อมต่อ...": "Connecting...", "คลิกเพื่อตรวจสอบสถานะ FastAPI Backend": "Click to check FastAPI Backend status", "คลิกเพื่อปรับแต่งโปรไฟล์ส่วนตัว": "Click to edit your profile", "โหมดใช้งานด่วน (ไม่บันทึกข้อมูลบัญชี)": "Quick Guest Mode (no account saved)", "ผู้ใช้งานด่วน (Guest)": "Guest User", "พร้อมใช้งาน": "Online", "ออฟไลน์": "Offline", "วิเคราะห์ภาพ X-ray ด้วย AI • YOLO26": "AI X-Ray Analysis • YOLO26", "ยินดีต้อนรับสู่": "Welcome to", "แพลตฟอร์มเว็บแอปพลิเคชันสำหรับ": "A web platform for", "ตรวจจับรอยกระดูกหักจากภาพถ่ายรังสีเอกซเรย์": "detecting bone fractures from X-ray radiographs", "ด้วยโมเดลปัญญาประดิษฐ์": "powered by AI model", "ผสานหน้าจอ": "integrated with a", "ระดับมืออาชีพ ปรับแสง-คอนทราสต์ ครอปภาพ วัดระยะ-วัดมุม บันทึกประวัติเป็นซีรีส์ และแชร์ผลตรวจให้เพื่อนร่วมงานเปิดดูแบบอินเทอร์แอกทีฟได้ทันที": "console featuring window/level, cropping, ruler/angle measurements, series history, and interactive fullscreen case sharing.", "เริ่มวิเคราะห์ภาพ X-ray": "Start X-Ray Analysis", "ดูวิธีใช้งาน 4 ขั้นตอน": "4-Step Guide", "ประวัติของฉัน": "My History", "ตรวจจับรอยหักพร้อมระบุค่าความเชื่อมั่น": "Fracture detection with confidence scores", "W/L, BONE+, EDGE, ครอป & วัดมุม": "W/L, BONE+, EDGE, Crop & Measure", "บันทึกประวัติซีรีส์ & แชร์แชทเต็มจอ": "Series history & fullscreen chat sharing", "ภาพประกอบหน้าจอวิเคราะห์ภาพเอกซเรย์ Bone Detect AI": "Bone Detect AI radiography viewer preview", "คู่มือการใช้งานแบบมีภาพประกอบ": "Illustrated User Guide", "ใช้งานง่ายใน 4 ขั้นตอน": "Easy in 4 Steps", "ทำตามขั้นตอนด้านล่างเพื่อนำเข้าภาพ ปรับแต่งภาพ วิเคราะห์รอยหักด้วย AI และบันทึกหรือแชร์ผลตรวจ": "Follow the steps below to import, adjust, analyze with AI, and save or share your X-ray study", "ทดลองใช้งานเลย": "Try It Now", "นำเข้าภาพ X-ray และเลือกส่วนกระดูก": "Import X-Ray & Select Region", "เข้าไปที่แท็บ": "Open the", "แล้วคลิกปุ่ม": "tab, click", "นำเข้าภาพ X-Ray (DR/CR)": "Import X-Ray (DR/CR)", "หรือลากไฟล์ภาพมาวางได้ทีละหลายภาพเพื่อสร้างเป็นซีรีส์ จากนั้นกดเลือกบริเวณกระดูกส่วนขา (": "or drag multiple images to build a series, then select the lower limb region (", "ปรับแต่งภาพและเครื่องมือ QA": "Adjust Image & QA Tools", "กดปุ่ม": "Click", "เพื่อเปิดแถบปรับความสว่าง-คอนทราสต์ (หรือลากบนภาพโดยตรง), เลือกโหมดคมชัด": "to toggle brightness/contrast sliders (or drag directly on the radiograph), pick processing modes", ", ใช้เครื่องมือ": ", use", "ครอปภาพ": "Crop", "ตัดขอบเฉพาะบริเวณที่สนใจ, วัดระยะ-วัดมุม และคลิก": "to trim the region of interest, measure distances/angles, and click", "มุมขวาบนเพื่อสลับข้าง": "in the top-right to toggle side marker", "วิเคราะห์รอยกระดูกหักด้วย AI (YOLO26)": "Detect Fractures with AI (YOLO26)", "AI วิเคราะห์รอยหัก": "Analyze X-Ray", "ด้านบน รอตัวการ์ตูนโครงกระดูกเติมสีทองจนครบ 100% ระบบจะตีกรอบตำแหน่งที่พบพร้อมค่าความเชื่อมั่น (%) สามารถเลื่อนแถบ": "at the top. Watch the skeleton fill to 100%. Detected boxes and confidence scores appear—slide", "หรือกดปุ่ม": "or click", "เพื่อเปิด/ปิดกรอบได้ตลอดเวลา": "to toggle detection boxes anytime.", "บันทึกผลตรวจ แก้ไขย้อนหลัง และแชร์ให้เพื่อน": "Save, Re-Edit & Share Cases", "กดปุ่มสีเขียว": "Click the green", "บันทึกผลตรวจ": "Save Study", "เพื่อเก็บซีรีส์ภาพไว้ในแท็บ": "button to keep the series in", "(คลิก": "(click", "เปิดแก้ไขผลตรวจ": "Edit Case", "กลับมาปรับแก้ต่อได้) หรือกด": "to resume editing), or click", "ส่งให้เพื่อน": "Share", "เพื่อแชร์เคสทางแชทให้เพื่อนเปิดดูเต็มจอ ปรับแสง และเปิด/ปิดกรอบ AI ได้ทันที": "to send the case via chat for interactive fullscreen viewing.", "การควบคุมบนคอมพิวเตอร์": "Desktop Controls", "เมาส์และคีย์ลัดสำหรับหน้าจอ Radiography Viewer": "Mouse & keyboard shortcuts for the viewer", "ลากเมาส์บนภาพ (W/L)": "Drag on Image (W/L)", "แนวนอน = ปรับ Contrast (WW) • แนวตั้ง = ปรับ Brightness (WL)": "Horizontal = Contrast (WW) • Vertical = Brightness (WL)", "Scroll / คลิกขวาค้าง": "Scroll / Right-Drag", "หมุนลูกกลิ้งเพื่อซูมเข้า-ออก • คลิกขวาค้างปรับ W/L ได้ทุกโหมด": "Scroll wheel to zoom • Right-drag for W/L in any tool", "ปุ่ม Enter (โหมดครอป)": "Enter Key (Crop Mode)", "ยืนยันกรอบครอปภาพที่ลากเลือกไว้ทันที": "Confirm the selected crop region immediately", "ปุ่ม Esc": "Esc Key", "ออกจากโหมดเต็มจอ หรือยกเลิกโหมดครอปภาพ": "Exit fullscreen or cancel crop mode", "การใช้งานบนมือถือและไอแพด": "Mobile & iPad Gestures", "รองรับระบบสัมผัสเต็มรูปแบบทั้งแนวตั้งและแนวนอน": "Full touch support in portrait and landscape", "แตะ 1 นิ้วลาก": "1-Finger Drag", "ปรับแสง-คอนทราสต์ เลื่อนภาพ หรือวาดเส้นวัดระยะ/วัดมุม": "Adjust W/L, pan image, or draw ruler/angle lines", "จีบ 2 นิ้ว (Pinch & Pan)": "2-Finger Pinch & Pan", "ถ่าง-หุบ 2 นิ้วเพื่อซูมเข้า-ออก และเลื่อนตำแหน่งภาพได้ลื่นไหล": "Pinch to zoom and smoothly pan across the radiograph", "แถบควบคุมแบ่งหมวด": "Segmented Console Tabs", "สลับแท็บซีรีส์ภาพ ผล AI และเครื่องมือ QA ได้สะดวกในหน้าจอเดียว": "Switch cleanly between Series, AI results, and QA tools", "โหมดเต็มจอ (Fullscreen)": "Fullscreen Mode", "มีแถบเลือกซีรีส์ด้านบน และลิ้นชักเครื่องมือ QA แบบพับเปิด-ปิดได้": "Includes top series filmstrip and collapsible QA drawer", "เมนูหลักภายในระบบ": "Quick Access", "นำเข้าภาพเอกซเรย์ ปรับแต่ง QA และตรวจจับรอยหักด้วย YOLO26": "Import radiographs, tune QA settings, and run YOLO26", "ประวัติผลตรวจ": "Exam History", "ดูภาพผลวิเคราะห์ล่าสุดที่บันทึกไว้ เปิดแก้ไขย้อนหลัง หรือแชร์ต่อได้": "Review saved studies, re-open for editing, or share", "เพื่อนและแชท": "Friends & Chat", "ค้นหาเพื่อนด้วย Account ID ส่งข้อความปรึกษาและแชร์ผลตรวจเต็มจอ": "Find colleagues by ID, chat, and share fullscreen scans", "โปรไฟล์และการตั้งค่า": "Profile & Settings", "เลือกอวตาร์ แก้ไขข้อมูลส่วนตัว ปรับขนาดอักษร และเปลี่ยนภาษา": "Pick an avatar, edit profile, font size, and language", "ข้อควรทราบทางการแพทย์:": "Medical Disclaimer:", "ระบบ": "The", "พัฒนาขึ้นเพื่อเป็นเครื่องมือช่วยคัดกรองและสนับสนุนการตรวจสอบภาพรังสีเอกซเรย์เบื้องต้นเท่านั้น ผลการตรวจจับจาก AI ไม่สามารถใช้ทดแทนการวินิจฉัยทางการแพทย์โดยรังสีแพทย์หรือแพทย์ผู้เชี่ยวชาญได้": "system is designed for screening assistance and research/education only. AI detections do not replace clinical diagnosis by a licensed radiologist or physician.", "ประวัติผลตรวจ X-ray ของฉัน": "My X-Ray History", "รายการภาพเอกซเรย์และผลการตรวจจับที่บันทึกไว้ในบัญชีของคุณ": "Saved X-ray studies and AI detection results in your account", "รีเฟรชประวัติ": "Refresh History", "ยังไม่มีประวัติการวิเคราะห์ในเซสชันนี้": "No history saved in this session yet", "ในโหมดใช้งานด่วน ระบบจะไม่บันทึกข้อมูลผู้ใช้งานลงฐานข้อมูล (ประวัติที่กด “บันทึกผลตรวจ” จะแสดงชั่วคราวจนกว่าจะออกจากระบบหรือปิดหน้าต่างนี้)": "Guest mode never stores data on the server. Saved studies remain temporarily in this browser session until you log out or close this tab.", "ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray": "No X-ray analysis history yet", "นำเข้าและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” แล้วกดปุ่ม “บันทึกผลตรวจ” เพื่อบันทึกเป็นซีรีส์ลงประวัติ": "Import and analyze radiographs in the X-Ray tab, then click “Save Study” to store the series here.", "เพื่อน แชท และการแชร์ผลการตรวจ": "Friends, Chat & Shared Scans", "ค้นหาเพื่อนด้วย Account ID หรือชื่อผู้ใช้ ส่งข้อความปรึกษาเคส และแชร์ผลวิเคราะห์ X-ray ร่วมกัน": "Find colleagues by Account ID or username, chat, and share X-ray AI results", "Account ID ของคุณ": "Your Account ID", "รหัสบัญชีของคุณ": "Your Account ID", "คลิกเพื่อคัดลอก Account ID สำหรับให้เพื่อนค้นหา": "Click to copy your Account ID to share with friends", "คัดลอก": "Copy", "คำขอ": "Requests", "ค้นหา": "Search", "ค้นหา ID (BD-...) หรือชื่อผู้ใช้": "Search ID (BD-...) or username", "พิมพ์ Account ID หรือชื่อผู้ใช้เพื่อค้นหาเพื่อน": "Enter Account ID or username to find friends", "คำขอเป็นเพื่อนที่ได้รับ": "Incoming Requests", "คำขอที่คุณส่งไป": "Sent Requests", "กำลังโหลดรายชื่อเพื่อน...": "Loading friends list...", "กลับไปรายชื่อเพื่อน": "Back to friends", "รีเฟรชข้อความ": "Refresh messages", "เลือกเพื่อนเพื่อเริ่มสนทนาและแชร์ผลตรวจ": "Select a friend to start chatting and share scans", "คุณสามารถส่งข้อความปรึกษาเคสและแนบผลการตรวจภาพ X-ray พร้อมกรอบตำแหน่ง AI ให้เพื่อนในรายชื่อได้ทันที": "Send messages and attach X-ray studies with interactive AI boxes directly to colleagues.", "แนบผลการตรวจ X-ray": "Attach X-ray study", "แนบผลตรวจ": "Attach Scan", "พิมพ์ข้อความถึงเพื่อน...": "Type a message...", "ส่ง": "Send", "นำไฟล์แนบออก": "Remove attachment", "ลบเพื่อน": "Remove friend", "ปรับแต่งโปรไฟล์และข้อมูลส่วนตัว": "Profile & Personal Info", "อัปโหลดรูปโปรไฟล์ เลือกอวตาร์การ์ตูน แก้ไขข้อมูลส่วนตัว เพศ ข้อมูลติดต่อ และรหัสผ่านของคุณ": "Upload a photo, choose an avatar, and update your personal details and password", "เปลี่ยนรูปโปรไฟล์": "Change photo", "อัปโหลดรูปจากเครื่อง": "Upload Photo", "ลบรูปโปรไฟล์": "Remove Photo", "เลือกอวตาร์การ์ตูน": "Choose Avatar", "12 แบบ": "12 Styles", "เปลี่ยนรหัสผ่าน": "Change Password", "รหัสผ่านปัจจุบัน": "Current Password", "กรอกรหัสผ่านปัจจุบัน": "Enter current password", "รหัสผ่านใหม่": "New Password", "ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)": "New password (min. 8 characters)", "ยืนยันรหัสผ่านใหม่": "Confirm New Password", "กรอกรหัสผ่านใหม่อีกครั้ง": "Re-enter new password", "อัปเดตรหัสผ่าน": "Update Password", "ข้อมูลส่วนตัว (Personal Information)": "Personal Information", "กรอกข้อมูลที่ต้องการแสดงบนโปรไฟล์ของคุณ (สามารถเว้นว่างช่องที่ไม่ต้องการได้)": "Fill in the details shown on your profile (optional fields may be left blank)", "ชื่อ–นามสกุล": "Full Name", "เช่น นพ. สมชาย ใจดี": "e.g., Dr. John Smith", "เพศ (Gender)": "Gender", "-- เลือกเพศ --": "-- Select Gender --", "ชาย (Male)": "Male", "หญิง (Female)": "Female", "อื่นๆ (Other)": "Other", "ไม่ระบุ (Prefer not to say)": "Prefer not to say", "วันเดือนปีเกิด": "Date of Birth", "วว/ดด/ปปปป": "DD/MM/YYYY", "เบอร์โทรศัพท์": "Phone Number", "เช่น 081-234-5678": "e.g., +66 81-234-5678", "อีเมล (Email)": "Email", "เช่น doctor@hospital.org": "e.g., doctor@hospital.org", "ตำแหน่ง / อาชีพ": "Position / Role", "เช่น รังสีแพทย์, แพทย์ออร์โธปิดิกส์, นักวิจัย": "e.g., Radiologist, Orthopedic Surgeon, Researcher", "โรงพยาบาล / หน่วยงาน / สถาบัน": "Hospital / Organization", "เช่น โรงพยาบาลศูนย์..., คณะแพทยศาสตร์...": "e.g., City Hospital, Faculty of Medicine", "ข้อมูลเพิ่มเติม / หมายเหตุส่วนตัว": "Bio / Notes", "แนะนำตัว ความเชี่ยวชาญ หรือบันทึกเพิ่มเติม...": "Short bio, specialty, or notes...", "บันทึกข้อมูลโปรไฟล์": "Save Profile", "แดชบอร์ดผู้ดูแลระบบ (System Dashboard)": "Admin System Dashboard", "ควบคุมการตั้งค่าระบบ กำหนดระดับสิทธิ์ผู้ใช้งาน ตรวจสอบสถานะออนไลน์แบบเรียลไทม์ และดูภาพ X-ray พร้อมผลวิเคราะห์": "Manage system settings, user roles, live online presence, and inspect scan histories", "อัปเดตข้อมูลล่าสุด": "Refresh Data", "ผู้ใช้งานทั้งหมด": "Total Users", "ใช้งานอยู่ 0 บัญชี": "0 active accounts", "ภาพที่วิเคราะห์ทั้งหมด": "Total Scans", "บันทึกจากผู้ใช้งานในระบบ": "Saved across all accounts", "เคสที่พบรอยกระดูกหัก": "Fracture Cases", "ตรวจพบอย่างน้อย 1 ตำแหน่ง": "Detected at least 1 finding", "สถานะโมเดล YOLO": "YOLO Model Status", "ตั้งค่าและควบคุมระบบ (System Controls)": "System Controls", "เฉพาะแอดมินสูงสุดเท่านั้นที่แก้ไขการตั้งค่าระบบได้": "Only Super Admins can modify system settings", "ค่าเริ่มต้น Confidence Threshold": "Default Confidence Threshold", "ใช้เป็นเกณฑ์มาตรฐานของระบบเมื่อเรียก `/predict`": "System default threshold for `/predict`", "เปิดให้ผู้ใช้สมัครสมาชิกใหม่": "Allow New Registrations", "ควบคุมแท็บ Register หน้าเข้าสู่ระบบ": "Controls the Sign Up tab on the login screen", "บันทึกการตั้งค่าระบบ": "Save Settings", "บัญชีผู้ใช้งานและประวัติ:": "User Accounts & History:", "กำหนดระดับสิทธิ์ 3 ระดับ (แอดมินสูงสุด / ผู้ช่วยแอดมิน / ผู้ใช้งาน) และติดตามสถานะ Online/Offline แบบเรียลไทม์": "3 role tiers (Super Admin / Assistant Admin / User) with real-time presence", "ค้นหาชื่อผู้ใช้งาน...": "Search username...", "ผู้ใช้งาน (Username)": "Username", "สิทธิ์ / สถานะ": "Role / Status", "จำนวนภาพ / พบหัก": "Scans / Fractures", "วันที่สร้าง": "Created", "การจัดการ": "Actions", "ดูภาพและผล": "Inspect", "ระงับ": "Suspend", "เปิดใช้": "Enable", "ถูกระงับ": "Suspended", "ผู้ใช้งาน": "User", "ผู้ช่วยแอดมิน": "Assistant Admin", "แอดมินสูงสุด": "Super Admin", "สิทธิ์ระดับสูงกว่า": "Higher Role", "เฉพาะแอดมินสูงสุด": "Super Admin Only", "ลบผู้ใช้งาน": "Delete user", "การตั้งค่าทั่วไปของระบบ": "General Settings", "ปรับแต่งขนาดตัวอักษร ภาษา การแสดงผลภาพ X-ray และการแจ้งเตือนตามสไตล์การใช้งานของคุณ": "Customize font size, language, X-ray viewer defaults, and notifications", "คืนค่าเริ่มต้นทั้งหมด": "Reset All to Default", "ขนาดตัวอักษร (Font Size)": "Font Size", "ปรับขนาดข้อความทั้งเว็บไซต์ให้อ่านง่ายตามความถนัด": "Adjust text size across the entire site", "เล็ก": "Small", "ปกติ": "Normal", "ใหญ่": "Large", "ใหญ่มาก": "Extra Large", "ตัวอย่างการแสดงผลข้อความ": "Text Preview", "Bone Detect AI — ตรวจพบรอยกระดูกหักบริเวณปลายแขน (Forearm Fracture) ความมั่นใจ 88.5%": "Bone Detect AI — Forearm Fracture detected with 88.5% confidence", "ภาษาของระบบ (Language)": "Interface Language", "สลับภาษาของเมนู หัวข้อ และปุ่มคำสั่งได้ทันทีโดยไม่ต้องรีโหลดหน้า": "Switch menus, headings, and controls instantly without reloading", "การตั้งค่าทั้งหมดจะถูกบันทึกอัตโนมัติในเบราว์เซอร์ของคุณทันทีที่ปรับเปลี่ยน": "All preferences save automatically in your browser", "Thai (ค่าเริ่มต้น)": "Thai (Default)", "การตั้งค่าหน้าวิเคราะห์ภาพ X-ray": "X-Ray Viewer Defaults", "กำหนดค่าเริ่มต้นสำหรับหน้าจออ่านภาพรังสีวิทยา": "Configure default options for the radiography viewer", "ค่าความมั่นใจเริ่มต้นส่วนตัว (Confidence)": "Personal Default Confidence", "ปรับเกณฑ์เริ่มต้นของตัวกรองกรอบตำแหน่ง AI ในหน้าวิเคราะห์ภาพ": "Initial threshold for AI bounding boxes in the viewer", "แสดงกรอบตำแหน่ง AI อัตโนมัติ": "Auto-Show AI Boxes", "เปิดการตีกรอบตำแหน่งกระดูกหักทันทีหลังวิเคราะห์เสร็จ": "Display fracture boxes immediately after analysis", "แสดงแถบข้อมูล HUD บนภาพ X-ray": "Show DICOM HUD Overlay", "แสดงความละเอียดภาพ สถานะฟิลเตอร์ และสัญลักษณ์ R บนมุมภาพ": "Show resolution, filter status, and R/L marker on the radiograph", "การแจ้งเตือน คู่มือ และการเข้าถึง": "Notifications, Guide & Accessibility", "จัดการป๊อปอัปแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน": "Manage welcome guide pop-ups, toast alerts, and motion", "แสดงคู่มือการใช้งานหลังเข้าสู่ระบบ": "Show User Guide After Login", "เปิดหน้าต่างแนะนำขั้นตอนการใช้งานทุกครั้งที่ล็อกอิน": "Open the quick-start guide modal upon sign-in", "เปิดดูคู่มือการใช้งานตอนนี้": "Open User Guide Now", "เปิดการแจ้งเตือนแบบป๊อปอัป (Toast)": "Enable Toast Notifications", "แสดงข้อความสถานะมุมขวาล่างเมื่อบันทึกหรือวิเคราะห์สำเร็จ": "Show status pop-ups in the bottom-right corner", "ลดแอนิเมชันและเอฟเฟกต์เคลื่อนไหว": "Reduce Motion & Animations", "ลดการเคลื่อนไหวและเอฟเฟกต์แอนิเมชันเพื่อความสบายตาหรือประหยัดแบตเตอรี่": "Minimize animations for eye comfort or battery saving", "เข้าสู่ระบบด้วยอีเมล": "Sign In with Email", "ใช้อีเมลที่ผูกกับบัญชี Bone Detect AI หรือสมัครบัญชีใหม่ด้วยอีเมล": "Use an existing email account or create a new one", "สมัครด้วยอีเมล": "Sign Up", "อีเมลของคุณ (เช่น name@example.com)": "Your email (e.g., name@example.com)", "อีเมลสำหรับสมัคร (เช่น name@example.com)": "Email to register (e.g., name@example.com)", "ชื่อ-นามสกุล (ไม่บังคับ)": "Full name (optional)", "สมัครและเข้าใช้งานด้วยอีเมล": "Sign Up & Continue", "รีเซ็ตรหัสผ่านด้วย OTP": "Reset Password via OTP", "กรอกอีเมลที่ลงทะเบียนไว้เพื่อรับรหัส OTP 6 หลัก": "Enter your registered email to receive a 6-digit OTP", "1. อีเมล": "1. Email", "2. ยืนยัน OTP": "2. Verify OTP", "3. รหัสใหม่": "3. New Password", "อีเมลที่ใช้ลงทะเบียน (name@example.com)": "Registered email (name@example.com)", "ส่งรหัส OTP ทางอีเมล": "Send OTP Email", "ระบบส่งรหัส OTP 6 หลักไปยัง": "A 6-digit OTP has been sent to", "รหัสมีอายุ 10 นาที • กรุณาตรวจสอบกล่องจดหมายหรือ Spam": "Valid for 10 minutes • Check Inbox or Spam folder", "ยืนยันรหัส OTP": "Verify OTP", "← เปลี่ยนอีเมล": "← Change email", "ส่งรหัสใหม่อีกครั้ง": "Resend OTP", "บันทึกรหัสผ่านใหม่": "Save New Password", "คณะผู้จัดทำเว็บไซต์": "Project Team", "โครงงาน Bone Detect AI — ระบบช่วยวิเคราะห์รอยกระดูกหักจากภาพ X-ray": "Bone Detect AI — X-Ray Bone Fracture Detection Project", "อาจารย์ที่ปรึกษา": "Project Advisor", "อ./ผศ./รศ. ดร. ชื่อ–นามสกุล อาจารย์ที่ปรึกษา": "Dr. / Prof. Advisor Name", "คณะ / มหาวิทยาลัย • ความเชี่ยวชาญหรือข้อมูลติดต่อ (ระบุเพิ่มเติมภายหลัง)": "Faculty / University • Specialty or contact", "คณะผู้จัดทำ (นิสิต 3 คน)": "Developers (3 Students)", "นิสิตคนที่ 1": "Student 1", "นิสิตคนที่ 2": "Student 2", "นิสิตคนที่ 3": "Student 3", "ชื่อ-นามสกุล / ชื่อที่แสดง": "Full Name", "รหัสนิสิต: 6XXXXXXX": "Student ID: 6XXXXXXX", "หน้าที่ / บทบาทในโครงงาน": "Project Role / Responsibility", "Bone Detect AI • จัดทำเพื่อการศึกษาและการวิจัยทางการแพทย์": "Bone Detect AI • Built for Medical Education & Research", "เลือกผลการตรวจ X-ray ที่ต้องการแชร์": "Select X-Ray Study to Share", "เลือกจากประวัติการวิเคราะห์ภาพในบัญชีของคุณ": "Choose from your saved analysis history", "แชร์ผลการตรวจให้เพื่อน": "Share Study with Friend", "เลือกเพื่อนที่ต้องการแชร์ให้": "Choose recipient", "ข้อความเพิ่มเติม (ไม่บังคับ)": "Message (optional)", "เช่น ช่วยดูตำแหน่งรอยหักเคสนี้ให้หน่อยครับ...": "e.g., Please review this possible fracture...", "แชร์ให้เพื่อน": "Share", "ปิดหน้าต่าง": "Close", "ปิดหน้าต่างดูภาพเต็มจอ (Esc)": "Close fullscreen viewer (Esc)", "ผลตรวจ X-ray แบบเต็มจอ": "Fullscreen X-Ray Review", "ประวัติภาพ X-ray และผลวิเคราะห์": "User Scan History", "วิธีการใช้งาน Bone Detect AI": "How to Use Bone Detect AI", "ปิดคู่มือ": "Close Guide", "ไม่ต้องแสดงหน้าต่างนี้อีกในเครื่องนี้": "Don't show again on this device", "เข้าใจแล้ว เริ่มใช้งานเลย": "Got It, Start Now", "เกี่ยวกับ Bone Detect AI": "About Bone Detect AI", "เข้าใจแล้ว": "Got It", "ล้าง": "Clear", "วันนี้": "Today", "แชร์": "Share", "ลบรายการนี้": "Delete", "ออกจากระบบเรียบร้อยแล้ว": "Logged out successfully", "เข้าสู่ระบบด้วยบัญชี Google": "Sign in with Google", "เข้าใช้งานด่วน (โหมดทดลองโดยไม่ลงทะเบียน) เรียบร้อยแล้ว": "Entered Quick Guest Mode", "ลบประวัติชั่วคราวเรียบร้อยแล้ว": "Temporary history item deleted", "ลบประวัติผลตรวจเรียบร้อยแล้ว": "History record deleted", "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว": "Password updated successfully", "บันทึกข้อมูลโปรไฟล์เรียบร้อยแล้ว": "Profile saved successfully", "คัดลอก Account ID เรียบร้อยแล้ว": "Account ID copied", "ข้อจำกัดความรับผิดชอบทางการแพทย์:": "Medical Disclaimer:", "ผลลัพธ์จากระบบ AI ใช้เพื่อช่วยคัดกรองและสนับสนุนการวิจัยเบื้องต้นเท่านั้น ไม่สามารถใช้แทนการวินิจฉัยของแพทย์ผู้เชี่ยวชาญได้": "AI results are for screening assistance and research only and do not replace professional medical diagnosis.", "ระบบนี้พัฒนาขึ้นเพื่อเป็นเครื่องมือสนับสนุนการตัดสินใจและใช้เพื่อการศึกษา/วิจัยเท่านั้น ผลลัพธ์จาก AI ไม่สามารถใช้ทดแทนการวินิจฉัยโดยแพทย์ผู้เชี่ยวชาญได้": "This system is intended solely for decision-support, education, and research. It does not replace diagnosis by a licensed physician.", "เปิดคู่มือการใช้งาน": "Open User Guide", "กลับหน้าหลัก": "Back to Home", "เต็มจอ": "Fullscreen", "ไม่พบตำแหน่งรอยกระดูกหักที่ค่าความเชื่อมั่น": "No fracture findings at confidence", "ภาพผลวิเคราะห์ล่าสุด (QA / Bounding Box)": "Latest Analysis Image (QA / Bounding Box)", "(App Password 16 หลักของ Gmail) ในไฟล์": "(16-digit Gmail App Password) in", "(เริ่มต้น 30%) เพื่อกรองกรอบแบบเรียลไทม์": "(default 30%) to filter boxes in real time", ") ที่รันโมเดล YOLO เพื่อตรวจจับตำแหน่งรอยกระดูกหักจากภาพ X-ray": ") running YOLO to detect bone fractures from X-ray images", ") มาวางในกล่องนำเข้าด้านซ้าย ภาพจะแสดงตัวอย่างบน Viewer ทันที": ") into the import box on the left to preview immediately.", ", ซูม/ลากเลื่อนภาพ และบันทึกภาพผลลัพธ์": ", zoom/pan, and save the rendered image.", "1. นำเข้าภาพเอกซเรย์ (X-Ray Input)": "1. Import X-Ray Image", "10% (ไวต่อรอยร้าวเล็ก)": "10% (Sensitive)", "2. ตั้งค่าเกณฑ์การตรวจจับ (AI Parameters)": "2. AI Detection Parameters", "95% (แม่นยำสูง)": "95% (Strict)", "กรุณาอัปโหลดหรือลากไฟล์ภาพ X-ray ทางด้านซ้ายเพื่อแสดงตัวอย่างและเริ่มวิเคราะห์ด้วย AI": "Upload or drag an X-ray image on the left to preview and run AI analysis.", "กลับสี": "Invert", "กลับสี (Invert)": "Invert", "กำลังวิเคราะห์ภาพ X-ray ด้วยโมเดล YOLO...": "Analyzing X-ray with YOLO...", "กำลังส่งภาพไปยัง http://localhost:8000/predict ...": "Sending image to backend API...", "ขยายภาพ": "Zoom In", "ขอบกระดูก": "Edge", "ข้อเสนอแนะเบื้องต้น:": "Quick tip:", "คมชัด": "Sharp", "คมชัด (Sharpness)": "Sharpness", "คมชัดสมดุล": "Balanced", "คมชัดสูง (200%)": "High Sharpness (200%)", "คลิกหรือลากไฟล์ภาพ X-ray (": "Click or drag X-ray files (", "คลิกเพื่ออัปโหลด หรือลากไฟล์ภาพเอกซเรย์มาวาง": "Click to upload or drag & drop an X-ray image", "ความละเอียดเส้นขอบกระดูก (Edge Sensitivity)": "Edge Sensitivity", "ความสว่าง": "Brightness", "ความสว่าง (Brightness)": "Brightness", "คอนทราสต์": "Contrast", "คอนทราสต์ (Contrast)": "Contrast", "คืนค่า 100%": "Reset 100%", "คืนค่าเดิม": "Reset", "คุณสามารถสลับไปที่แท็บ": "You can switch to the", "ค่าความเชื่อมั่นขั้นต่ำ (Confidence Threshold)": "Confidence Threshold", "ค้นหาและเพิ่มเพื่อนใหม่": "Find & Add Friends", "จัดการผู้ใช้งาน ระดับสิทธิ์ และสถานะการใช้งาน": "Manage accounts, roles, and active status", "ดาวน์โหลดภาพผลลัพธ์พร้อมกรอบ": "Download Image with Boxes", "ดูผลสรุปและประวัติย้อนหลัง": "View summary and past history", "ตรวจสอบรายการตำแหน่งที่พบ ค่าความมั่นใจ (%) และพิกัดกรอบด้านล่าง โดยทุกการวิเคราะห์จะถูกบันทึกไว้ในแท็บ": "Review findings, confidence scores, and coordinates below. Every saved study appears in", "ตั้งค่า OAuth บนเซิร์ฟเวอร์": "Server OAuth Setup", "ตำแหน่ง / อาจารย์ประจำภาควิชา": "Department / Advisor Role", "นำเข้าภาพเอกซเรย์": "Import X-Ray", "นุ่มนวล (20%)": "Soft (20%)", "บันทึกภาพ": "Save Image", "ปรับค่า Confidence Threshold:": "Adjust Confidence Threshold:", "ปรับแถบเลื่อนเพื่อกรองกรอบตรวจจับ (Bounding Box) แบบเรียลไทม์ ค่าเริ่มต้น": "Slide to filter bounding boxes in real time. Default", "ปรับแสงและความคมชัดภาพ (Brightness & Contrast)": "Brightness & Contrast", "พร้อมแถบปรับ": "with sliders", "พื้นที่แสดงภาพเอกซเรย์ (X-Ray Viewer)": "X-Ray Viewer Stage", "มาตรฐาน (100%)": "Standard (100%)", "ยังไม่มีข้อมูลการตรวจจับ": "No detection data yet", "ยังไม่มีภาพเอกซเรย์ที่เลือก": "No radiograph selected", "ยังไม่ได้อัปโหลดภาพ": "No image uploaded", "ยังไม่ได้เลือกภาพ": "No image selected", "ยินดีต้อนรับเข้าสู่ระบบ": "Welcome", "ย่อภาพ": "Zoom Out", "รหัส OTP หลักที่ 1": "OTP digit 1", "รหัส OTP หลักที่ 2": "OTP digit 2", "รหัส OTP หลักที่ 3": "OTP digit 3", "รหัส OTP หลักที่ 4": "OTP digit 4", "รหัส OTP หลักที่ 5": "OTP digit 5", "รหัส OTP หลักที่ 6": "OTP digit 6", "รอการนำเข้าภาพเอกซเรย์ (Waiting for X-Ray Image)": "Waiting for X-Ray Image", "รอการอัปโหลดภาพ X-ray เพื่อเริ่มวิเคราะห์": "Waiting for an X-ray image upload", "รองรับไฟล์": "Supported formats", "ระดับความคมชัด (Sharpness)": "Sharpness", "รายการตำแหน่งที่ตรวจพบ": "Detected Findings", "รีเซ็ต": "Reset", "รีเซ็ตมุมมอง": "Reset View", "ลดความสว่าง 10%": "Decrease brightness 10%", "ลดคอนทราสต์ 10%": "Decrease contrast 10%", "ลักษณะที่ตรวจพบ (Findings):": "Findings:", "วิเคราะห์ด้วย AI และปรับเกณฑ์": "AI Analysis & Threshold", "วิเคราะห์ภาพ X-ray": "Analyze X-Ray", "วิธีเปิดใช้งานส่ง OTP ผ่าน Gmail จริง:": "How to enable OTP email delivery:", "สิทธิ์ผู้ดูแลระบบ (Admin Dashboard)": "Admin Dashboard Access", "หรือ Render Environment Variables": "or Render Environment Variables", "อัตโนมัติ": "Auto", "อัปโหลดภาพ X-ray และกดปุ่ม “วิเคราะห์ภาพ X-ray” เพื่อดูผลลัพธ์": "Upload an X-ray image and click “Analyze X-Ray” to view results.", "อัปโหลดไฟล์ภาพ X-ray ทางด้านซ้ายเพื่อแสดงตัวอย่างและตรวจจับรอยกระดูกหัก": "Upload an X-ray image on the left to preview and detect fractures.", "อัปโหลดไฟล์ภาพด้านซ้ายแล้วกดปุ่ม “วิเคราะห์ภาพ X-ray”": "Upload an image on the left, then click “Analyze X-Ray”.", "เกณฑ์ปัจจุบัน": "Current Threshold", "เข้าสู่ระบบหรือสมัครด้วยอีเมลแทนตอนนี้": "Sign in or sign up with email instead", "เครื่องมือช่วยอ่านภาพรังสีวิทยา (Radiographic Tools)": "Radiographic Tools", "เครื่องมือปรับภาพรังสี:": "Radiographic Adjustments:", "เครื่องมืออ่านภาพรังสีวิทยา": "Radiographic Tools", "เฉพาะขอบหลัก": "Major Edges Only", "เชื่อมต่อโดยตรงกับ FastAPI Backend (": "Connected directly to FastAPI Backend (", "เปิดภาพผลการวิเคราะห์แบบเต็มจอ": "Open fullscreen analysis viewer", "เพื่อควบคุมค่า Confidence เริ่มต้น, เปิด/ปิดการสมัครสมาชิก, ดูรหัสผ่านของผู้ใช้งาน และเปิดดูภาพ X-ray พร้อมผลวิเคราะห์ของแต่ละคนได้": "to control default confidence, toggle registrations, and inspect users' scan histories.", "เพื่อให้โมเดล YOLO ตรวจจับรอยกระดูกหัก และเลื่อนแถบ": "for YOLO fracture detection, then adjust", "เลือกเพื่อนที่ต้องการส่งผลตรวจ": "Choose a friend to send this study", "เลื่อนแถบความเชื่อมั่น (10%–95%) เพื่อกรองกรอบ Bounding Box บนภาพได้ทันที": "Slide confidence (10%–95%) to filter bounding boxes instantly.", "เส้นขอบกระดูก": "Bone Edge", "เห็นรอยร้าวละเอียด": "Fine Crack Detail", "แชร์ผลการตรวจนี้ให้เพื่อน": "Share this study with a friend", "แนบผลการตรวจ X-ray เพื่อแชร์ให้เพื่อน": "Attach an X-ray study to share", "และ": "and", "แสดงกรอบ (Boxes)": "Show Boxes", "แหล่งที่มาของภาพ:": "Image source:", "ใช้กลับสีภาพ (Invert), เพิ่มความคมชัด และซูม/ลากเลื่อนภาพบน Viewer เพื่อตรวจสอบรายละเอียด": "Use Invert, Sharpness, and Zoom/Pan on the viewer to inspect details.", "ใช้ปุ่ม": "Use the", "“ประวัติของฉัน”": "“My History”", "“วิเคราะห์ภาพ X-ray”": "“Analyze X-Ray”", "“แดชบอร์ดแอดมิน”": "“Admin Dashboard”", "ภาพประกอบขั้นตอนที่ 1 การนำเข้าภาพ X-ray และเลือกส่วนกระดูก": "Step 1 illustration: Import X-ray and choose bone region", "ภาพประกอบขั้นตอนที่ 2 เครื่องมือปรับแต่งภาพ ครอปภาพ วัดระยะ และ R/L": "Step 2 illustration: Image adjustments, crop, measure, and R/L marker", "ภาพประกอบขั้นตอนที่ 3 การวิเคราะห์รอยหักด้วย AI YOLO26 และโครงกระดูกโหลด": "Step 3 illustration: YOLO26 fracture detection and skeleton progress", "ภาพประกอบขั้นตอนที่ 4 บันทึกผลตรวจ แก้ไขประวัติย้อนหลัง และส่งแชทให้เพื่อน": "Step 4 illustration: Save study, edit history, and share via chat", "เพิ่มความคมชัด (Sharpness)": "Increase Sharpness", "เพิ่มความสว่าง 10%": "Increase brightness 10%", "เพิ่มคอนทราสต์ 10%": "Increase contrast 10%", "ภาษาไทย": "Thai", "ผลการวิเคราะห์แต่ละครั้งจะถูกบันทึกไว้ในบัญชีของคุณอัตโนมัติ": "Each saved study is stored in your account automatically", "ยืนยันรหัสผ่านใหม่อีกครั้ง": "Confirm new password again", "สรุปผลการวิเคราะห์ (AI Summary)": "AI Summary", "+ นำเข้า X-ray": "+ Import X-ray", "AI วิเคราะห์": "AI Analyze", "กำลังวิเคราะห์ด้วย YOLO26": "Analyzing with YOLO26", "คลิกรายการเพื่อเน้นกรอบบนภาพ": "Click item to highlight box", "นำเข้าภาพ X-Ray": "Import X-Ray", "ประวัติผลตรวจล่าสุด": "Latest Saved Study", "พบ 1 ตำแหน่ง": "1 finding", "พบตำแหน่ง 1 จุด": "1 finding", "รีเซ็ตรูปภาพ": "Reset Image", "รีเซ็ต QA": "Reset Image", "ลากวางได้หลายภาพเป็นซีรีส์": "Drag multiple images as a series", "วัดระยะ / มุม": "Ruler / Angle", "สูงสุด 89%": "Max 89%", "ส่งเพื่อน": "Share", "เปิดดูเต็มจอ • ปรับภาพต่อได้": "Fullscreen • Adjustable", "แชท & แชร์ให้เพื่อน": "Chat & Share", "FastAPI Backend พร้อมใช้งาน (คลิกเพื่อตรวจสอบอีกครั้ง)": "FastAPI Backend online (click to recheck)", "FastAPI Backend ออฟไลน์ (คลิกเพื่อตรวจสอบอีกครั้ง)": "FastAPI Backend offline (click to recheck)", "สถานะโมเดล AI": "AI Model Status", "สัดส่วนผลตรวจ AI": "AI Detection Breakdown", "เปรียบเทียบเคสพบหัก vs ปกติ": "Fracture vs. normal cases", "พบรอยหัก": "Fracture Rate", "พบหัก": "Fracture", "ไม่พบหัก": "Normal", "โครงสร้างผู้ใช้ & ออนไลน์": "Roles & Live Presence", "แบ่งตามระดับสิทธิ์และสถานะล่าสุด": "By permission tier and status", "ผู้ช่วย": "Co-Admin", "สมาชิก": "Member", "ออนไลน์": "Online", "อันดับการใช้งานสูงสุด": "Top Contributors", "จำนวนภาพ X-ray ที่บันทึกต่อบัญชี": "Saved X-ray studies per account", "ยังไม่มีข้อมูลการวิเคราะห์": "No analysis data yet", "ธีมสีเว็บไซต์": "Website Theme", "เลือกชุดสีที่ชื่นชอบ ระบบจะปรับทั้งหน้าหลัก แดชบอร์ด และหน้าวิเคราะห์ภาพ X-ray ทันที": "Pick a color palette. Applied instantly across Home, Dashboard, and X-Ray Viewer.", "ครีมอุ่น • ดำ • ทอง (ค่าเริ่มต้น)": "Warm ivory • Obsidian • Gold (Default)", "โหมดมืด • เทาเข้ม • เขียวมะนาว": "Dark mode • Charcoal • Lime", "สลับธีมสี (Ivory & Gold / Charcoal & Lime)": "Switch Theme (Ivory & Gold / Charcoal & Lime)", "สลับธีมสี": "Switch Theme", "สลับเป็นธีม Ivory & Gold": "Switch to Ivory & Gold theme", "สลับเป็นธีม Charcoal & Lime": "Switch to Charcoal & Lime theme"};
+        const _I18N_TH_EN = {"Bone Detect AI - ระบบตรวจจับและวิเคราะห์รอยกระดูกหักจากภาพเอกซเรย์": "Bone Detect AI — X-Ray Bone Fracture Detection", "กำลังโหลดข้อมูลหน้าเว็บ": "Loading web app data", "เข้าสู่ระบบ Bone Detect AI": "Sign in to Bone Detect AI", "วิเคราะห์และตรวจจับรอยกระดูกหักจากภาพ X-ray": "AI-powered X-ray bone fracture detection", "เข้าสู่ระบบ": "Sign In", "สมัครสมาชิก": "Sign Up", "อีเมล": "Email", "อีเมลของคุณ (Email) หรือบัญชีแอดมิน": "Email", "อีเมล (Email) หรือบัญชีแอดมิน": "Email", "รหัสผ่าน (Password)": "Password", "แสดง/ซ่อนรหัสผ่าน": "Show/Hide password", "ลืมรหัสผ่าน?": "Forgot password?", "อีเมลสำหรับลงทะเบียน (Email)": "Email address", "อีเมล (name@example.com)": "Email (name@example.com)", "ชื่อที่แสดง (ไม่บังคับ)": "Display name (optional)", "ชื่อที่แสดง / ชื่อ-นามสกุล (ไม่บังคับ)": "Display name / Full name (optional)", "ตั้งรหัสผ่าน (Password)": "Create password", "ตั้งรหัสผ่าน (อย่างน้อย 8 ตัวอักษร)": "Create password (min. 8 characters)", "ยืนยันรหัสผ่าน": "Confirm password", "ยืนยันรหัสผ่านอีกครั้ง": "Confirm password again", "ลงทะเบียนด้วยอีเมล": "Sign Up with Email", "เข้าใช้งานด่วนโดยไม่ต้องลงทะเบียน": "Quick access without registration", "ใช้งานด่วน": "Guest", "เข้าสู่ระบบด้วย Google": "Sign in with Google", "ข้อมูลผู้จัดทำเว็บไซต์": "Website Creators", "ผู้จัดทำ": "Creators", "อย่างน้อย 8 ตัวอักษร": "At least 8 characters", "มีตัวอักษรภาษาอังกฤษ (A-Z, a-z)": "Contains English letter (A-Z, a-z)", "มีตัวเลข (0-9)": "Contains number (0-9)", "รหัสผ่านตรงกัน": "Passwords match", "รหัสผ่านไม่ตรงกัน กรุณากรอกให้ตรงกัน": "Passwords do not match", "รูปแบบอีเมลถูกต้อง": "Valid email format", "รูปแบบอีเมลไม่ถูกต้อง (เช่น name@example.com)": "Invalid email format (e.g., name@example.com)", "หน้าหลัก": "Home", "หน้าหลักและคู่มือการใช้งาน": "Home & Visual Guide", "วิเคราะห์ X-ray": "X-Ray", "วิเคราะห์": "Analyze", "ประวัติ": "History", "เพื่อน": "Friends", "โปรไฟล์": "Profile", "แอดมิน": "Admin", "ตั้งค่า": "Settings", "การตั้งค่าทั่วไป": "General Settings", "ข้อมูลระบบ": "System Info", "ออกจากระบบ": "Log Out", "กำลังเชื่อมต่อ...": "Connecting...", "คลิกเพื่อตรวจสอบสถานะ FastAPI Backend": "Click to check FastAPI Backend status", "คลิกเพื่อปรับแต่งโปรไฟล์ส่วนตัว": "Click to edit your profile", "โหมดใช้งานด่วน (ไม่บันทึกข้อมูลบัญชี)": "Quick Guest Mode (no account saved)", "ผู้ใช้งานด่วน (Guest)": "Guest User", "พร้อมใช้งาน": "Online", "ออฟไลน์": "Offline", "วิเคราะห์ภาพ X-ray ด้วย AI • YOLO26": "AI X-Ray Analysis • YOLO26", "ยินดีต้อนรับสู่": "Welcome to", "แพลตฟอร์มเว็บแอปพลิเคชันสำหรับ": "A web platform for", "ตรวจจับรอยกระดูกหักจากภาพถ่ายรังสีเอกซเรย์": "detecting bone fractures from X-ray radiographs", "ด้วยโมเดลปัญญาประดิษฐ์": "powered by AI model", "ผสานหน้าจอ": "integrated with a", "ระดับมืออาชีพ ปรับแสง-คอนทราสต์ ครอปภาพ วัดระยะ-วัดมุม บันทึกประวัติเป็นซีรีส์ และแชร์ผลตรวจให้เพื่อนร่วมงานเปิดดูแบบอินเทอร์แอกทีฟได้ทันที": "console featuring window/level, cropping, ruler/angle measurements, series history, and interactive fullscreen case sharing.", "เริ่มวิเคราะห์ภาพ X-ray": "Start X-Ray Analysis", "ดูวิธีใช้งาน 4 ขั้นตอน": "4-Step Guide", "ประวัติของฉัน": "My History", "ตรวจจับรอยหักพร้อมระบุค่าความเชื่อมั่น": "Fracture detection with confidence scores", "W/L, BONE+, EDGE, ครอป & วัดมุม": "W/L, BONE+, EDGE, Crop & Measure", "บันทึกประวัติซีรีส์ & แชร์แชทเต็มจอ": "Series history & fullscreen chat sharing", "ภาพประกอบหน้าจอวิเคราะห์ภาพเอกซเรย์ Bone Detect AI": "Bone Detect AI radiography viewer preview", "คู่มือการใช้งานแบบมีภาพประกอบ": "Illustrated User Guide", "ใช้งานง่ายใน 4 ขั้นตอน": "Easy in 4 Steps", "ทำตามขั้นตอนด้านล่างเพื่อนำเข้าภาพ ปรับแต่งภาพ วิเคราะห์รอยหักด้วย AI และบันทึกหรือแชร์ผลตรวจ": "Follow the steps below to import, adjust, analyze with AI, and save or share your X-ray study", "ทดลองใช้งานเลย": "Try It Now", "นำเข้าภาพ X-ray และเลือกส่วนกระดูก": "Import X-Ray & Select Region", "เข้าไปที่แท็บ": "Open the", "แล้วคลิกปุ่ม": "tab, click", "นำเข้าภาพ X-Ray (DR/CR)": "Import X-Ray (DR/CR)", "หรือลากไฟล์ภาพมาวางได้ทีละหลายภาพเพื่อสร้างเป็นซีรีส์ จากนั้นกดเลือกบริเวณกระดูกส่วนขา (": "or drag multiple images to build a series, then select the lower limb region (", "ปรับแต่งภาพและเครื่องมือ QA": "Adjust Image & QA Tools", "กดปุ่ม": "Click", "เพื่อเปิดแถบปรับความสว่าง-คอนทราสต์ (หรือลากบนภาพโดยตรง), เลือกโหมดคมชัด": "to toggle brightness/contrast sliders (or drag directly on the radiograph), pick processing modes", ", ใช้เครื่องมือ": ", use", "ครอปภาพ": "Crop", "ตัดขอบเฉพาะบริเวณที่สนใจ, วัดระยะ-วัดมุม และคลิก": "to trim the region of interest, measure distances/angles, and click", "มุมขวาบนเพื่อสลับข้าง": "in the top-right to toggle side marker", "วิเคราะห์รอยกระดูกหักด้วย AI (YOLO26)": "Detect Fractures with AI (YOLO26)", "AI วิเคราะห์รอยหัก": "Analyze X-Ray", "ด้านบน รอตัวการ์ตูนโครงกระดูกเติมสีทองจนครบ 100% ระบบจะตีกรอบตำแหน่งที่พบพร้อมค่าความเชื่อมั่น (%) สามารถเลื่อนแถบ": "at the top. Watch the skeleton fill to 100%. Detected boxes and confidence scores appear—slide", "หรือกดปุ่ม": "or click", "เพื่อเปิด/ปิดกรอบได้ตลอดเวลา": "to toggle detection boxes anytime.", "บันทึกผลตรวจ แก้ไขย้อนหลัง และแชร์ให้เพื่อน": "Save, Re-Edit & Share Cases", "กดปุ่มสีเขียว": "Click the green", "บันทึกผลตรวจ": "Save Study", "เพื่อเก็บซีรีส์ภาพไว้ในแท็บ": "button to keep the series in", "(คลิก": "(click", "เปิดแก้ไขผลตรวจ": "Edit Case", "กลับมาปรับแก้ต่อได้) หรือกด": "to resume editing), or click", "ส่งให้เพื่อน": "Share", "เพื่อแชร์เคสทางแชทให้เพื่อนเปิดดูเต็มจอ ปรับแสง และเปิด/ปิดกรอบ AI ได้ทันที": "to send the case via chat for interactive fullscreen viewing.", "การควบคุมบนคอมพิวเตอร์": "Desktop Controls", "เมาส์และคีย์ลัดสำหรับหน้าจอ Radiography Viewer": "Mouse & keyboard shortcuts for the viewer", "ลากเมาส์บนภาพ (W/L)": "Drag on Image (W/L)", "แนวนอน = ปรับ Contrast (WW) • แนวตั้ง = ปรับ Brightness (WL)": "Horizontal = Contrast (WW) • Vertical = Brightness (WL)", "Scroll / คลิกขวาค้าง": "Scroll / Right-Drag", "หมุนลูกกลิ้งเพื่อซูมเข้า-ออก • คลิกขวาค้างปรับ W/L ได้ทุกโหมด": "Scroll wheel to zoom • Right-drag for W/L in any tool", "ปุ่ม Enter (โหมดครอป)": "Enter Key (Crop Mode)", "ยืนยันกรอบครอปภาพที่ลากเลือกไว้ทันที": "Confirm the selected crop region immediately", "ปุ่ม Esc": "Esc Key", "ออกจากโหมดเต็มจอ หรือยกเลิกโหมดครอปภาพ": "Exit fullscreen or cancel crop mode", "การใช้งานบนมือถือและไอแพด": "Mobile & iPad Gestures", "รองรับระบบสัมผัสเต็มรูปแบบทั้งแนวตั้งและแนวนอน": "Full touch support in portrait and landscape", "แตะ 1 นิ้วลาก": "1-Finger Drag", "ปรับแสง-คอนทราสต์ เลื่อนภาพ หรือวาดเส้นวัดระยะ/วัดมุม": "Adjust W/L, pan image, or draw ruler/angle lines", "จีบ 2 นิ้ว (Pinch & Pan)": "2-Finger Pinch & Pan", "ถ่าง-หุบ 2 นิ้วเพื่อซูมเข้า-ออก และเลื่อนตำแหน่งภาพได้ลื่นไหล": "Pinch to zoom and smoothly pan across the radiograph", "แถบควบคุมแบ่งหมวด": "Segmented Console Tabs", "สลับแท็บซีรีส์ภาพ ผล AI และเครื่องมือ QA ได้สะดวกในหน้าจอเดียว": "Switch cleanly between Series, AI results, and QA tools", "โหมดเต็มจอ (Fullscreen)": "Fullscreen Mode", "มีแถบเลือกซีรีส์ด้านบน และลิ้นชักเครื่องมือ QA แบบพับเปิด-ปิดได้": "Includes top series filmstrip and collapsible QA drawer", "เมนูหลักภายในระบบ": "Quick Access", "นำเข้าภาพเอกซเรย์ ปรับแต่ง QA และตรวจจับรอยหักด้วย YOLO26": "Import radiographs, tune QA settings, and run YOLO26", "ประวัติผลตรวจ": "Exam History", "ดูภาพผลวิเคราะห์ล่าสุดที่บันทึกไว้ เปิดแก้ไขย้อนหลัง หรือแชร์ต่อได้": "Review saved studies, re-open for editing, or share", "เพื่อนและแชท": "Friends & Chat", "ค้นหาเพื่อนด้วย Account ID ส่งข้อความปรึกษาและแชร์ผลตรวจเต็มจอ": "Find colleagues by ID, chat, and share fullscreen scans", "โปรไฟล์และการตั้งค่า": "Profile & Settings", "เลือกอวตาร์ แก้ไขข้อมูลส่วนตัว ปรับขนาดอักษร และเปลี่ยนภาษา": "Pick an avatar, edit profile, font size, and language", "ข้อควรทราบทางการแพทย์:": "Medical Disclaimer:", "ระบบ": "The", "พัฒนาขึ้นเพื่อเป็นเครื่องมือช่วยคัดกรองและสนับสนุนการตรวจสอบภาพรังสีเอกซเรย์เบื้องต้นเท่านั้น ผลการตรวจจับจาก AI ไม่สามารถใช้ทดแทนการวินิจฉัยทางการแพทย์โดยรังสีแพทย์หรือแพทย์ผู้เชี่ยวชาญได้": "system is designed for screening assistance and research/education only. AI detections do not replace clinical diagnosis by a licensed radiologist or physician.", "ประวัติผลตรวจ X-ray ของฉัน": "My X-Ray History", "รายการภาพเอกซเรย์และผลการตรวจจับที่บันทึกไว้ในบัญชีของคุณ": "Saved X-ray studies and AI detection results in your account", "รีเฟรชประวัติ": "Refresh History", "ยังไม่มีประวัติการวิเคราะห์ในเซสชันนี้": "No history saved in this session yet", "ในโหมดใช้งานด่วน ระบบจะไม่บันทึกข้อมูลผู้ใช้งานลงฐานข้อมูล (ประวัติที่กด “บันทึกผลตรวจ” จะแสดงชั่วคราวจนกว่าจะออกจากระบบหรือปิดหน้าต่างนี้)": "Guest mode never stores data on the server. Saved studies remain temporarily in this browser session until you log out or close this tab.", "ยังไม่มีประวัติการวิเคราะห์ภาพ X-ray": "No X-ray analysis history yet", "นำเข้าและวิเคราะห์ภาพในแท็บ “วิเคราะห์ X-ray” แล้วกดปุ่ม “บันทึกผลตรวจ” เพื่อบันทึกเป็นซีรีส์ลงประวัติ": "Import and analyze radiographs in the X-Ray tab, then click “Save Study” to store the series here.", "เพื่อน แชท และการแชร์ผลการตรวจ": "Friends, Chat & Shared Scans", "ค้นหาเพื่อนด้วย Account ID หรือชื่อผู้ใช้ ส่งข้อความปรึกษาเคส และแชร์ผลวิเคราะห์ X-ray ร่วมกัน": "Find colleagues by Account ID or username, chat, and share X-ray AI results", "Account ID ของคุณ": "Your Account ID", "รหัสบัญชีของคุณ": "Your Account ID", "คลิกเพื่อคัดลอก Account ID สำหรับให้เพื่อนค้นหา": "Click to copy your Account ID to share with friends", "คัดลอก": "Copy", "คำขอ": "Requests", "ค้นหา": "Search", "ค้นหา ID (BD-...) หรือชื่อผู้ใช้": "Search ID (BD-...) or username", "พิมพ์ Account ID หรือชื่อผู้ใช้เพื่อค้นหาเพื่อน": "Enter Account ID or username to find friends", "คำขอเป็นเพื่อนที่ได้รับ": "Incoming Requests", "คำขอที่คุณส่งไป": "Sent Requests", "กำลังโหลดรายชื่อเพื่อน...": "Loading friends list...", "กลับไปรายชื่อเพื่อน": "Back to friends", "รีเฟรชข้อความ": "Refresh messages", "เลือกเพื่อนเพื่อเริ่มสนทนาและแชร์ผลตรวจ": "Select a friend to start chatting and share scans", "คุณสามารถส่งข้อความปรึกษาเคสและแนบผลการตรวจภาพ X-ray พร้อมกรอบตำแหน่ง AI ให้เพื่อนในรายชื่อได้ทันที": "Send messages and attach X-ray studies with interactive AI boxes directly to colleagues.", "แนบผลการตรวจ X-ray": "Attach X-ray study", "แนบผลตรวจ": "Attach Scan", "พิมพ์ข้อความถึงเพื่อน...": "Type a message...", "ส่ง": "Send", "นำไฟล์แนบออก": "Remove attachment", "ลบเพื่อน": "Remove friend", "ปรับแต่งโปรไฟล์และข้อมูลส่วนตัว": "Profile & Personal Info", "อัปโหลดรูปโปรไฟล์ เลือกอวตาร์การ์ตูน แก้ไขข้อมูลส่วนตัว เพศ ข้อมูลติดต่อ และรหัสผ่านของคุณ": "Upload a photo, choose an avatar, and update your personal details and password", "เปลี่ยนรูปโปรไฟล์": "Change photo", "อัปโหลดรูปจากเครื่อง": "Upload Photo", "ลบรูปโปรไฟล์": "Remove Photo", "เลือกอวตาร์การ์ตูน": "Choose Avatar", "12 แบบ": "12 Styles", "เปลี่ยนรหัสผ่าน": "Change Password", "รหัสผ่านปัจจุบัน": "Current Password", "กรอกรหัสผ่านปัจจุบัน": "Enter current password", "รหัสผ่านใหม่": "New Password", "ตั้งรหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)": "New password (min. 8 characters)", "ยืนยันรหัสผ่านใหม่": "Confirm New Password", "กรอกรหัสผ่านใหม่อีกครั้ง": "Re-enter new password", "อัปเดตรหัสผ่าน": "Update Password", "ข้อมูลส่วนตัว (Personal Information)": "Personal Information", "กรอกข้อมูลที่ต้องการแสดงบนโปรไฟล์ของคุณ (สามารถเว้นว่างช่องที่ไม่ต้องการได้)": "Fill in the details shown on your profile (optional fields may be left blank)", "ชื่อ–นามสกุล": "Full Name", "เช่น นพ. สมชาย ใจดี": "e.g., Dr. John Smith", "เพศ (Gender)": "Gender", "-- เลือกเพศ --": "-- Select Gender --", "ชาย (Male)": "Male", "หญิง (Female)": "Female", "อื่นๆ (Other)": "Other", "ไม่ระบุ (Prefer not to say)": "Prefer not to say", "วันเดือนปีเกิด": "Date of Birth", "วว/ดด/ปปปป": "DD/MM/YYYY", "เบอร์โทรศัพท์": "Phone Number", "เช่น 081-234-5678": "e.g., +66 81-234-5678", "อีเมล (Email)": "Email", "เช่น doctor@hospital.org": "e.g., doctor@hospital.org", "ตำแหน่ง / อาชีพ": "Position / Role", "เช่น รังสีแพทย์, แพทย์ออร์โธปิดิกส์, นักวิจัย": "e.g., Radiologist, Orthopedic Surgeon, Researcher", "โรงพยาบาล / หน่วยงาน / สถาบัน": "Hospital / Organization", "เช่น โรงพยาบาลศูนย์..., คณะแพทยศาสตร์...": "e.g., City Hospital, Faculty of Medicine", "ข้อมูลเพิ่มเติม / หมายเหตุส่วนตัว": "Bio / Notes", "แนะนำตัว ความเชี่ยวชาญ หรือบันทึกเพิ่มเติม...": "Short bio, specialty, or notes...", "บันทึกข้อมูลโปรไฟล์": "Save Profile", "แดชบอร์ดผู้ดูแลระบบ (System Dashboard)": "Admin System Dashboard", "ควบคุมการตั้งค่าระบบ กำหนดระดับสิทธิ์ผู้ใช้งาน ตรวจสอบสถานะออนไลน์แบบเรียลไทม์ และดูภาพ X-ray พร้อมผลวิเคราะห์": "Manage system settings, user roles, live online presence, and inspect scan histories", "อัปเดตข้อมูลล่าสุด": "Refresh Data", "ผู้ใช้งานทั้งหมด": "Total Users", "ใช้งานอยู่ 0 บัญชี": "0 active accounts", "ภาพที่วิเคราะห์ทั้งหมด": "Total Scans", "บันทึกจากผู้ใช้งานในระบบ": "Saved across all accounts", "เคสที่พบรอยกระดูกหัก": "Fracture Cases", "ตรวจพบอย่างน้อย 1 ตำแหน่ง": "Detected at least 1 finding", "สถานะโมเดล YOLO": "YOLO Model Status", "ตั้งค่าและควบคุมระบบ (System Controls)": "System Controls", "เฉพาะแอดมินสูงสุดเท่านั้นที่แก้ไขการตั้งค่าระบบได้": "Only Super Admins can modify system settings", "ค่าเริ่มต้น Confidence Threshold": "Default Confidence Threshold", "ใช้เป็นเกณฑ์มาตรฐานของระบบเมื่อเรียก `/predict`": "System default threshold for `/predict`", "เปิดให้ผู้ใช้สมัครสมาชิกใหม่": "Allow New Registrations", "ควบคุมแท็บ Register หน้าเข้าสู่ระบบ": "Controls the Sign Up tab on the login screen", "บันทึกการตั้งค่าระบบ": "Save Settings", "บัญชีผู้ใช้งานและประวัติ:": "User Accounts & History:", "กำหนดระดับสิทธิ์ 3 ระดับ (แอดมินสูงสุด / ผู้ช่วยแอดมิน / ผู้ใช้งาน) และติดตามสถานะ Online/Offline แบบเรียลไทม์": "3 role tiers (Super Admin / Assistant Admin / User) with real-time presence", "ค้นหาชื่อผู้ใช้งาน...": "Search username...", "ผู้ใช้งาน (Username)": "Username", "สิทธิ์ / สถานะ": "Role / Status", "จำนวนภาพ / พบหัก": "Scans / Fractures", "วันที่สร้าง": "Created", "การจัดการ": "Actions", "ดูภาพและผล": "Inspect", "ระงับ": "Suspend", "เปิดใช้": "Enable", "ถูกระงับ": "Suspended", "ผู้ใช้งาน": "User", "ผู้ช่วยแอดมิน": "Assistant Admin", "แอดมินสูงสุด": "Super Admin", "สิทธิ์ระดับสูงกว่า": "Higher Role", "เฉพาะแอดมินสูงสุด": "Super Admin Only", "ลบผู้ใช้งาน": "Delete user", "การตั้งค่าทั่วไปของระบบ": "General Settings", "ปรับแต่งขนาดตัวอักษร ภาษา การแสดงผลภาพ X-ray และการแจ้งเตือนตามสไตล์การใช้งานของคุณ": "Customize font size, language, X-ray viewer defaults, and notifications", "คืนค่าเริ่มต้นทั้งหมด": "Reset All to Default", "ขนาดตัวอักษร (Font Size)": "Font Size", "ปรับขนาดข้อความทั้งเว็บไซต์ให้อ่านง่ายตามความถนัด": "Adjust text size across the entire site", "เล็ก": "Small", "ปกติ": "Normal", "ใหญ่": "Large", "ใหญ่มาก": "Extra Large", "ตัวอย่างการแสดงผลข้อความ": "Text Preview", "Bone Detect AI — ตรวจพบรอยกระดูกหักบริเวณปลายแขน (Forearm Fracture) ความมั่นใจ 88.5%": "Bone Detect AI — Forearm Fracture detected with 88.5% confidence", "ภาษาของระบบ (Language)": "Interface Language", "สลับภาษาของเมนู หัวข้อ และปุ่มคำสั่งได้ทันทีโดยไม่ต้องรีโหลดหน้า": "Switch menus, headings, and controls instantly without reloading", "การตั้งค่าทั้งหมดจะถูกบันทึกอัตโนมัติในเบราว์เซอร์ของคุณทันทีที่ปรับเปลี่ยน": "All preferences save automatically in your browser", "Thai (ค่าเริ่มต้น)": "Thai (Default)", "การตั้งค่าหน้าวิเคราะห์ภาพ X-ray": "X-Ray Viewer Defaults", "กำหนดค่าเริ่มต้นสำหรับหน้าจออ่านภาพรังสีวิทยา": "Configure default options for the radiography viewer", "ค่าความมั่นใจเริ่มต้นส่วนตัว (Confidence)": "Personal Default Confidence", "ปรับเกณฑ์เริ่มต้นของตัวกรองกรอบตำแหน่ง AI ในหน้าวิเคราะห์ภาพ": "Initial threshold for AI bounding boxes in the viewer", "แสดงกรอบตำแหน่ง AI อัตโนมัติ": "Auto-Show AI Boxes", "เปิดการตีกรอบตำแหน่งกระดูกหักทันทีหลังวิเคราะห์เสร็จ": "Display fracture boxes immediately after analysis", "แสดงแถบข้อมูล HUD บนภาพ X-ray": "Show DICOM HUD Overlay", "แสดงความละเอียดภาพ สถานะฟิลเตอร์ และสัญลักษณ์ R บนมุมภาพ": "Show resolution, filter status, and R/L marker on the radiograph", "การแจ้งเตือน คู่มือ และการเข้าถึง": "Notifications, Guide & Accessibility", "จัดการป๊อปอัปแนะนำการใช้งาน การแจ้งเตือน และแอนิเมชัน": "Manage welcome guide pop-ups, toast alerts, and motion", "แสดงคู่มือการใช้งานหลังเข้าสู่ระบบ": "Show User Guide After Login", "เปิดหน้าต่างแนะนำขั้นตอนการใช้งานทุกครั้งที่ล็อกอิน": "Open the quick-start guide modal upon sign-in", "เปิดดูคู่มือการใช้งานตอนนี้": "Open User Guide Now", "เปิดการแจ้งเตือนแบบป๊อปอัป (Toast)": "Enable Toast Notifications", "แสดงข้อความสถานะมุมขวาล่างเมื่อบันทึกหรือวิเคราะห์สำเร็จ": "Show status pop-ups in the bottom-right corner", "ลดแอนิเมชันและเอฟเฟกต์เคลื่อนไหว": "Reduce Motion & Animations", "ลดการเคลื่อนไหวและเอฟเฟกต์แอนิเมชันเพื่อความสบายตาหรือประหยัดแบตเตอรี่": "Minimize animations for eye comfort or battery saving", "เข้าสู่ระบบด้วยอีเมล": "Sign In with Email", "ใช้อีเมลที่ผูกกับบัญชี Bone Detect AI หรือสมัครบัญชีใหม่ด้วยอีเมล": "Use an existing email account or create a new one", "สมัครด้วยอีเมล": "Sign Up", "อีเมลของคุณ (เช่น name@example.com)": "Your email (e.g., name@example.com)", "อีเมลสำหรับสมัคร (เช่น name@example.com)": "Email to register (e.g., name@example.com)", "ชื่อ-นามสกุล (ไม่บังคับ)": "Full name (optional)", "สมัครและเข้าใช้งานด้วยอีเมล": "Sign Up & Continue", "รีเซ็ตรหัสผ่านด้วย OTP": "Reset Password via OTP", "กรอกอีเมลที่ลงทะเบียนไว้เพื่อรับรหัส OTP 6 หลัก": "Enter your registered email to receive a 6-digit OTP", "1. อีเมล": "1. Email", "2. ยืนยัน OTP": "2. Verify OTP", "3. รหัสใหม่": "3. New Password", "อีเมลที่ใช้ลงทะเบียน (name@example.com)": "Registered email (name@example.com)", "ส่งรหัส OTP ทางอีเมล": "Send OTP Email", "ระบบส่งรหัส OTP 6 หลักไปยัง": "A 6-digit OTP has been sent to", "รหัสมีอายุ 10 นาที • กรุณาตรวจสอบกล่องจดหมายหรือ Spam": "Valid for 10 minutes • Check Inbox or Spam folder", "ยืนยันรหัส OTP": "Verify OTP", "← เปลี่ยนอีเมล": "← Change email", "ส่งรหัสใหม่อีกครั้ง": "Resend OTP", "บันทึกรหัสผ่านใหม่": "Save New Password", "คณะผู้จัดทำเว็บไซต์": "Project Team", "โครงงาน Bone Detect AI — ระบบช่วยวิเคราะห์รอยกระดูกหักจากภาพ X-ray": "Bone Detect AI — X-Ray Bone Fracture Detection Project", "อาจารย์ที่ปรึกษา": "Project Advisor", "อ./ผศ./รศ. ดร. ชื่อ–นามสกุล อาจารย์ที่ปรึกษา": "Dr. / Prof. Advisor Name", "คณะ / มหาวิทยาลัย • ความเชี่ยวชาญหรือข้อมูลติดต่อ (ระบุเพิ่มเติมภายหลัง)": "Faculty / University • Specialty or contact", "คณะผู้จัดทำ (นิสิต 3 คน)": "Developers (3 Students)", "นิสิตคนที่ 1": "Student 1", "นิสิตคนที่ 2": "Student 2", "นิสิตคนที่ 3": "Student 3", "ชื่อ-นามสกุล / ชื่อที่แสดง": "Full Name", "รหัสนิสิต: 6XXXXXXX": "Student ID: 6XXXXXXX", "หน้าที่ / บทบาทในโครงงาน": "Project Role / Responsibility", "Bone Detect AI • จัดทำเพื่อการศึกษาและการวิจัยทางการแพทย์": "Bone Detect AI • Built for Medical Education & Research", "เลือกผลการตรวจ X-ray ที่ต้องการแชร์": "Select X-Ray Study to Share", "เลือกจากประวัติการวิเคราะห์ภาพในบัญชีของคุณ": "Choose from your saved analysis history", "แชร์ผลการตรวจให้เพื่อน": "Share Study with Friend", "เลือกเพื่อนที่ต้องการแชร์ให้": "Choose recipient", "ข้อความเพิ่มเติม (ไม่บังคับ)": "Message (optional)", "เช่น ช่วยดูตำแหน่งรอยหักเคสนี้ให้หน่อยครับ...": "e.g., Please review this possible fracture...", "แชร์ให้เพื่อน": "Share", "ปิดหน้าต่าง": "Close", "ปิดหน้าต่างดูภาพเต็มจอ (Esc)": "Close fullscreen viewer (Esc)", "ผลตรวจ X-ray แบบเต็มจอ": "Fullscreen X-Ray Review", "ประวัติภาพ X-ray และผลวิเคราะห์": "User Scan History", "วิธีการใช้งาน Bone Detect AI": "How to Use Bone Detect AI", "ปิดคู่มือ": "Close Guide", "ไม่ต้องแสดงหน้าต่างนี้อีกในเครื่องนี้": "Don't show again on this device", "เข้าใจแล้ว เริ่มใช้งานเลย": "Got It, Start Now", "เกี่ยวกับ Bone Detect AI": "About Bone Detect AI", "เข้าใจแล้ว": "Got It", "ล้าง": "Clear", "วันนี้": "Today", "แชร์": "Share", "ลบรายการนี้": "Delete", "ออกจากระบบเรียบร้อยแล้ว": "Logged out successfully", "เข้าสู่ระบบด้วยบัญชี Google": "Sign in with Google", "เข้าใช้งานด่วน (โหมดทดลองโดยไม่ลงทะเบียน) เรียบร้อยแล้ว": "Entered Quick Guest Mode", "ลบประวัติชั่วคราวเรียบร้อยแล้ว": "Temporary history item deleted", "ลบประวัติผลตรวจเรียบร้อยแล้ว": "History record deleted", "เปลี่ยนรหัสผ่านเรียบร้อยแล้ว": "Password updated successfully", "บันทึกข้อมูลโปรไฟล์เรียบร้อยแล้ว": "Profile saved successfully", "คัดลอก Account ID เรียบร้อยแล้ว": "Account ID copied", "ข้อจำกัดความรับผิดชอบทางการแพทย์:": "Medical Disclaimer:", "ผลลัพธ์จากระบบ AI ใช้เพื่อช่วยคัดกรองและสนับสนุนการวิจัยเบื้องต้นเท่านั้น ไม่สามารถใช้แทนการวินิจฉัยของแพทย์ผู้เชี่ยวชาญได้": "AI results are for screening assistance and research only and do not replace professional medical diagnosis.", "ระบบนี้พัฒนาขึ้นเพื่อเป็นเครื่องมือสนับสนุนการตัดสินใจและใช้เพื่อการศึกษา/วิจัยเท่านั้น ผลลัพธ์จาก AI ไม่สามารถใช้ทดแทนการวินิจฉัยโดยแพทย์ผู้เชี่ยวชาญได้": "This system is intended solely for decision-support, education, and research. It does not replace diagnosis by a licensed physician.", "เปิดคู่มือการใช้งาน": "Open User Guide", "กลับหน้าหลัก": "Back to Home", "เต็มจอ": "Fullscreen", "ไม่พบตำแหน่งรอยกระดูกหักที่ค่าความเชื่อมั่น": "No fracture findings at confidence", "ภาพผลวิเคราะห์ล่าสุด (QA / Bounding Box)": "Latest Analysis Image (QA / Bounding Box)", "(App Password 16 หลักของ Gmail) ในไฟล์": "(16-digit Gmail App Password) in", "(เริ่มต้น 30%) เพื่อกรองกรอบแบบเรียลไทม์": "(default 30%) to filter boxes in real time", ") ที่รันโมเดล YOLO เพื่อตรวจจับตำแหน่งรอยกระดูกหักจากภาพ X-ray": ") running YOLO to detect bone fractures from X-ray images", ") มาวางในกล่องนำเข้าด้านซ้าย ภาพจะแสดงตัวอย่างบน Viewer ทันที": ") into the import box on the left to preview immediately.", ", ซูม/ลากเลื่อนภาพ และบันทึกภาพผลลัพธ์": ", zoom/pan, and save the rendered image.", "1. นำเข้าภาพเอกซเรย์ (X-Ray Input)": "1. Import X-Ray Image", "10% (ไวต่อรอยร้าวเล็ก)": "10% (Sensitive)", "2. ตั้งค่าเกณฑ์การตรวจจับ (AI Parameters)": "2. AI Detection Parameters", "95% (แม่นยำสูง)": "95% (Strict)", "กรุณาอัปโหลดหรือลากไฟล์ภาพ X-ray ทางด้านซ้ายเพื่อแสดงตัวอย่างและเริ่มวิเคราะห์ด้วย AI": "Upload or drag an X-ray image on the left to preview and run AI analysis.", "กลับสี": "Invert", "กลับสี (Invert)": "Invert", "กำลังวิเคราะห์ภาพ X-ray ด้วยโมเดล YOLO...": "Analyzing X-ray with YOLO...", "กำลังส่งภาพไปยัง http://localhost:8000/predict ...": "Sending image to backend API...", "ขยายภาพ": "Zoom In", "ขอบกระดูก": "Edge", "ข้อเสนอแนะเบื้องต้น:": "Quick tip:", "คมชัด": "Sharp", "คมชัด (Sharpness)": "Sharpness", "คมชัดสมดุล": "Balanced", "คมชัดสูง (200%)": "High Sharpness (200%)", "คลิกหรือลากไฟล์ภาพ X-ray (": "Click or drag X-ray files (", "คลิกเพื่ออัปโหลด หรือลากไฟล์ภาพเอกซเรย์มาวาง": "Click to upload or drag & drop an X-ray image", "ความละเอียดเส้นขอบกระดูก (Edge Sensitivity)": "Edge Sensitivity", "ความสว่าง": "Brightness", "ความสว่าง (Brightness)": "Brightness", "คอนทราสต์": "Contrast", "คอนทราสต์ (Contrast)": "Contrast", "คืนค่า 100%": "Reset 100%", "คืนค่าเดิม": "Reset", "คุณสามารถสลับไปที่แท็บ": "You can switch to the", "ค่าความเชื่อมั่นขั้นต่ำ (Confidence Threshold)": "Confidence Threshold", "ค้นหาและเพิ่มเพื่อนใหม่": "Find & Add Friends", "จัดการผู้ใช้งาน ระดับสิทธิ์ และสถานะการใช้งาน": "Manage accounts, roles, and active status", "ดาวน์โหลดภาพผลลัพธ์พร้อมกรอบ": "Download Image with Boxes", "ดูผลสรุปและประวัติย้อนหลัง": "View summary and past history", "ตรวจสอบรายการตำแหน่งที่พบ ค่าความมั่นใจ (%) และพิกัดกรอบด้านล่าง โดยทุกการวิเคราะห์จะถูกบันทึกไว้ในแท็บ": "Review findings, confidence scores, and coordinates below. Every saved study appears in", "ตั้งค่า OAuth บนเซิร์ฟเวอร์": "Server OAuth Setup", "ตำแหน่ง / อาจารย์ประจำภาควิชา": "Department / Advisor Role", "นำเข้าภาพเอกซเรย์": "Import X-Ray", "นุ่มนวล (20%)": "Soft (20%)", "บันทึกภาพ": "Save Image", "ปรับค่า Confidence Threshold:": "Adjust Confidence Threshold:", "ปรับแถบเลื่อนเพื่อกรองกรอบตรวจจับ (Bounding Box) แบบเรียลไทม์ ค่าเริ่มต้น": "Slide to filter bounding boxes in real time. Default", "ปรับแสงและความคมชัดภาพ (Brightness & Contrast)": "Brightness & Contrast", "พร้อมแถบปรับ": "with sliders", "พื้นที่แสดงภาพเอกซเรย์ (X-Ray Viewer)": "X-Ray Viewer Stage", "มาตรฐาน (100%)": "Standard (100%)", "ยังไม่มีข้อมูลการตรวจจับ": "No detection data yet", "ยังไม่มีภาพเอกซเรย์ที่เลือก": "No radiograph selected", "ยังไม่ได้อัปโหลดภาพ": "No image uploaded", "ยังไม่ได้เลือกภาพ": "No image selected", "ยินดีต้อนรับเข้าสู่ระบบ": "Welcome", "ย่อภาพ": "Zoom Out", "รหัส OTP หลักที่ 1": "OTP digit 1", "รหัส OTP หลักที่ 2": "OTP digit 2", "รหัส OTP หลักที่ 3": "OTP digit 3", "รหัส OTP หลักที่ 4": "OTP digit 4", "รหัส OTP หลักที่ 5": "OTP digit 5", "รหัส OTP หลักที่ 6": "OTP digit 6", "รอการนำเข้าภาพเอกซเรย์ (Waiting for X-Ray Image)": "Waiting for X-Ray Image", "รอการอัปโหลดภาพ X-ray เพื่อเริ่มวิเคราะห์": "Waiting for an X-ray image upload", "รองรับไฟล์": "Supported formats", "ระดับความคมชัด (Sharpness)": "Sharpness", "รายการตำแหน่งที่ตรวจพบ": "Detected Findings", "รีเซ็ต": "Reset", "รีเซ็ตมุมมอง": "Reset View", "ลดความสว่าง 10%": "Decrease brightness 10%", "ลดคอนทราสต์ 10%": "Decrease contrast 10%", "ลักษณะที่ตรวจพบ (Findings):": "Findings:", "วิเคราะห์ด้วย AI และปรับเกณฑ์": "AI Analysis & Threshold", "วิเคราะห์ภาพ X-ray": "Analyze X-Ray", "วิธีเปิดใช้งานส่ง OTP ผ่าน Gmail จริง:": "How to enable OTP email delivery:", "สิทธิ์ผู้ดูแลระบบ (Admin Dashboard)": "Admin Dashboard Access", "หรือ Render Environment Variables": "or Render Environment Variables", "อัตโนมัติ": "Auto", "อัปโหลดภาพ X-ray และกดปุ่ม “วิเคราะห์ภาพ X-ray” เพื่อดูผลลัพธ์": "Upload an X-ray image and click “Analyze X-Ray” to view results.", "อัปโหลดไฟล์ภาพ X-ray ทางด้านซ้ายเพื่อแสดงตัวอย่างและตรวจจับรอยกระดูกหัก": "Upload an X-ray image on the left to preview and detect fractures.", "อัปโหลดไฟล์ภาพด้านซ้ายแล้วกดปุ่ม “วิเคราะห์ภาพ X-ray”": "Upload an image on the left, then click “Analyze X-Ray”.", "เกณฑ์ปัจจุบัน": "Current Threshold", "เข้าสู่ระบบหรือสมัครด้วยอีเมลแทนตอนนี้": "Sign in or sign up with email instead", "เครื่องมือช่วยอ่านภาพรังสีวิทยา (Radiographic Tools)": "Radiographic Tools", "เครื่องมือปรับภาพรังสี:": "Radiographic Adjustments:", "เครื่องมืออ่านภาพรังสีวิทยา": "Radiographic Tools", "เฉพาะขอบหลัก": "Major Edges Only", "เชื่อมต่อโดยตรงกับ FastAPI Backend (": "Connected directly to FastAPI Backend (", "เปิดภาพผลการวิเคราะห์แบบเต็มจอ": "Open fullscreen analysis viewer", "เพื่อควบคุมค่า Confidence เริ่มต้น, เปิด/ปิดการสมัครสมาชิก, ดูรหัสผ่านของผู้ใช้งาน และเปิดดูภาพ X-ray พร้อมผลวิเคราะห์ของแต่ละคนได้": "to control default confidence, toggle registrations, and inspect users' scan histories.", "เพื่อให้โมเดล YOLO ตรวจจับรอยกระดูกหัก และเลื่อนแถบ": "for YOLO fracture detection, then adjust", "เลือกเพื่อนที่ต้องการส่งผลตรวจ": "Choose a friend to send this study", "เลื่อนแถบความเชื่อมั่น (10%–95%) เพื่อกรองกรอบ Bounding Box บนภาพได้ทันที": "Slide confidence (10%–95%) to filter bounding boxes instantly.", "เส้นขอบกระดูก": "Bone Edge", "เห็นรอยร้าวละเอียด": "Fine Crack Detail", "แชร์ผลการตรวจนี้ให้เพื่อน": "Share this study with a friend", "แนบผลการตรวจ X-ray เพื่อแชร์ให้เพื่อน": "Attach an X-ray study to share", "และ": "and", "แสดงกรอบ (Boxes)": "Show Boxes", "แหล่งที่มาของภาพ:": "Image source:", "ใช้กลับสีภาพ (Invert), เพิ่มความคมชัด และซูม/ลากเลื่อนภาพบน Viewer เพื่อตรวจสอบรายละเอียด": "Use Invert, Sharpness, and Zoom/Pan on the viewer to inspect details.", "ใช้ปุ่ม": "Use the", "“ประวัติของฉัน”": "“My History”", "“วิเคราะห์ภาพ X-ray”": "“Analyze X-Ray”", "“แดชบอร์ดแอดมิน”": "“Admin Dashboard”", "ภาพประกอบขั้นตอนที่ 1 การนำเข้าภาพ X-ray และเลือกส่วนกระดูก": "Step 1 illustration: Import X-ray and choose bone region", "ภาพประกอบขั้นตอนที่ 2 เครื่องมือปรับแต่งภาพ ครอปภาพ วัดระยะ และ R/L": "Step 2 illustration: Image adjustments, crop, measure, and R/L marker", "ภาพประกอบขั้นตอนที่ 3 การวิเคราะห์รอยหักด้วย AI YOLO26 และโครงกระดูกโหลด": "Step 3 illustration: YOLO26 fracture detection and skeleton progress", "ภาพประกอบขั้นตอนที่ 4 บันทึกผลตรวจ แก้ไขประวัติย้อนหลัง และส่งแชทให้เพื่อน": "Step 4 illustration: Save study, edit history, and share via chat", "เพิ่มความคมชัด (Sharpness)": "Increase Sharpness", "เพิ่มความสว่าง 10%": "Increase brightness 10%", "เพิ่มคอนทราสต์ 10%": "Increase contrast 10%", "ภาษาไทย": "Thai", "ผลการวิเคราะห์แต่ละครั้งจะถูกบันทึกไว้ในบัญชีของคุณอัตโนมัติ": "Each saved study is stored in your account automatically", "ยืนยันรหัสผ่านใหม่อีกครั้ง": "Confirm new password again", "สรุปผลการวิเคราะห์ (AI Summary)": "AI Summary", "+ นำเข้า X-ray": "+ Import X-ray", "AI วิเคราะห์": "AI Analyze", "กำลังวิเคราะห์ด้วย YOLO26": "Analyzing with YOLO26", "คลิกรายการเพื่อเน้นกรอบบนภาพ": "Click item to highlight box", "นำเข้าภาพ X-Ray": "Import X-Ray", "ประวัติผลตรวจล่าสุด": "Latest Saved Study", "พบ 1 ตำแหน่ง": "1 finding", "พบตำแหน่ง 1 จุด": "1 finding", "รีเซ็ตรูปภาพ": "Reset Image", "รีเซ็ต QA": "Reset Image", "ลากวางได้หลายภาพเป็นซีรีส์": "Drag multiple images as a series", "วัดระยะ / มุม": "Ruler / Angle", "สูงสุด 89%": "Max 89%", "ส่งเพื่อน": "Share", "เปิดดูเต็มจอ • ปรับภาพต่อได้": "Fullscreen • Adjustable", "แชท & แชร์ให้เพื่อน": "Chat & Share", "FastAPI Backend พร้อมใช้งาน (คลิกเพื่อตรวจสอบอีกครั้ง)": "FastAPI Backend online (click to recheck)", "FastAPI Backend ออฟไลน์ (คลิกเพื่อตรวจสอบอีกครั้ง)": "FastAPI Backend offline (click to recheck)", "สถานะโมเดล AI": "AI Model Status", "สัดส่วนผลตรวจ AI": "AI Detection Breakdown", "เปรียบเทียบเคสพบหัก vs ปกติ": "Fracture vs. normal cases", "พบรอยหัก": "Fracture Rate", "พบหัก": "Fracture", "ไม่พบหัก": "Normal", "โครงสร้างผู้ใช้ & ออนไลน์": "Roles & Live Presence", "แบ่งตามระดับสิทธิ์และสถานะล่าสุด": "By permission tier and status", "ผู้ช่วย": "Co-Admin", "สมาชิก": "Member", "ออนไลน์": "Online", "อันดับการใช้งานสูงสุด": "Top Contributors", "จำนวนภาพ X-ray ที่บันทึกต่อบัญชี": "Saved X-ray studies per account", "ยังไม่มีข้อมูลการวิเคราะห์": "No analysis data yet", "ธีมสีเว็บไซต์": "Website Theme", "เลือกชุดสีที่ชื่นชอบ ระบบจะปรับทั้งหน้าหลัก แดชบอร์ด และหน้าวิเคราะห์ภาพ X-ray ทันที": "Pick a color palette. Applied instantly across Home, Dashboard, and X-Ray Viewer.", "ครีมอุ่น • ดำ • ทอง (ค่าเริ่มต้น)": "Warm ivory • Obsidian • Gold (Default)", "โหมดมืด • เทาเข้ม • เขียวมะนาว": "Dark mode • Charcoal • Lime", "สลับธีมสี (Ivory & Gold / Charcoal & Lime)": "Switch Theme (Ivory & Gold / Charcoal & Lime)", "สลับธีมสี": "Switch Theme", "สลับเป็นธีม Ivory & Gold": "Switch to Ivory & Gold theme", "สลับเป็นธีม Charcoal & Lime": "Switch to Charcoal & Lime theme", "ธีมสว่าง (Ivory & Gold)": "Light (Ivory & Gold)", "ธีมมืด (Charcoal & Lime)": "Dark (Charcoal & Lime)", "สลับเป็นธีมสว่าง (Ivory & Gold)": "Switch to Light theme (Ivory & Gold)", "สลับเป็นธีมมืด (Charcoal & Lime)": "Switch to Dark theme (Charcoal & Lime)", "สลับภาษา (ไทย / English)": "Switch language (Thai / English)", "สลับภาษา": "Switch language", "สลับภาษาเป็น English": "Switch language to English"};
         const _I18N_TH_POLISH = {"Account ID ของคุณ": "รหัสบัญชีของคุณ", "Online": "ออนไลน์", "Offline": "ออฟไลน์", "USER": "ผู้ใช้งาน"};
         const _I18N_NODE_ORIG = new WeakMap();
         const _I18N_ATTR_ORIG = new WeakMap();
@@ -12453,6 +12819,11 @@
             setAppSetting('theme', nextTheme);
         }
 
+        function toggleQuickLanguage() {
+            const nextLang = appSettings.language === 'en' ? 'th' : 'en';
+            setAppSetting('language', nextLang);
+        }
+
         function applyAppSettings() {
             const root = document.documentElement;
             if (appSettings.theme === 'charcoal-lime') {
@@ -12502,14 +12873,23 @@
                 const check = btn.querySelector('.theme-active-check');
                 if (check) check.classList.toggle('hidden', !isActive);
             });
-            const quickThemeBtn = document.getElementById('headerThemeBtn');
-            if (quickThemeBtn) {
-                const isEn = appSettings.language === 'en';
-                const nextLabel = activeTheme === 'charcoal-lime'
-                    ? (isEn ? 'Switch to Ivory & Gold theme' : 'สลับเป็นธีม Ivory & Gold')
-                    : (isEn ? 'Switch to Charcoal & Lime theme' : 'สลับเป็นธีม Charcoal & Lime');
-                quickThemeBtn.setAttribute('title', nextLabel);
-                quickThemeBtn.setAttribute('aria-label', nextLabel);
+            const isEn = appSettings.language === 'en';
+            const nextThemeLabel = activeTheme === 'charcoal-lime'
+                ? (isEn ? 'Switch to Light theme (Ivory & Gold)' : 'สลับเป็นธีมสว่าง (Ivory & Gold)')
+                : (isEn ? 'Switch to Dark theme (Charcoal & Lime)' : 'สลับเป็นธีมมืด (Charcoal & Lime)');
+            ['headerThemeBtn', 'authThemeBtn'].forEach(id => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.setAttribute('title', nextThemeLabel);
+                btn.setAttribute('aria-label', nextThemeLabel);
+            });
+            const authLangLabel = document.getElementById('authLangLabel');
+            if (authLangLabel) authLangLabel.textContent = isEn ? 'EN' : 'TH';
+            const authLangBtn = document.getElementById('authLangBtn');
+            if (authLangBtn) {
+                const langTip = isEn ? 'Switch language to Thai' : 'สลับภาษาเป็น English';
+                authLangBtn.setAttribute('title', langTip);
+                authLangBtn.setAttribute('aria-label', langTip);
             }
 
             document.querySelectorAll('.font-choice-btn').forEach(btn => {
@@ -12566,9 +12946,11 @@
             } else if (key === 'fontSize') {
                 showToast(appSettings.language === 'en' ? 'Font size updated' : 'ปรับขนาดตัวอักษรเรียบร้อยแล้ว', 'info');
             } else if (key === 'theme') {
-                const label = value === 'charcoal-lime' ? 'Charcoal & Lime' : 'Ivory & Gold';
+                const label = value === 'charcoal-lime'
+                    ? (appSettings.language === 'en' ? 'Dark Mode (Charcoal & Lime)' : 'ธีมมืด (Charcoal & Lime)')
+                    : (appSettings.language === 'en' ? 'Light Mode (Ivory & Gold)' : 'ธีมสว่าง (Ivory & Gold)');
                 showToast(
-                    appSettings.language === 'en' ? `Switched theme to ${label}` : `เปลี่ยนธีมเป็น ${label} แล้ว`,
+                    appSettings.language === 'en' ? `Switched to ${label}` : `เปลี่ยนเป็น${label}แล้ว`,
                     'success',
                     true
                 );
