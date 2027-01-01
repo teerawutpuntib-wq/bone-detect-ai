@@ -1212,24 +1212,23 @@
             }
         }
 
-        /* ==================== THEME 2: CHARCOAL + LIME + SOFT GRAY (#1F2937 #A3E635 #F3F4F6) ==================== */
+        /* ==================== THEME 2: DARK CHARCOAL + LIME (#111827 #1F2937 #A3E635 #F3F4F6) ==================== */
         html[data-theme="charcoal-lime"] {
-            --crextio-bg: #F3F4F6;
+            color-scheme: dark;
+            --crextio-bg: #111827;
             --crextio-black: #1F2937;
             --crextio-charcoal: #374151;
             --crextio-gold: #A3E635;
-            --crextio-glow: #ECFCCB;
-            --crextio-card: #FFFFFF;
-            --crextio-border: #E5E7EB;
+            --crextio-glow: rgba(163, 230, 53, 0.18);
+            --crextio-card: #1F2937;
+            --crextio-border: #374151;
         }
         html[data-theme="charcoal-lime"],
         html[data-theme="charcoal-lime"] body,
         html[data-theme="charcoal-lime"] #fdrApp {
-            background-color: #F3F4F6 !important;
-            background-image:
-                radial-gradient(ellipse 65% 55% at 94% 12%, rgba(163, 230, 53, 0.16) 0%, rgba(236, 252, 203, 0.10) 40%, rgba(243, 244, 246, 0) 72%),
-                radial-gradient(ellipse 50% 45% at 88% 92%, rgba(31, 41, 55, 0.05) 0%, rgba(243, 244, 246, 0) 64%) !important;
-            color: #1F2937 !important;
+            background-color: #111827 !important;
+            background-image: none !important;
+            color: #F3F4F6 !important;
         }
         html[data-theme="charcoal-lime"] header,
         html[data-theme="charcoal-lime"] #leftStudyPanel,
@@ -1238,9 +1237,11 @@
         html[data-theme="charcoal-lime"] #toolHintPill,
         html[data-theme="charcoal-lime"] #mobileConsoleTabs,
         html[data-theme="charcoal-lime"] #fsMobileTopBar {
-            background-color: rgba(255, 255, 255, 0.92) !important;
-            border-color: #E5E7EB !important;
-            color: #1F2937 !important;
+            background-color: #1F2937 !important;
+            border-color: #374151 !important;
+            color: #F3F4F6 !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
         }
         html[data-theme="charcoal-lime"] #fdrApp.fdr-fullscreen #rightQaPanel,
         html[data-theme="charcoal-lime"] #fdrApp.fdr-fullscreen #fullscreenSeriesRail,
@@ -1249,31 +1250,59 @@
         html[data-theme="charcoal-lime"] #rightQaPanel .border-fuji-border,
         html[data-theme="charcoal-lime"] #fullscreenSeriesRail .border-fuji-border,
         html[data-theme="charcoal-lime"] header .border-fuji-border {
-            border-color: #E5E7EB !important;
+            border-color: #374151 !important;
         }
         html[data-theme="charcoal-lime"] #leftStudyPanel .bg-fuji-bg,
         html[data-theme="charcoal-lime"] #leftStudyPanel .bg-fuji-bg\/80,
         html[data-theme="charcoal-lime"] #rightQaPanel .bg-fuji-bg,
         html[data-theme="charcoal-lime"] #fullscreenSeriesRail .bg-fuji-bg,
         html[data-theme="charcoal-lime"] #fdrDropZone {
-            background-color: #F3F4F6 !important;
-            border-color: #E5E7EB !important;
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+            color: #E5E7EB !important;
         }
         html[data-theme="charcoal-lime"] #leftStudyPanel .bg-fuji-surface,
         html[data-theme="charcoal-lime"] #rightQaPanel .bg-fuji-surface,
         html[data-theme="charcoal-lime"] #fullscreenSeriesRail .bg-fuji-surface,
         html[data-theme="charcoal-lime"] header .bg-fuji-surface {
-            background-color: #ECFCCB !important;
-            border-color: #BEF264 !important;
+            background-color: rgba(163, 230, 53, 0.14) !important;
+            border-color: rgba(163, 230, 53, 0.42) !important;
+            color: #F3F4F6 !important;
         }
         html[data-theme="charcoal-lime"] #fdrDropZone:hover {
-            background-color: #ECFCCB !important;
-            border-color: #1F2937 !important;
+            background-color: rgba(163, 230, 53, 0.12) !important;
+            border-color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] header .text-white,
         html[data-theme="charcoal-lime"] #leftStudyPanel .text-white,
         html[data-theme="charcoal-lime"] #rightQaPanel .text-white,
-        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-white,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-white {
+            color: #F9FAFB !important;
+        }
+        html[data-theme="charcoal-lime"] header .text-slate-200,
+        html[data-theme="charcoal-lime"] header .text-slate-300,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-slate-100,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-slate-200,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-slate-300,
+        html[data-theme="charcoal-lime"] #rightQaPanel .text-slate-200,
+        html[data-theme="charcoal-lime"] #rightQaPanel .text-slate-300,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-slate-200,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-slate-300,
+        html[data-theme="charcoal-lime"] #toolHintPill .text-slate-300 {
+            color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] header .text-slate-400,
+        html[data-theme="charcoal-lime"] header .text-slate-500,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-slate-400,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-slate-500,
+        html[data-theme="charcoal-lime"] #rightQaPanel .text-slate-400,
+        html[data-theme="charcoal-lime"] #rightQaPanel .text-slate-500,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-slate-400,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-slate-500,
+        html[data-theme="charcoal-lime"] #toolHintPill .text-slate-400,
+        html[data-theme="charcoal-lime"] #toolHintPill .text-slate-500 {
+            color: #9CA3AF !important;
+        }
         html[data-theme="charcoal-lime"] header .text-fuji-bright,
         html[data-theme="charcoal-lime"] header .text-fuji-cyan,
         html[data-theme="charcoal-lime"] #leftStudyPanel .text-fuji-bright,
@@ -1281,64 +1310,80 @@
         html[data-theme="charcoal-lime"] #rightQaPanel .text-fuji-bright,
         html[data-theme="charcoal-lime"] #rightQaPanel .text-fuji-cyan,
         html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-fuji-bright,
-        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-fuji-cyan {
-            color: #1F2937 !important;
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-fuji-cyan,
+        html[data-theme="charcoal-lime"] #mobileConsoleTabs .text-fuji-bright,
+        html[data-theme="charcoal-lime"] #mobileConsoleTabs .text-fuji-cyan,
+        html[data-theme="charcoal-lime"] #fsMobileTopBar .text-fuji-bright,
+        html[data-theme="charcoal-lime"] #fsMobileTopBar .text-fuji-cyan {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #rightQaPanel .text-amber-400,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-fuji-amber {
+            color: #FCD34D !important;
         }
         html[data-theme="charcoal-lime"] #fullscreenSeriesRail .fs-series-badge {
-            color: #FFFFFF !important;
-            background-color: rgba(31, 41, 55, 0.86) !important;
+            color: #111827 !important;
+            background-color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] header .bg-fuji-green {
-            background-color: #1F2937 !important;
+            background-color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] header .bg-fuji-green\/20 {
             background-color: #A3E635 !important;
-            border-color: #84CC16 !important;
-            color: #1F2937 !important;
+            border-color: #A3E635 !important;
+            color: #111827 !important;
         }
         html[data-theme="charcoal-lime"] #detectorStatusBtn {
-            background-color: #FFFFFF !important;
-            border-color: #E5E7EB !important;
-            color: #374151 !important;
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+            color: #E5E7EB !important;
         }
         html[data-theme="charcoal-lime"] #fdrAnalyzeBtn {
             background-color: #A3E635 !important;
-            border-color: #84CC16 !important;
-            color: #1F2937 !important;
+            border-color: #A3E635 !important;
+            color: #111827 !important;
             box-shadow: none !important;
         }
         html[data-theme="charcoal-lime"] #fdrAnalyzeBtn:hover:not(:disabled) {
-            background-color: #1F2937 !important;
-            border-color: #1F2937 !important;
-            color: #A3E635 !important;
+            background-color: #BEF264 !important;
+            border-color: #BEF264 !important;
+            color: #111827 !important;
             box-shadow: none !important;
         }
         html[data-theme="charcoal-lime"] .fdr-btn {
-            background: #FFFFFF !important;
-            border-color: #E5E7EB !important;
-            color: #374151 !important;
+            background: #273446 !important;
+            border-color: #374151 !important;
+            color: #E5E7EB !important;
             box-shadow: none !important;
         }
         html[data-theme="charcoal-lime"] .fdr-btn:hover {
-            background: #ECFCCB !important;
-            border-color: #1F2937 !important;
-            color: #1F2937 !important;
+            background: #374151 !important;
+            border-color: #A3E635 !important;
+            color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] .fdr-btn.active {
-            background: #1F2937 !important;
-            border-color: #1F2937 !important;
-            color: #FFFFFF !important;
+            background: #A3E635 !important;
+            border-color: #A3E635 !important;
+            color: #111827 !important;
             box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-btn.active *,
+        html[data-theme="charcoal-lime"] .fdr-btn.active svg {
+            color: #111827 !important;
         }
         html[data-theme="charcoal-lime"] .fdr-btn.active-cyan {
-            background: #A3E635 !important;
-            border-color: #84CC16 !important;
-            color: #1F2937 !important;
+            background: #111827 !important;
+            border-color: #A3E635 !important;
+            color: #A3E635 !important;
             box-shadow: none !important;
         }
+        html[data-theme="charcoal-lime"] .fdr-btn.active-cyan *,
+        html[data-theme="charcoal-lime"] .fdr-btn.active-cyan svg {
+            color: #A3E635 !important;
+        }
         html[data-theme="charcoal-lime"] .fdr-btn.active-amber {
-            background: #1F2937 !important;
-            border-color: #1F2937 !important;
+            background: #374151 !important;
+            border-color: #A3E635 !important;
             color: #A3E635 !important;
             box-shadow: none !important;
         }
@@ -1347,26 +1392,56 @@
             color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard:not(.bg-rose-950\/35):not(.bg-emerald-950\/30) {
-            background-color: #1F2937 !important;
-            border-color: #1F2937 !important;
+            background-color: #111827 !important;
+            border-color: #374151 !important;
             color: #F3F4F6 !important;
             box-shadow: none !important;
         }
         html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard:not(.bg-rose-950\/35):not(.bg-emerald-950\/30) #aiStatusBadge {
             color: #A3E635 !important;
         }
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard:not(.bg-rose-950\/35):not(.bg-emerald-950\/30) #aiStatusDetail {
+            color: #9CA3AF !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-rose-950\/35 {
+            background-color: rgba(159, 18, 57, 0.28) !important;
+            border-color: #FB7185 !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-rose-950\/35 #aiStatusBadge,
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-rose-950\/35 #aiCountBadge {
+            color: #FDA4AF !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-rose-950\/35 #aiStatusDetail {
+            color: #FFE4E6 !important;
+        }
         html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-emerald-950\/30 {
-            background-color: #ECFCCB !important;
-            border-color: #84CC16 !important;
+            background-color: rgba(163, 230, 53, 0.14) !important;
+            border-color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-emerald-950\/30 #aiStatusBadge,
         html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-emerald-950\/30 #aiCountBadge,
         html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-emerald-950\/30 #aiStatusDetail {
-            color: #1F2937 !important;
+            color: #ECFCCB !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrFindingsList .bg-emerald-950\/15 {
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrFindingsList .text-emerald-300 {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrFindingsList .bg-rose-950\/60 {
+            background-color: rgba(244, 63, 94, 0.20) !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrFindingsList .text-rose-300 {
+            color: #FDA4AF !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrFindingsList .text-amber-300 {
+            color: #FCD34D !important;
         }
         html[data-theme="charcoal-lime"] #studyThumbList > div.bg-fuji-surface,
         html[data-theme="charcoal-lime"] .fs-series-card.active {
-            background-color: #1F2937 !important;
+            background-color: #111827 !important;
             border-color: #A3E635 !important;
             box-shadow: 0 0 0 2px #A3E635 !important;
         }
@@ -1375,49 +1450,50 @@
             color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] .fs-series-card {
-            background: #FFFFFF !important;
-            border-color: #E5E7EB !important;
+            background: #16202E !important;
+            border-color: #374151 !important;
         }
         html[data-theme="charcoal-lime"] .fs-series-card:hover {
-            background: #ECFCCB !important;
-            border-color: #1F2937 !important;
+            background: #273446 !important;
+            border-color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-runnable-track,
         html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-moz-range-track {
-            background: #E5E7EB !important;
-            border-color: #D1D5DB !important;
+            background: #374151 !important;
+            border-color: #4B5563 !important;
         }
         html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-thumb,
         html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-moz-range-thumb {
             background: #A3E635 !important;
-            border-color: #1F2937 !important;
+            border-color: #111827 !important;
         }
         html[data-theme="charcoal-lime"] .fdr-scroll::-webkit-scrollbar-track {
-            background: #F3F4F6 !important;
+            background: #111827 !important;
         }
         html[data-theme="charcoal-lime"] .fdr-scroll::-webkit-scrollbar-thumb {
-            background: #CBD5E1 !important;
+            background: #374151 !important;
         }
         html[data-theme="charcoal-lime"] #fdrCropBar {
-            background-color: rgba(31, 41, 55, 0.96) !important;
+            background-color: rgba(17, 24, 39, 0.96) !important;
             border-color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] #btnApplyCrop {
             background-color: #A3E635 !important;
-            color: #1F2937 !important;
+            color: #111827 !important;
         }
         html[data-theme="charcoal-lime"] #fdrCropDimBadge {
-            background-color: #111827 !important;
+            background-color: #1F2937 !important;
             border-color: #374151 !important;
             color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] #fdrToastWrap > div {
             background-color: #1F2937 !important;
             border-color: #A3E635 !important;
+            color: #F3F4F6 !important;
         }
         html[data-theme="charcoal-lime"] #fdrCloseWlBtn:hover {
-            background-color: #ECFCCB !important;
-            color: #1F2937 !important;
+            background-color: rgba(163, 230, 53, 0.16) !important;
+            color: #A3E635 !important;
         }
         html[data-theme="charcoal-lime"] .text-\[\#FFD85E\] { color: #A3E635 !important; }
         html[data-theme="charcoal-lime"] .text-\[\#FBEDB9\],
