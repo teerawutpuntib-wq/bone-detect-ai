@@ -1211,7 +1211,241 @@
                 padding: 0 10px !important;
             }
         }
+
+        /* ==================== THEME 2: CHARCOAL + LIME + SOFT GRAY (#1F2937 #A3E635 #F3F4F6) ==================== */
+        html[data-theme="charcoal-lime"] {
+            --crextio-bg: #F3F4F6;
+            --crextio-black: #1F2937;
+            --crextio-charcoal: #374151;
+            --crextio-gold: #A3E635;
+            --crextio-glow: #ECFCCB;
+            --crextio-card: #FFFFFF;
+            --crextio-border: #E5E7EB;
+        }
+        html[data-theme="charcoal-lime"],
+        html[data-theme="charcoal-lime"] body,
+        html[data-theme="charcoal-lime"] #fdrApp {
+            background-color: #F3F4F6 !important;
+            background-image:
+                radial-gradient(ellipse 65% 55% at 94% 12%, rgba(163, 230, 53, 0.16) 0%, rgba(236, 252, 203, 0.10) 40%, rgba(243, 244, 246, 0) 72%),
+                radial-gradient(ellipse 50% 45% at 88% 92%, rgba(31, 41, 55, 0.05) 0%, rgba(243, 244, 246, 0) 64%) !important;
+            color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] header,
+        html[data-theme="charcoal-lime"] #leftStudyPanel,
+        html[data-theme="charcoal-lime"] #rightQaPanel,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail,
+        html[data-theme="charcoal-lime"] #toolHintPill,
+        html[data-theme="charcoal-lime"] #mobileConsoleTabs,
+        html[data-theme="charcoal-lime"] #fsMobileTopBar {
+            background-color: rgba(255, 255, 255, 0.92) !important;
+            border-color: #E5E7EB !important;
+            color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrApp.fdr-fullscreen #rightQaPanel,
+        html[data-theme="charcoal-lime"] #fdrApp.fdr-fullscreen #fullscreenSeriesRail,
+        html[data-theme="charcoal-lime"] #fdrApp:not(.fdr-fullscreen) #rightQaSectionsWrap > div:nth-child(odd),
+        html[data-theme="charcoal-lime"] #leftStudyPanel .border-fuji-border,
+        html[data-theme="charcoal-lime"] #rightQaPanel .border-fuji-border,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .border-fuji-border,
+        html[data-theme="charcoal-lime"] header .border-fuji-border {
+            border-color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel .bg-fuji-bg,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .bg-fuji-bg\/80,
+        html[data-theme="charcoal-lime"] #rightQaPanel .bg-fuji-bg,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .bg-fuji-bg,
+        html[data-theme="charcoal-lime"] #fdrDropZone {
+            background-color: #F3F4F6 !important;
+            border-color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel .bg-fuji-surface,
+        html[data-theme="charcoal-lime"] #rightQaPanel .bg-fuji-surface,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .bg-fuji-surface,
+        html[data-theme="charcoal-lime"] header .bg-fuji-surface {
+            background-color: #ECFCCB !important;
+            border-color: #BEF264 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrDropZone:hover {
+            background-color: #ECFCCB !important;
+            border-color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] header .text-white,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-white,
+        html[data-theme="charcoal-lime"] #rightQaPanel .text-white,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-white,
+        html[data-theme="charcoal-lime"] header .text-fuji-bright,
+        html[data-theme="charcoal-lime"] header .text-fuji-cyan,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-fuji-bright,
+        html[data-theme="charcoal-lime"] #leftStudyPanel .text-fuji-cyan,
+        html[data-theme="charcoal-lime"] #rightQaPanel .text-fuji-bright,
+        html[data-theme="charcoal-lime"] #rightQaPanel .text-fuji-cyan,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-fuji-bright,
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .text-fuji-cyan {
+            color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] #fullscreenSeriesRail .fs-series-badge {
+            color: #FFFFFF !important;
+            background-color: rgba(31, 41, 55, 0.86) !important;
+        }
+        html[data-theme="charcoal-lime"] header .bg-fuji-green {
+            background-color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] header .bg-fuji-green\/20 {
+            background-color: #A3E635 !important;
+            border-color: #84CC16 !important;
+            color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] #detectorStatusBtn {
+            background-color: #FFFFFF !important;
+            border-color: #E5E7EB !important;
+            color: #374151 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrAnalyzeBtn {
+            background-color: #A3E635 !important;
+            border-color: #84CC16 !important;
+            color: #1F2937 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrAnalyzeBtn:hover:not(:disabled) {
+            background-color: #1F2937 !important;
+            border-color: #1F2937 !important;
+            color: #A3E635 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-btn {
+            background: #FFFFFF !important;
+            border-color: #E5E7EB !important;
+            color: #374151 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-btn:hover {
+            background: #ECFCCB !important;
+            border-color: #1F2937 !important;
+            color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-btn.active {
+            background: #1F2937 !important;
+            border-color: #1F2937 !important;
+            color: #FFFFFF !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-btn.active-cyan {
+            background: #A3E635 !important;
+            border-color: #84CC16 !important;
+            color: #1F2937 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-btn.active-amber {
+            background: #1F2937 !important;
+            border-color: #1F2937 !important;
+            color: #A3E635 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-btn.active-amber *,
+        html[data-theme="charcoal-lime"] .fdr-btn.active-amber svg {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard:not(.bg-rose-950\/35):not(.bg-emerald-950\/30) {
+            background-color: #1F2937 !important;
+            border-color: #1F2937 !important;
+            color: #F3F4F6 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard:not(.bg-rose-950\/35):not(.bg-emerald-950\/30) #aiStatusBadge {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-emerald-950\/30 {
+            background-color: #ECFCCB !important;
+            border-color: #84CC16 !important;
+        }
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-emerald-950\/30 #aiStatusBadge,
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-emerald-950\/30 #aiCountBadge,
+        html[data-theme="charcoal-lime"] #leftStudyPanel #aiStatusCard.bg-emerald-950\/30 #aiStatusDetail {
+            color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] #studyThumbList > div.bg-fuji-surface,
+        html[data-theme="charcoal-lime"] .fs-series-card.active {
+            background-color: #1F2937 !important;
+            border-color: #A3E635 !important;
+            box-shadow: 0 0 0 2px #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #studyThumbList > div.bg-fuji-surface .text-slate-400,
+        html[data-theme="charcoal-lime"] .fs-series-card.active .text-slate-400 {
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] .fs-series-card {
+            background: #FFFFFF !important;
+            border-color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] .fs-series-card:hover {
+            background: #ECFCCB !important;
+            border-color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-runnable-track,
+        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-moz-range-track {
+            background: #E5E7EB !important;
+            border-color: #D1D5DB !important;
+        }
+        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-webkit-slider-thumb,
+        html[data-theme="charcoal-lime"] input[type="range"].fdr-slider::-moz-range-thumb {
+            background: #A3E635 !important;
+            border-color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-scroll::-webkit-scrollbar-track {
+            background: #F3F4F6 !important;
+        }
+        html[data-theme="charcoal-lime"] .fdr-scroll::-webkit-scrollbar-thumb {
+            background: #CBD5E1 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrCropBar {
+            background-color: rgba(31, 41, 55, 0.96) !important;
+            border-color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #btnApplyCrop {
+            background-color: #A3E635 !important;
+            color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrCropDimBadge {
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+            color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrToastWrap > div {
+            background-color: #1F2937 !important;
+            border-color: #A3E635 !important;
+        }
+        html[data-theme="charcoal-lime"] #fdrCloseWlBtn:hover {
+            background-color: #ECFCCB !important;
+            color: #1F2937 !important;
+        }
+        html[data-theme="charcoal-lime"] .text-\[\#FFD85E\] { color: #A3E635 !important; }
+        html[data-theme="charcoal-lime"] .text-\[\#FBEDB9\],
+        html[data-theme="charcoal-lime"] .text-\[\#FBEDB9\]\/85 { color: #ECFCCB !important; }
+        html[data-theme="charcoal-lime"] .bg-\[\#FFD85E\] { background-color: #A3E635 !important; }
+        html[data-theme="charcoal-lime"] .border-\[\#FFD85E\],
+        html[data-theme="charcoal-lime"] .group:hover .group-hover\:border-\[\#FFD85E\] { border-color: #A3E635 !important; }
+        html[data-theme="charcoal-lime"] [fill="#FFD85E"] { fill: #A3E635 !important; }
+        html[data-theme="charcoal-lime"] [fill="#FBEDB9"] { fill: #ECFCCB !important; }
+        html[data-theme="charcoal-lime"] [stroke="#FFD85E"] { stroke: #A3E635 !important; }
+        html[data-theme="charcoal-lime"] stop[stop-color="#FFD85E"] { stop-color: #A3E635 !important; }
+        html[data-theme="charcoal-lime"] stop[stop-color="#FBEDB9"] { stop-color: #ECFCCB !important; }
+        html[data-theme="charcoal-lime"] .fdr-shimmer::after {
+            background: linear-gradient(90deg, transparent, #A3E635, #ECFCCB, #A3E635, transparent) !important;
+        }
     </style>
+    <script>
+        (function() {
+            try {
+                const raw = localStorage.getItem('bone_detect_settings_v1');
+                if (!raw) return;
+                const cfg = JSON.parse(raw);
+                if (cfg && cfg.theme === 'charcoal-lime') {
+                    document.documentElement.setAttribute('data-theme', 'charcoal-lime');
+                }
+            } catch (e) { /* ignore */ }
+        })();
+    </script>
 </head>
 <body class="bg-fuji-bg text-slate-200">
     <div id="fdrApp" data-mobile-tab="study" class="h-[100dvh] flex flex-col bg-fuji-bg">
@@ -3161,11 +3395,13 @@
             });
 
             // Draw Angle / Goniometer Measurements
-            state.angles.forEach(a => drawAngleOverlay(ctx, a.p1, a.v, a.p2, tf, '#FFD85E'));
+            const accentHex = document.documentElement.getAttribute('data-theme') === 'charcoal-lime' ? '#A3E635' : '#FFD85E';
+            const accentRgb = document.documentElement.getAttribute('data-theme') === 'charcoal-lime' ? '163, 230, 53' : '255, 216, 94';
+            state.angles.forEach(a => drawAngleOverlay(ctx, a.p1, a.v, a.p2, tf, accentHex));
             if (state.pendingAnglePts.length > 0) {
                 const pts = state.pendingAnglePts.map(pt => normToScreen(pt.nx, pt.ny, tf));
-                ctx.strokeStyle = '#FFD85E';
-                ctx.fillStyle = '#FFD85E';
+                ctx.strokeStyle = accentHex;
+                ctx.fillStyle = accentHex;
                 ctx.lineWidth = 2;
                 pts.forEach((p, idx) => {
                     ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
@@ -3201,19 +3437,19 @@
 
                 // Loupe bezel & precision crosshair
                 ctx.save();
-                ctx.strokeStyle = '#FFD85E';
+                ctx.strokeStyle = accentHex;
                 ctx.lineWidth = 2.5;
                 ctx.beginPath();
                 ctx.arc(lx, ly, radius, 0, Math.PI * 2);
                 ctx.stroke();
-                ctx.strokeStyle = 'rgba(255, 216, 94, 0.55)';
+                ctx.strokeStyle = `rgba(${accentRgb}, 0.55)`;
                 ctx.lineWidth = 1;
                 ctx.beginPath();
                 ctx.moveTo(lx - 12, ly); ctx.lineTo(lx + 12, ly);
                 ctx.moveTo(lx, ly - 12); ctx.lineTo(lx, ly + 12);
                 ctx.stroke();
                 ctx.font = 'bold 10px "JetBrains Mono", monospace';
-                ctx.fillStyle = '#FFD85E';
+                ctx.fillStyle = accentHex;
                 ctx.fillText('2.6x LOUPE', lx - 30, ly + radius - 10);
                 ctx.restore();
             }
@@ -3243,7 +3479,7 @@
                 ctx.setLineDash([]);
 
                 // Crisp outer crop frame
-                ctx.strokeStyle = '#FFD85E';
+                ctx.strokeStyle = accentHex;
                 ctx.lineWidth = 2;
                 ctx.strokeRect(rx, ry, rw, rh);
 
@@ -3265,7 +3501,7 @@
 
                 // 4 Edge midpoint grip bars (easy drag on Mouse, iPad & iPhone)
                 const mx = rx + rw / 2, my = ry + rh / 2;
-                ctx.fillStyle = '#FFD85E';
+                ctx.fillStyle = accentHex;
                 ctx.strokeStyle = '#FFFFFF';
                 ctx.lineWidth = 1.5;
                 [
@@ -3291,7 +3527,7 @@
                 ctx.beginPath();
                 ctx.roundRect(mx - tw / 2, ly, tw, 20, 5);
                 ctx.fill();
-                ctx.strokeStyle = '#FFD85E';
+                ctx.strokeStyle = accentHex;
                 ctx.lineWidth = 1;
                 ctx.stroke();
                 ctx.fillStyle = '#FFFFFF';
@@ -3734,8 +3970,10 @@
             const gsNum = ((state.brightness - 100) / 100);
             const gs = `${gsNum >= 0 ? '+' : ''}${gsNum.toFixed(2)}`;
 
+            const exportAccent = document.documentElement.getAttribute('data-theme') === 'charcoal-lime' ? '#A3E635' : '#FFD85E';
+            const exportAccentSoft = document.documentElement.getAttribute('data-theme') === 'charcoal-lime' ? '#ECFCCB' : '#FBEDB9';
             const topLeftLines = [
-                { text: document.getElementById('hudPatientLine')?.textContent || 'STUDY: LOWER LIMB DX • BONE-AI', color: '#FFD85E', bold: true },
+                { text: document.getElementById('hudPatientLine')?.textContent || 'STUDY: LOWER LIMB DX • BONE-AI', color: exportAccent, bold: true },
                 { text: document.getElementById('hudProjectionLine')?.textContent || `VIEW: ${state.projection}`, color: '#F6F6F4', bold: false },
                 { text: document.getElementById('hudTimestampLine')?.textContent || `DATE: ${study.createdAt}`, color: '#F6F6F4', bold: false },
                 { text: document.getElementById('hudSeriesLine')?.textContent || `SERIES: ${state.activeIndex + 1} / ${state.studies.length} • YOLO26`, color: '#F6F6F4', bold: false },
@@ -3743,7 +3981,7 @@
             ];
 
             const bottomLeftLines = [
-                { text: document.getElementById('hudWwWlLine')?.textContent || '', color: '#FBEDB9', bold: true },
+                { text: document.getElementById('hudWwWlLine')?.textContent || '', color: exportAccentSoft, bold: true },
                 { text: `GA: ${ga}  GS: ${gs}`, color: '#E6E4DC', bold: false },
                 { text: document.getElementById('hudZoomRotLine')?.textContent || '', color: '#F6F6F4', bold: false },
                 { text: document.getElementById('hudProcLine')?.textContent || '', color: '#F6F6F4', bold: false },
@@ -4782,6 +5020,12 @@
                     if (event.data.language === 'en' || event.data.language === 'th') {
                         _i18nRunFullPass(event.data.language);
                     }
+                    if (event.data.theme === 'charcoal-lime') {
+                        document.documentElement.setAttribute('data-theme', 'charcoal-lime');
+                    } else if (event.data.theme === 'gold') {
+                        document.documentElement.removeAttribute('data-theme');
+                    }
+                    if (typeof renderViewport === 'function') renderViewport();
                 } else if (event.data?.type === 'fdr-guest-save-ack' && event.data.recordId) {
                     state.seriesRecordId = event.data.recordId;
                     state.studies.forEach(st => { st.recordId = event.data.recordId; });
@@ -4800,8 +5044,11 @@
             lucide.createIcons();
             syncGuestModeUI();
             try {
-                const savedCfg = JSON.parse(localStorage.getItem('bone_detect_app_settings_v1') || '{}');
+                const savedCfg = JSON.parse(localStorage.getItem('bone_detect_settings_v1') || '{}');
                 _i18nRunFullPass(savedCfg.language === 'en' ? 'en' : 'th');
+                if (savedCfg.theme === 'charcoal-lime') {
+                    document.documentElement.setAttribute('data-theme', 'charcoal-lime');
+                }
             } catch {
                 _i18nRunFullPass('th');
             }
