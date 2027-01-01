@@ -1202,10 +1202,20 @@
         }
         @media (min-width: 1080px) and (pointer: fine) {
             html:has(#authScreen:not(.hidden)) {
-                scrollbar-gutter: stable;
+                scrollbar-gutter: stable both-edges;
+                background-color: #FFFFFF;
+                background-image:
+                    radial-gradient(ellipse 60% 50% at 92% 8%, rgba(251, 237, 185, 0.42) 0%, rgba(255, 255, 255, 0) 65%),
+                    radial-gradient(ellipse 50% 45% at 8% 92%, rgba(246, 246, 244, 0.85) 0%, rgba(255, 255, 255, 0) 65%);
+                background-repeat: no-repeat;
+                background-attachment: fixed;
             }
-            #authScreen {
-                scrollbar-gutter: stable;
+            html:has(#authScreen:not(.hidden)) body {
+                background: transparent !important;
+            }
+            html:has(#authScreen:not(.hidden)) #authScreen {
+                background: transparent !important;
+                scrollbar-gutter: auto;
             }
         }
         /* Zero-delay touch & no iOS tap flash / auto-zoom on inputs */
