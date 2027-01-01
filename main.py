@@ -1182,10 +1182,11 @@ async def serve_frontend() -> FileResponse:
 
 @app.get("/fujifilm", include_in_schema=False)
 @app.get("/fujifilm_viewer.html", include_in_schema=False)
+@app.get("/Webapplication_Detection.html", include_in_schema=False)
 async def serve_fujifilm_viewer() -> FileResponse:
-    viewer_path = BASE_DIR / "fujifilm_viewer.html"
+    viewer_path = BASE_DIR / "Webapplication_Detection.html"
     if not viewer_path.is_file():
-        raise HTTPException(status_code=404, detail="fujifilm_viewer.html not found.")
+        raise HTTPException(status_code=404, detail="Webapplication_Detection.html not found.")
     return FileResponse(viewer_path, headers={"Cache-Control": "no-cache, must-revalidate"})
 
 
