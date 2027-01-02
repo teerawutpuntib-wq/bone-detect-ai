@@ -3487,15 +3487,26 @@
         html[data-theme="charcoal-lime"] .chat-bubble-mine > p {
             color: #111827 !important;
         }
-        /* Fix Google Identity Services iframe white-rectangle bug in Dark Mode (color-scheme mismatch!) */
-        #googleSignInBtnContainer {
+        /* Fix Google Identity Services iframe white-rectangle bug in Dark Mode (button + One-Tap prompt!) */
+        #googleSignInBtnContainer,
+        #credential_picker_container {
             background: transparent !important;
+            color-scheme: light !important;
         }
         #googleSignInBtnContainer > div,
         #googleSignInBtnContainer iframe {
             color-scheme: light !important;
             background: transparent !important;
             border-radius: 9999px !important;
+        }
+        #credential_picker_container {
+            border-radius: 12px !important;
+            overflow: hidden !important;
+        }
+        #credential_picker_iframe,
+        iframe[src*="accounts.google.com"] {
+            color-scheme: light !important;
+            background: transparent !important;
         }
         /* Keep #authScreen positioning context for absolute top-right controls */
         #authScreen {
