@@ -3487,6 +3487,16 @@
         html[data-theme="charcoal-lime"] .chat-bubble-mine > p {
             color: #111827 !important;
         }
+        /* Fix Google Identity Services iframe white-rectangle bug in Dark Mode (color-scheme mismatch!) */
+        #googleSignInBtnContainer {
+            background: transparent !important;
+        }
+        #googleSignInBtnContainer > div,
+        #googleSignInBtnContainer iframe {
+            color-scheme: light !important;
+            background: transparent !important;
+            border-radius: 9999px !important;
+        }
         /* Keep #authScreen positioning context for absolute top-right controls */
         #authScreen {
             position: relative;
@@ -8376,13 +8386,19 @@
                 }
                 openOAuthSetupModal('google', true);
                 const container = document.getElementById('googleSignInBtnContainer');
-                window.google.accounts.id.renderButton(container, {
-                    theme: 'outline',
-                    size: 'large',
-                    shape: 'pill',
-                    width: 280,
-                    text: 'signin_with'
-                });
+                if (container) {
+                    const isDark = document.documentElement.getAttribute('data-theme') === 'charcoal-lime';
+                    const isEn = (appSettings?.language || 'th') === 'en';
+                    container.innerHTML = '';
+                    window.google.accounts.id.renderButton(container, {
+                        theme: isDark ? 'filled_black' : 'outline',
+                        size: 'large',
+                        shape: 'pill',
+                        width: 280,
+                        text: 'signin_with',
+                        locale: isEn ? 'en' : 'th'
+                    });
+                }
                 window.google.accounts.id.prompt();
             } catch (err) {
                 showAuthAlert(err.message || 'ไม่สามารถเปิดหน้าต่าง Google Sign-In ได้');
