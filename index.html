@@ -5315,8 +5315,8 @@
                         </div>
                         <span class="whitespace-nowrap shrink-0 px-2.5 py-1 rounded-full bg-[#FBEDB9] border border-[#EED47A] text-[#000000] font-mono text-[10px] font-bold">YOLO26</span>
                     </div>
-                    <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-center gap-5 py-1">
-                        <div class="relative w-[136px] h-[136px] shrink-0">
+                    <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-center gap-4 py-1">
+                        <div class="relative w-[124px] h-[124px] sm:w-[132px] sm:h-[132px] shrink-0">
                             <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-hidden="true">
                                 <circle cx="60" cy="60" r="46" fill="none" stroke="#F0EEE6" stroke-width="14"/>
                                 <circle id="infogDonutNormal" class="admin-donut-segment" cx="60" cy="60" r="46" fill="none" stroke="#FFD85E" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 289.03" stroke-dashoffset="0"/>
@@ -5327,20 +5327,27 @@
                                 <span class="text-[11px] font-semibold text-slate-500 mt-1">พบรอยหัก</span>
                             </div>
                         </div>
-                        <div class="w-full sm:w-auto flex-1 space-y-2.5 min-w-[140px]">
-                            <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-rose-50/70 border border-rose-200/80">
-                                <span class="flex items-center gap-2 text-xs font-bold text-[#000000]">
+                        <div class="w-full sm:flex-1 lg:w-full xl:flex-1 space-y-2 min-w-[168px]">
+                            <div class="admin-kpi-chip w-full justify-between px-3 py-2 rounded-2xl text-xs font-bold">
+                                <span class="flex items-center gap-2 whitespace-nowrap">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-slate-500 shrink-0"></span>
+                                    <span id="infogTotalLabel">ทั้งหมด</span>
+                                </span>
+                                <span id="infogTotalLegend" class="font-mono text-xs font-extrabold whitespace-nowrap">0 ภาพ</span>
+                            </div>
+                            <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-rose-50/70 border border-rose-200/80">
+                                <span class="flex items-center gap-2 text-xs font-bold text-[#000000] whitespace-nowrap">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#E11D48] shrink-0"></span>
                                     <span>พบหัก</span>
                                 </span>
-                                <span id="infogFractureLegend" class="font-mono text-xs font-extrabold text-[#E11D48]">0 (0%)</span>
+                                <span id="infogFractureLegend" class="font-mono text-xs font-extrabold text-[#E11D48] whitespace-nowrap">0 (0%)</span>
                             </div>
-                            <div class="flex items-center justify-between gap-3 px-3 py-2 rounded-2xl bg-[#FBEDB9]/55 border border-[#EED47A]">
-                                <span class="flex items-center gap-2 text-xs font-bold text-[#000000]">
+                            <div class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-2xl bg-[#FBEDB9]/55 border border-[#EED47A]">
+                                <span class="flex items-center gap-2 text-xs font-bold text-[#000000] whitespace-nowrap">
                                     <span class="w-2.5 h-2.5 rounded-full bg-[#FFD85E] border border-[#C99B10] shrink-0"></span>
                                     <span>ไม่พบหัก</span>
                                 </span>
-                                <span id="infogNormalLegend" class="font-mono text-xs font-extrabold text-[#000000]">0 (0%)</span>
+                                <span id="infogNormalLegend" class="font-mono text-xs font-extrabold text-[#000000] whitespace-nowrap">0 (0%)</span>
                             </div>
                         </div>
                     </div>
@@ -11294,6 +11301,10 @@
             }
             const donutPct = document.getElementById('infogDonutPct');
             if (donutPct) donutPct.textContent = `${fracturePct}%`;
+            const totalLbl = document.getElementById('infogTotalLabel');
+            if (totalLbl) totalLbl.textContent = isEn ? 'Total' : 'ทั้งหมด';
+            const totalLeg = document.getElementById('infogTotalLegend');
+            if (totalLeg) totalLeg.textContent = isEn ? `${totalScans} scans` : `${totalScans} ภาพ`;
             const fracLeg = document.getElementById('infogFractureLegend');
             if (fracLeg) fracLeg.textContent = `${fractureScans} (${fracturePct}%)`;
             const normLeg = document.getElementById('infogNormalLegend');
