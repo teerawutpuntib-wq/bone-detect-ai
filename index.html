@@ -12216,7 +12216,6 @@
                 return;
             }
 
-            const peerObj = state.activeChatFriend || { username: '?', full_name: '?' };
             messages.forEach(msg => {
                 const row = document.createElement('div');
                 row.className = `flex flex-col ${msg.is_mine ? 'items-end' : 'items-start'}`;
