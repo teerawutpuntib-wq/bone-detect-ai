@@ -2339,12 +2339,27 @@
         #loginSubmitBtn.is-auth-success,
         #registerSubmitBtn.is-auth-success,
         #emailLoginSubmitBtn.is-auth-success,
-        #emailRegisterSubmitBtn.is-auth-success {
+        #emailRegisterSubmitBtn.is-auth-success,
+        #sendChatBtn.is-auth-success {
             background: #16A34A !important;
+            background-color: #16A34A !important;
             border-color: #16A34A !important;
             color: #FFFFFF !important;
             opacity: 1 !important;
             box-shadow: none !important;
+        }
+        #sendChatBtn {
+            box-shadow: none !important;
+            justify-content: center;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+        }
+        #sendChatBtn.is-auth-success *,
+        #sendChatBtn.is-auth-success svg {
+            color: #FFFFFF !important;
+        }
+        html[data-theme="charcoal-lime"] #sendChatBtn:not(.is-auth-success) .auth-btn-spinner {
+            border-color: rgba(17, 24, 39, 0.28);
+            border-top-color: #111827;
         }
         /* Smooth Tactile Press Feedback Across All Standard Buttons */
         #mainAppShell button:not(:disabled):active,
@@ -12253,6 +12268,7 @@
             }
         }
 
+        let _sendChatResetTimer = null;
         async function handleSendChatMessage(event) {
             event.preventDefault();
             if (!state.activeChatFriendId) return;
@@ -12262,23 +12278,58 @@
             if (!content && !sharedId) return;
 
             const btn = document.getElementById('sendChatBtn');
+            const isEn = appSettings?.language === 'en';
+            if (_sendChatResetTimer) {
+                clearTimeout(_sendChatResetTimer);
+                _sendChatResetTimer = null;
+            }
+            const originalHtml = `<i data-lucide="send" class="w-4 h-4"></i><span class="hidden sm:inline">${isEn ? 'Send' : 'ส่ง'}</span>`;
+            const minW = Math.max(btn.offsetWidth || 0, 48);
+            btn.style.minWidth = `${minW}px`;
+            btn.classList.remove('is-auth-success');
             btn.disabled = true;
+            btn.innerHTML = '<span class="auth-btn-spinner" style="width:16px;height:16px;border-width:2px;" aria-label="Loading"></span>';
+
+            let succeeded = false;
             try {
+                const startTs = Date.now();
                 const res = await fetch(`${API_BASE_URL}/messages/${state.activeChatFriendId}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', ...authHeaders() },
                     body: JSON.stringify({ content, shared_record_id: sharedId })
                 });
                 const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || 'ส่งข้อความไม่สำเร็จ');
+                if (!res.ok) throw new Error(data.detail || (isEn ? 'Failed to send message' : 'ส่งข้อความไม่สำเร็จ'));
                 input.value = '';
                 clearPendingChatScan();
                 await loadChatMessages(state.activeChatFriendId, true);
                 await loadFriendsDashboard(true);
+                const elapsed = Date.now() - startTs;
+                if (elapsed < 260) {
+                    await new Promise(r => setTimeout(r, 260 - elapsed));
+                }
+                succeeded = true;
+                btn.classList.add('is-auth-success');
+                btn.innerHTML = `<span class="inline-flex items-center gap-1" style="animation:authBtnCheckPop 0.24s cubic-bezier(0.22,1,0.36,1) both;"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hidden sm:inline">${isEn ? 'Sent' : 'ส่งแล้ว'}</span></span>`;
+                showToast(isEn ? 'Message sent' : 'ส่งข้อความเรียบร้อยแล้ว', 'success');
+                _sendChatResetTimer = setTimeout(() => {
+                    _sendChatResetTimer = null;
+                    btn.classList.remove('is-auth-success');
+                    btn.innerHTML = originalHtml;
+                    btn.style.minWidth = '';
+                    lucide.createIcons();
+                }, 950);
             } catch (err) {
                 showToast(err.message, 'error');
+                btn.classList.remove('is-auth-success');
+                btn.innerHTML = originalHtml;
+                btn.style.minWidth = '';
+                lucide.createIcons();
             } finally {
                 btn.disabled = false;
+                if (!succeeded) {
+                    btn.style.minWidth = '';
+                }
                 input.focus();
             }
         }
