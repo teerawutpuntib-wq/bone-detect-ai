@@ -69,7 +69,17 @@
         }
         .fdr-scroll {
             -webkit-overflow-scrolling: touch;
-            overscroll-behavior: contain;
+            overscroll-behavior-y: contain;
+            touch-action: pan-y;
+        }
+        #leftStudyPanel,
+        #rightQaPanel {
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            touch-action: pan-y;
+            overscroll-behavior-y: contain;
+            padding-bottom: max(18px, env(safe-area-inset-bottom));
         }
         .fdr-btn:hover {
             background: linear-gradient(180deg, #2C3B4F 0%, #222D3C 100%);
@@ -2106,7 +2116,7 @@ html[data-theme="astral-obsidian"] #leftStudyPanel select,
             <aside id="leftStudyPanel" class="w-[272px] shrink-0 bg-fuji-panel border-r border-fuji-border flex flex-col min-h-0 overflow-y-auto fdr-scroll">
 
                 <!-- 1. Study Import & Multi-Image Exam Strip -->
-                <div class="p-3 border-b border-fuji-border">
+                <div class="p-3 border-b border-fuji-border shrink-0">
                     <div class="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1.5 mb-2">
                         <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 whitespace-nowrap">
                             <i data-lucide="folder-open" class="w-3.5 h-3.5 text-fuji-bright shrink-0"></i>
@@ -2162,7 +2172,7 @@ html[data-theme="astral-obsidian"] #leftStudyPanel select,
                 </div>
 
                 <!-- 2. AI Fracture Detection Panel -->
-                <div class="p-3 flex-1 flex flex-col min-h-0">
+                <div class="p-3 shrink-0">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
                             <i data-lucide="cpu" class="w-3.5 h-3.5 text-fuji-amber"></i>
@@ -2196,8 +2206,8 @@ html[data-theme="astral-obsidian"] #leftStudyPanel select,
                         </div>
                     </div>
 
-                    <!-- Detected Fracture Findings List (Click to Focus on Radiograph) -->
-                    <div id="fdrFindingsList" class="space-y-1.5 flex-1 overflow-y-auto fdr-scroll">
+                    <!-- Detected Fracture Findings List (Scrolls naturally with Left Panel on all devices) -->
+                    <div id="fdrFindingsList" class="space-y-1.5">
                         <div class="rounded-lg border border-dashed border-fuji-border p-3 text-center text-[11px] text-slate-500">
                             ตำแหน่งรอยหักที่ AI ตรวจพบ<br>จะแสดงที่นี่
                         </div>
