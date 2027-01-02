@@ -97,7 +97,7 @@
         #mainAppShell > header {
             padding-top: env(safe-area-inset-top);
         }
-        /* Mobile Master-Detail Chat UX (< 768px): Hide friends list when chat is open */
+        /* Mobile Master-Detail Chat UX (< 768px): Locked full-height flex column so both top bars stay pinned and composer clears Safari bar */
         @media (max-width: 767px) {
             #friendsView:not(.mobile-chat-open) #friendsChatCol {
                 display: none !important;
@@ -106,13 +106,35 @@
             #friendsView.mobile-chat-open #friendsDirectoryCol {
                 display: none !important;
             }
-            #friendsView.mobile-chat-open {
-                padding-top: 0.75rem !important;
-                padding-bottom: max(0.75rem, env(safe-area-inset-bottom)) !important;
+            #friendsView.mobile-chat-open.app-scroll-view {
+                display: flex !important;
+                flex-direction: column !important;
+                overflow: hidden !important;
+                padding: 0 !important;
+                padding-top: 0 !important;
+                padding-bottom: 0 !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                scrollbar-gutter: auto !important;
+            }
+            #friendsView.mobile-chat-open > div:not(#friendsHeaderRow) {
+                margin-top: 0 !important;
+                flex: 1 1 0% !important;
+                min-height: 0 !important;
+                width: 100% !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 0 !important;
             }
             #friendsView.mobile-chat-open #friendsChatCol {
-                height: calc(100dvh - 134px);
-                min-height: 420px;
+                flex: 1 1 0% !important;
+                height: 100% !important;
+                min-height: 0 !important;
+                max-height: 100% !important;
+                border-radius: 0 !important;
+                border-left-width: 0 !important;
+                border-right-width: 0 !important;
+                border-bottom-width: 0 !important;
             }
         }
 
@@ -334,11 +356,13 @@
             display: none !important;
         }
 
-        /* Full-Viewport Anti-Jitter App Shell & iOS/iPadOS Pinned Header Lock (Never scrolls behind Safari status/tab bar!) */
+        /* Full-Viewport Anti-Jitter App Shell & iOS/iPadOS Pinned Header Lock (Locks BOTH top bars across all views & devices) */
         html:has(body.app-shell-active),
         html:has(body.fdr-console-active) {
-            height: 100%;
-            height: 100dvh;
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
             overflow: hidden !important;
             overscroll-behavior: none !important;
         }
@@ -348,17 +372,18 @@
             inset: 0 !important;
             width: 100% !important;
             height: 100% !important;
-            height: 100dvh !important;
             overflow: hidden !important;
             overscroll-behavior: none !important;
         }
         body.app-shell-active #mainAppShell,
         body.fdr-console-active #mainAppShell {
             position: fixed !important;
-            inset: 0 !important;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
             width: 100% !important;
-            height: 100% !important;
-            height: 100dvh !important;
+            height: 100%;
             min-height: 0 !important;
             display: flex !important;
             flex-direction: column !important;
@@ -367,13 +392,22 @@
         }
         body.app-shell-active #mainAppShell > header,
         body.fdr-console-active #mainAppShell > header {
-            position: relative !important;
+            position: sticky !important;
+            top: 0 !important;
             flex: 0 0 auto !important;
             z-index: 40 !important;
             width: 100% !important;
             padding-top: env(safe-area-inset-top) !important;
             padding-left: env(safe-area-inset-left) !important;
             padding-right: env(safe-area-inset-right) !important;
+            overscroll-behavior: none !important;
+        }
+        #mainAppShell > header > div:first-child {
+            touch-action: none;
+        }
+        #mobileNavBar {
+            touch-action: pan-x;
+            overscroll-behavior: none;
         }
         #appBodyStage {
             position: relative;
@@ -399,11 +433,24 @@
             overflow-y: auto;
             overflow-x: hidden;
             scrollbar-gutter: stable;
+            touch-action: pan-y;
             -webkit-overflow-scrolling: touch;
             overscroll-behavior-y: contain;
             padding-left: max(1rem, calc((100% - 80rem) / 2 + 1rem)) !important;
             padding-right: max(1rem, calc((100% - 80rem) / 2 + 1rem)) !important;
             padding-bottom: max(1.75rem, env(safe-area-inset-bottom));
+        }
+        @media (max-width: 767px) {
+            .app-scroll-view:not(#friendsView.mobile-chat-open) {
+                padding-bottom: max(5.75rem, calc(env(safe-area-inset-bottom) + 4.25rem)) !important;
+            }
+        }
+        #chatMessagesContainer,
+        #friendsListPanel,
+        #friendsSearchPanel,
+        #friendsRequestsPanel {
+            touch-action: pan-y;
+            overscroll-behavior-y: contain;
         }
         @media (min-width: 640px) {
             .app-scroll-view {
@@ -6018,7 +6065,7 @@
                         </div>
 
                         <!-- Messages Stream -->
-                        <div id="chatMessagesContainer" class="flex-1 overflow-y-auto touch-scroll p-3 sm:p-5 space-y-3 bg-slate-50/40"></div>
+                        <div id="chatMessagesContainer" class="flex-1 min-h-0 overflow-y-auto touch-scroll p-3 sm:p-5 space-y-3 bg-slate-50/40"></div>
 
                         <!-- Pending Attached Scan Preview Chip -->
                         <div id="pendingShareScanChip" class="hidden px-4 py-2.5 bg-sky-50/90 border-t border-sky-200 flex items-center justify-between gap-3 shrink-0">
@@ -8755,6 +8802,7 @@
             const appShell = document.getElementById('mainAppShell');
             appShell.classList.remove('hidden');
             appShell.classList.add('flex');
+            window.snapAppShellTop?.();
 
             resizeAndRenderCanvas();
             checkServerHealth();
@@ -8850,6 +8898,9 @@
             const appShell = document.getElementById('mainAppShell');
             appShell.classList.add('hidden');
             appShell.classList.remove('flex');
+            appShell.style.top = '';
+            appShell.style.height = '';
+            appShell.style.bottom = '';
             document.getElementById('authScreen').classList.remove('hidden');
             switchAuthTab('login');
             showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
@@ -8904,6 +8955,7 @@
                     el.classList.add('hidden');
                 }
             });
+            window.snapAppShellTop?.();
 
             const headerSettingsBtn = document.getElementById('headerSettingsBtn');
             if (headerSettingsBtn) {
@@ -12106,7 +12158,12 @@
         async function openFriendChat(friend) {
             state.activeChatFriendId = friend.id;
             state.activeChatFriend = friend;
-            document.getElementById('friendsView')?.classList.add('mobile-chat-open');
+            const fv = document.getElementById('friendsView');
+            if (fv) {
+                fv.classList.add('mobile-chat-open');
+                fv.scrollTop = 0;
+            }
+            window.snapAppShellTop?.();
             document.getElementById('chatEmptyState').classList.add('hidden');
             document.getElementById('activeChatArea').classList.remove('hidden');
 
@@ -13285,37 +13342,76 @@
             }, 3400);
         }
 
-        // iOS / iPadOS Safari Safeguard: Keep App Shell Top Header Pinned at y=0 (Never slips behind status/tab bar)
+        // iOS / iPadOS Safari Safeguard: Lock BOTH App Shell Top Bars at visualViewport top (Never slips behind status/tab bar!)
         (function initIosPinnedHeaderGuard() {
             let rafId = null;
             function snapShellTop() {
                 if (rafId !== null) return;
                 rafId = requestAnimationFrame(() => {
                     rafId = null;
-                    if (!document.body || (!document.body.classList.contains('app-shell-active') && !document.body.classList.contains('fdr-console-active'))) return;
+                    const shell = document.getElementById('mainAppShell');
+                    const isAppActive = Boolean(document.body && (document.body.classList.contains('app-shell-active') || document.body.classList.contains('fdr-console-active')));
+                    if (!isAppActive) {
+                        if (shell) {
+                            shell.style.top = '';
+                            shell.style.height = '';
+                            shell.style.bottom = '';
+                        }
+                        return;
+                    }
+                    const stage = document.getElementById('appBodyStage');
+                    if (shell && shell.scrollTop !== 0) shell.scrollTop = 0;
+                    if (stage && stage.scrollTop !== 0) stage.scrollTop = 0;
+                    if (document.documentElement.scrollTop !== 0) document.documentElement.scrollTop = 0;
+                    if (document.body.scrollTop !== 0) document.body.scrollTop = 0;
                     const active = document.activeElement;
                     const isEditing = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.tagName === 'SELECT' || active.isContentEditable);
                     if (!isEditing && (window.scrollY !== 0 || window.scrollX !== 0)) {
                         window.scrollTo(0, 0);
                     }
-                    const shell = document.getElementById('mainAppShell');
-                    if (shell && window.visualViewport && !isEditing) {
+                    if (shell && window.visualViewport) {
                         if (window.visualViewport.scale <= 1.01) {
-                            const vh = Math.round(window.visualViewport.height);
-                            if (vh > 200) shell.style.height = `${vh}px`;
+                            const vvTop = Math.max(0, Math.round(window.visualViewport.offsetTop || 0));
+                            const vh = Math.round(window.visualViewport.height || 0);
+                            if (vh > 180) {
+                                shell.style.top = `${vvTop}px`;
+                                shell.style.height = `${vh}px`;
+                                shell.style.bottom = 'auto';
+                            }
                         }
-                    } else if (shell && !isEditing) {
+                    } else if (shell) {
+                        shell.style.top = '0px';
                         shell.style.height = '';
+                        shell.style.bottom = '0px';
                     }
                 });
             }
+            window.snapAppShellTop = snapShellTop;
+            const headerEl = document.querySelector('#mainAppShell > header');
+            if (headerEl) {
+                headerEl.addEventListener('touchmove', (e) => {
+                    const mobileNav = e.target.closest && e.target.closest('#mobileNavBar');
+                    if (mobileNav && mobileNav.scrollWidth > mobileNav.clientWidth + 1) return;
+                    if (e.cancelable) e.preventDefault();
+                }, { passive: false });
+            }
+            const scheduleSettledSnaps = () => {
+                snapShellTop();
+                setTimeout(snapShellTop, 60);
+                setTimeout(snapShellTop, 180);
+                setTimeout(snapShellTop, 340);
+            };
             window.addEventListener('scroll', snapShellTop, { passive: true });
-            window.addEventListener('focusout', () => setTimeout(snapShellTop, 80), { passive: true });
-            window.addEventListener('orientationchange', () => setTimeout(snapShellTop, 160), { passive: true });
+            window.addEventListener('resize', snapShellTop, { passive: true });
+            window.addEventListener('focusin', scheduleSettledSnaps, { passive: true });
+            window.addEventListener('focusout', scheduleSettledSnaps, { passive: true });
+            window.addEventListener('orientationchange', scheduleSettledSnaps, { passive: true });
+            window.addEventListener('pageshow', scheduleSettledSnaps, { passive: true });
             if (window.visualViewport) {
                 window.visualViewport.addEventListener('resize', snapShellTop, { passive: true });
                 window.visualViewport.addEventListener('scroll', snapShellTop, { passive: true });
             }
+            snapShellTop();
         })();
     </script>
 </body>
