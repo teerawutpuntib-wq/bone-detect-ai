@@ -13,9 +13,28 @@
     <!-- Google Fonts: Sarabun & Inter for crisp Thai and Medical-Tech typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.tailwindcss.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
+    <link rel="dns-prefetch" href="https://accounts.google.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        /* Wrap lucide.createIcons to avoid redundant MutationObserver cascades during icon swaps */
+        (function() {
+            if (!window.lucide || typeof window.lucide.createIcons !== 'function') return;
+            const origCreate = window.lucide.createIcons.bind(window.lucide);
+            window.lucide.createIcons = function(opts) {
+                const prev = window._i18nRunning;
+                window._i18nRunning = true;
+                try {
+                    return origCreate(opts);
+                } finally {
+                    window._i18nRunning = prev;
+                }
+            };
+        })();
+    </script>
 
     <script>
         tailwind.config = {
@@ -4591,7 +4610,7 @@
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
-                        src="/fujifilm?embed=1&v=20270102sticky"
+                        src="/fujifilm?embed=1&v=20270102perf"
                         onload="syncThemeToFdrFrame()"
                         title="Viewer Console Advance — Bone Detect AI Digital Radiography Viewer"
                         class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
@@ -7134,15 +7153,15 @@
                 setTimeout(() => {
                     document.addEventListener('click', onDocClick);
                     document.addEventListener('keydown', onKey);
-                    window.addEventListener('resize', onScrollOrResize);
-                    window.addEventListener('scroll', onScrollOrResize, true);
+                    window.addEventListener('resize', onScrollOrResize, { passive: true });
+                    window.addEventListener('scroll', onScrollOrResize, { passive: true, capture: true });
                 }, 0);
                 _activeThemeCleanup = () => {
                     trigger.setAttribute('aria-expanded', 'false');
                     document.removeEventListener('click', onDocClick);
                     document.removeEventListener('keydown', onKey);
                     window.removeEventListener('resize', onScrollOrResize);
-                    window.removeEventListener('scroll', onScrollOrResize, true);
+                    window.removeEventListener('scroll', onScrollOrResize, { capture: true });
                 };
             });
         }
@@ -7393,14 +7412,14 @@
                 setTimeout(() => {
                     document.addEventListener('click', onDocClick);
                     document.addEventListener('keydown', onKey);
-                    window.addEventListener('resize', onScrollOrResize);
-                    window.addEventListener('scroll', onScrollOrResize, true);
+                    window.addEventListener('resize', onScrollOrResize, { passive: true });
+                    window.addEventListener('scroll', onScrollOrResize, { passive: true, capture: true });
                 }, 0);
                 _activeThemeCleanup = () => {
                     document.removeEventListener('click', onDocClick);
                     document.removeEventListener('keydown', onKey);
                     window.removeEventListener('resize', onScrollOrResize);
-                    window.removeEventListener('scroll', onScrollOrResize, true);
+                    window.removeEventListener('scroll', onScrollOrResize, { capture: true });
                 };
             });
         }
@@ -8545,7 +8564,8 @@
             stopPresenceHeartbeat();
             sendPresenceHeartbeat();
             state.heartbeatTimer = setInterval(() => {
-                if (state.token) sendPresenceHeartbeat();
+                if (document.hidden || !state.token) return;
+                sendPresenceHeartbeat();
             }, 15000);
         }
 
@@ -8559,6 +8579,7 @@
         function startAdminPolling() {
             stopAdminPolling();
             state.adminPollTimer = setInterval(() => {
+                if (document.hidden) return;
                 if (state.activeView === 'admin' && state.token && isStaffRole(state.currentUser?.role)) {
                     loadAdminDashboard(true);
                 }
@@ -12139,19 +12160,38 @@
                     renderChatMessages(data.messages || [], scrollToBottom);
                 }, 260);
             } catch (err) {
+                const renderErr = () => {
+                    box.innerHTML = '';
+                    const p = document.createElement('p');
+                    p.className = 'text-xs text-rose-600 text-center py-6';
+                    p.textContent = err.message || 'โหลดข้อความไม่สำเร็จ';
+                    box.appendChild(p);
+                };
                 if (skelCtx) {
-                    await crossfadeSwapContent(box, skelCtx, () => {
-                        box.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">${err.message}</p>`;
-                    }, 150);
+                    await crossfadeSwapContent(box, skelCtx, renderErr, 150);
                 } else if (box && !box.childElementCount) {
-                    box.innerHTML = `<p class="text-xs text-rose-600 text-center py-6">${err.message}</p>`;
+                    renderErr();
                 }
             }
         }
 
+        let _lastChatRenderSig = '';
         function renderChatMessages(messages, scrollToBottom = true) {
             const box = document.getElementById('chatMessagesContainer');
             if (!box) return;
+            const peerObj = state.activeChatFriend || { username: '?', full_name: '?' };
+            const sig = [
+                state.activeChatFriendId || '',
+                peerObj.avatar_data_url ? peerObj.avatar_data_url.length : 0,
+                peerObj.role || '',
+                messages.length,
+                messages.length ? `${messages[0].id}:${messages[messages.length - 1].id}:${messages[messages.length - 1].created_at || ''}` : 'empty',
+                _currentUiLang || 'th'
+            ].join('|');
+            if (!scrollToBottom && box.childElementCount > 0 && sig === _lastChatRenderSig) {
+                return; // Skip full DOM rebuild & image re-decode when nothing changed
+            }
+            _lastChatRenderSig = sig;
             const wasNearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
             box.innerHTML = '';
 
@@ -12202,7 +12242,7 @@
                     }`;
                     scanCard.innerHTML = `
                         <div class="relative bg-black">
-                            <img class="shared-thumb w-full max-h-48 object-contain cursor-pointer" alt="Shared X-ray" />
+                            <img class="shared-thumb w-full max-h-48 object-contain cursor-pointer" loading="lazy" decoding="async" alt="Shared X-ray" />
                             <span class="shared-badge absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold shadow-xs"></span>
                         </div>
                         <div class="p-2.5 space-y-1.5">
@@ -12345,7 +12385,7 @@
         function startChatPolling() {
             stopChatPolling();
             state.chatPollTimer = setInterval(() => {
-                if (state.activeView !== 'friends' || !state.token) return;
+                if (document.hidden || state.activeView !== 'friends' || !state.token) return;
                 loadFriendsDashboard(true);
                 if (state.activeChatFriendId) {
                     loadChatMessages(state.activeChatFriendId, false);
@@ -12604,7 +12644,7 @@
             document.body.style.overflow = 'hidden';
             document.body.classList.add('fdr-console-active');
 
-            const targetUrl = '/fujifilm?embed=1&viewer=shared&v=20270102sticky';
+            const targetUrl = '/fujifilm?embed=1&viewer=shared&v=20270102perf';
             if (frame.getAttribute('data-loaded-shared') === '1') {
                 try {
                     frame.contentWindow?.postMessage({ type: 'fdr-exit-fullscreen' }, window.location.origin);
@@ -12938,17 +12978,31 @@
             if (!window._origDocTitle) window._origDocTitle = document.title;
             document.title = _i18nTranslateString(window._origDocTitle, _currentUiLang);
             if (!_i18nObserver && document.body) {
+                const pendingNodes = new Set();
+                let moRaf = null;
+                const flushI18n = () => {
+                    moRaf = null;
+                    if (_i18nRunning || pendingNodes.size === 0) { pendingNodes.clear(); return; }
+                    const batch = Array.from(pendingNodes);
+                    pendingNodes.clear();
+                    for (const node of batch) {
+                        if (node && node.isConnected) {
+                            _i18nApplyToSubtree(node, _currentUiLang);
+                        }
+                    }
+                };
                 _i18nObserver = new MutationObserver((muts) => {
-                    if (_i18nRunning) return;
+                    if (_i18nRunning || window._i18nRunning) return;
                     for (const m of muts) {
                         if (m.type === 'childList') {
                             m.addedNodes.forEach(n => {
-                                if (n.nodeType === 1 || n.nodeType === 3) {
-                                    if (n.nodeType === 3 && n.parentElement) {
-                                        _i18nApplyToSubtree(n.parentElement, _currentUiLang);
-                                    } else {
-                                        _i18nApplyToSubtree(n, _currentUiLang);
-                                    }
+                                if (n.nodeType === 1) {
+                                    const tag = n.tagName;
+                                    if (tag === 'SVG' || tag === 'PATH' || tag === 'LINE' || tag === 'CIRCLE' || tag === 'RECT' || tag === 'SCRIPT' || tag === 'STYLE') return;
+                                    if (n.classList && n.classList.contains('auth-btn-spinner')) return;
+                                    pendingNodes.add(n);
+                                } else if (n.nodeType === 3 && n.parentElement) {
+                                    pendingNodes.add(n.parentElement);
                                 }
                             });
                         } else if (m.type === 'characterData' && m.target && m.target.nodeType === 3) {
@@ -12957,8 +13011,11 @@
                             if (prevOrig !== undefined && cur !== _i18nTranslateString(prevOrig, _currentUiLang)) {
                                 _I18N_NODE_ORIG.set(m.target, cur);
                             }
-                            if (m.target.parentElement) _i18nApplyToSubtree(m.target.parentElement, _currentUiLang);
+                            if (m.target.parentElement) pendingNodes.add(m.target.parentElement);
                         }
+                    }
+                    if (pendingNodes.size > 0 && moRaf === null) {
+                        moRaf = requestAnimationFrame(flushI18n);
                     }
                 });
                 _i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });

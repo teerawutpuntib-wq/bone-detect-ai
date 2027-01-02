@@ -1201,6 +1201,29 @@
                 min-height: 38px !important;
             }
         }
+        /* 60 FPS Touch & Tablet Performance: Skip expensive backdrop-filter blur during scroll/pan */
+        @media (pointer: coarse), (max-width: 1024px) {
+            header,
+            #leftStudyPanel,
+            #rightQaPanel,
+            #fullscreenSeriesRail,
+            #toolHintPill,
+            #mobileConsoleTabs,
+            #fsMobileTopBar {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                background-color: rgba(255, 255, 255, 0.96) !important;
+            }
+            html[data-theme="charcoal-lime"] header,
+            html[data-theme="charcoal-lime"] #leftStudyPanel,
+            html[data-theme="charcoal-lime"] #rightQaPanel,
+            html[data-theme="charcoal-lime"] #fullscreenSeriesRail,
+            html[data-theme="charcoal-lime"] #toolHintPill,
+            html[data-theme="charcoal-lime"] #mobileConsoleTabs,
+            html[data-theme="charcoal-lime"] #fsMobileTopBar {
+                background-color: #1F2937 !important;
+            }
+        }
         /* Keep viewer header crisp on narrow phones & iPad safe areas */
         @media (max-width: 420px) {
             #fdrAnalyzeBtn {
@@ -5073,17 +5096,28 @@
             if (!window._origDocTitle) window._origDocTitle = document.title;
             document.title = _i18nTranslateString(window._origDocTitle, _currentUiLang);
             if (!_i18nObserver && document.body) {
+                const pendingNodes = new Set();
+                let moRaf = null;
+                const flushI18n = () => {
+                    moRaf = null;
+                    if (_i18nRunning || pendingNodes.size === 0) { pendingNodes.clear(); return; }
+                    const batch = Array.from(pendingNodes);
+                    pendingNodes.clear();
+                    for (const node of batch) {
+                        if (node && node.isConnected) _i18nApplyToSubtree(node, _currentUiLang);
+                    }
+                };
                 _i18nObserver = new MutationObserver((muts) => {
-                    if (_i18nRunning) return;
+                    if (_i18nRunning || window._i18nRunning) return;
                     for (const m of muts) {
                         if (m.type === 'childList') {
                             m.addedNodes.forEach(n => {
-                                if (n.nodeType === 1 || n.nodeType === 3) {
-                                    if (n.nodeType === 3 && n.parentElement) {
-                                        _i18nApplyToSubtree(n.parentElement, _currentUiLang);
-                                    } else {
-                                        _i18nApplyToSubtree(n, _currentUiLang);
-                                    }
+                                if (n.nodeType === 1) {
+                                    const tag = n.tagName;
+                                    if (tag === 'SVG' || tag === 'PATH' || tag === 'LINE' || tag === 'CIRCLE' || tag === 'RECT' || tag === 'SCRIPT' || tag === 'STYLE') return;
+                                    pendingNodes.add(n);
+                                } else if (n.nodeType === 3 && n.parentElement) {
+                                    pendingNodes.add(n.parentElement);
                                 }
                             });
                         } else if (m.type === 'characterData' && m.target && m.target.nodeType === 3) {
@@ -5092,9 +5126,10 @@
                             if (prevOrig !== undefined && cur !== _i18nTranslateString(prevOrig, _currentUiLang)) {
                                 _I18N_NODE_ORIG.set(m.target, cur);
                             }
-                            if (m.target.parentElement) _i18nApplyToSubtree(m.target.parentElement, _currentUiLang);
+                            if (m.target.parentElement) pendingNodes.add(m.target.parentElement);
                         }
                     }
+                    if (pendingNodes.size > 0 && moRaf === null) moRaf = requestAnimationFrame(flushI18n);
                 });
                 _i18nObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
             }
@@ -5253,11 +5288,19 @@
                 setTimeout(resizeAndRender, 120);
                 setTimeout(resizeAndRender, 360);
             });
-            if (window.visualViewport) window.visualViewport.addEventListener('resize', resizeAndRender);
+            let _resizeRaf = null;
+            const scheduleResizeAndRender = () => {
+                if (_resizeRaf !== null) return;
+                _resizeRaf = requestAnimationFrame(() => {
+                    _resizeRaf = null;
+                    resizeAndRender();
+                });
+            };
+            if (window.visualViewport) window.visualViewport.addEventListener('resize', scheduleResizeAndRender, { passive: true });
             if (typeof ResizeObserver !== 'undefined') {
                 const wrapEl = document.getElementById('fdrCanvasWrap');
                 if (wrapEl) {
-                    new ResizeObserver(() => resizeAndRender()).observe(wrapEl);
+                    new ResizeObserver(scheduleResizeAndRender).observe(wrapEl);
                 }
             }
 

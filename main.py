@@ -30,6 +30,7 @@ import cv2
 import numpy as np
 from fastapi import Depends, FastAPI, File, Header, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, Response
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel, Field
@@ -1084,6 +1085,7 @@ app = FastAPI(
 cors_origins_env = os.getenv("CORS_ORIGINS", "*")
 allow_origins = [origin.strip() for origin in cors_origins_env.split(",") if origin.strip()]
 
+app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=allow_origins,
