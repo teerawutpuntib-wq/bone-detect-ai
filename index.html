@@ -492,12 +492,18 @@
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
-            transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+            contain: layout style;
+            transform: translate3d(0, 0, 0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            will-change: opacity;
+            transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0s;
         }
         .workspace-view-stage.workspace-view-inactive {
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
+            transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.22s;
         }
         #fdrEmbedContainer.fdr-embed-fullscreen {
             position: fixed !important;
@@ -740,10 +746,20 @@
                         transform 0.32s cubic-bezier(0.32, 0.72, 0, 1) 0.02s;
         }
 
-        /* Smooth View & Modal Transitions (Zero Layout Shift / Zero Y-Snap) */
+        /* Smooth GPU-Composited View & Modal Transitions (Identical 60-120fps on Phone, iPad & Desktop) */
+        .app-scroll-view {
+            contain: layout style;
+            transform: translate3d(0, 0, 0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+        @-webkit-keyframes viewFadeOnly {
+            0% { opacity: 0; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+            100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+        }
         @keyframes viewFadeOnly {
-            0% { opacity: 0; }
-            100% { opacity: 1; }
+            0% { opacity: 0; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+            100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
         }
         @keyframes authFormEnterRight {
             0% { opacity: 0; transform: translateY(4px); }
@@ -758,7 +774,9 @@
             100% { opacity: 1; transform: translateY(0) scale(1); }
         }
         .view-fade-smooth {
-            animation: viewFadeOnly 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: opacity;
+            -webkit-animation: viewFadeOnly 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: viewFadeOnly 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         /* ==================== PULSE -> CROSSFADE SKELETON LOADERS (BLOCKS BREATHE, THEN SWAP) ==================== */
         @keyframes skelPulseBreathe {
@@ -2388,6 +2406,40 @@
         #mainAppShell button,
         #authScreen button {
             transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
+        }
+        /* Restore full fluid expanding-pill spring transitions on BOTH Desktop & Mobile/iPad Nav Bars */
+        #mainAppShell #desktopNavBar button,
+        #mainAppShell #mobileNavBar button {
+            will-change: padding, gap, transform;
+            transform: translate3d(0, 0, 0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            transition: background-color 0.26s cubic-bezier(0.25, 1, 0.5, 1),
+                        color 0.20s ease,
+                        padding 0.30s cubic-bezier(0.25, 1, 0.5, 1),
+                        gap 0.30s cubic-bezier(0.25, 1, 0.5, 1),
+                        border-color 0.22s ease,
+                        box-shadow 0.26s ease,
+                        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        #mainAppShell #desktopNavBar button .nav-label-clip,
+        #mainAppShell #mobileNavBar button .nav-label-clip {
+            will-change: grid-template-columns;
+            transition: grid-template-columns 0.30s cubic-bezier(0.25, 1, 0.5, 1) !important;
+        }
+        #mainAppShell #desktopNavBar button .nav-tab-label,
+        #mainAppShell #mobileNavBar button .nav-tab-label {
+            will-change: opacity, transform;
+            transition: opacity 0.20s ease, transform 0.28s cubic-bezier(0.25, 1, 0.5, 1) !important;
+        }
+        #mainAppShell #desktopNavBar button.nav-pill-active .nav-tab-label,
+        #mainAppShell #mobileNavBar button.nav-pill-active .nav-tab-label {
+            transition: opacity 0.26s ease 0.05s, transform 0.34s cubic-bezier(0.32, 0.72, 0, 1) 0.02s !important;
+        }
+        #mainAppShell #mobileNavBar,
+        #mainAppShell #desktopNavBar {
+            contain: layout;
+            transform: translate3d(0, 0, 0);
         }
         /* Auth Submit Button: Smooth Loading Spinner -> Flat Emerald Green Success State */
         @-webkit-keyframes authBtnSpin {
@@ -4881,7 +4933,7 @@ html[data-theme="astral-obsidian"] .chat-bubble-mine > p {
                 radial-gradient(ellipse 68% 54% at 86% 6%, rgba(124, 58, 237, 0.30) 0%, rgba(88, 28, 135, 0.14) 38%, rgba(5, 4, 10, 0) 74%),
                 radial-gradient(ellipse 58% 46% at 10% 90%, rgba(168, 85, 247, 0.20) 0%, rgba(76, 29, 149, 0.08) 44%, rgba(5, 4, 10, 0) 72%),
                 radial-gradient(ellipse 46% 30% at 50% 0%, rgba(192, 132, 252, 0.11) 0%, rgba(5, 4, 10, 0) 70%) !important;
-            background-attachment: fixed !important;
+            background-attachment: scroll !important;
         }
         html[data-theme="astral-obsidian"] body::before,
         html[data-theme="astral-obsidian"] body::after {
@@ -10567,9 +10619,9 @@ html[data-theme="astral-obsidian"] .chat-bubble-mine > p {
                 (view === 'admin' && Boolean(state.adminOverview))
             );
 
-            // On cached revisits, let the 180ms fade + nav pill spring finish at locked 60fps before silently syncing fresh data
+            // On cached revisits, let the 220ms fade + 300ms nav pill spring finish at locked 60-120fps before silently syncing fresh data
             if (animateTransition && isCachedRevisit) {
-                state.viewRefreshTimer = setTimeout(runViewLoader, 200);
+                state.viewRefreshTimer = setTimeout(runViewLoader, 260);
             } else {
                 requestAnimationFrame(runViewLoader);
             }
