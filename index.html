@@ -4610,7 +4610,7 @@
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
-                        src="/fujifilm?embed=1&v=20270102perf"
+                        src="/fujifilm?embed=1&v=20270102beam"
                         onload="syncThemeToFdrFrame()"
                         title="Viewer Console Advance — Bone Detect AI Digital Radiography Viewer"
                         class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
@@ -12643,7 +12643,7 @@
             document.body.style.overflow = 'hidden';
             document.body.classList.add('fdr-console-active');
 
-            const targetUrl = '/fujifilm?embed=1&viewer=shared&v=20270102perf';
+            const targetUrl = '/fujifilm?embed=1&viewer=shared&v=20270102beam';
             if (frame.getAttribute('data-loaded-shared') === '1') {
                 try {
                     frame.contentWindow?.postMessage({ type: 'fdr-exit-fullscreen' }, window.location.origin);
