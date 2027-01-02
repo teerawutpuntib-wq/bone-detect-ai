@@ -910,8 +910,13 @@
             color: #FFFFFF !important;
         }
         /* Spinner -> Flat Emerald Green Check Animation for Download & Save Buttons */
+        @-webkit-keyframes fdrBtnSpin {
+            0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+        }
         @keyframes fdrBtnSpin {
-            to { transform: rotate(360deg); }
+            0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
         }
         @keyframes fdrBtnPop {
             0% { opacity: 0; transform: scale(0.7); }
@@ -920,16 +925,30 @@
         .fdr-btn-spinner {
             width: 17px;
             height: 17px;
+            min-width: 17px;
+            min-height: 17px;
+            box-sizing: border-box;
             border-radius: 9999px;
             border: 2.2px solid rgba(255, 255, 255, 0.32);
             border-top-color: #FFFFFF;
-            animation: fdrBtnSpin 0.7s linear infinite;
+            -webkit-animation: fdrBtnSpin 0.7s linear infinite !important;
+            animation: fdrBtnSpin 0.7s linear infinite !important;
+            -webkit-animation-play-state: running !important;
+            animation-play-state: running !important;
             display: inline-block;
+            vertical-align: middle;
+            transform-origin: center center;
+            will-change: transform;
+            pointer-events: none;
             flex-shrink: 0;
         }
         .fdr-btn-spinner.is-dark {
             border-color: rgba(0, 0, 0, 0.16);
             border-top-color: #000000;
+        }
+        html[data-theme="charcoal-lime"] #btnExportRadiograph .fdr-btn-spinner {
+            border-color: rgba(243, 244, 246, 0.28) !important;
+            border-top-color: #F3F4F6 !important;
         }
         .fdr-btn-success-wrap {
             display: inline-flex;
@@ -4230,8 +4249,10 @@
             }
             const expBtn = document.getElementById('btnExportRadiograph');
             const isEn = typeof _currentUiLang !== 'undefined' && _currentUiLang === 'en';
-            setFdrActionBtnState(expBtn, 'loading', '', true);
-            await new Promise(r => setTimeout(r, 240));
+            const isDark = document.documentElement.getAttribute('data-theme') === 'charcoal-lime';
+            setFdrActionBtnState(expBtn, 'loading', '', !isDark);
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            await new Promise(r => setTimeout(r, 340));
             try {
                 if (state.cropMode) {
                     applyCropSelection(true);
@@ -4292,8 +4313,10 @@
             const startedAt = Date.now();
             let saveSucceeded = false;
             if (sendBtn) sendBtn.disabled = true;
-            if (!silent) setFdrActionBtnState(saveBtn, 'loading', '', false);
-            else if (saveBtn) saveBtn.disabled = true;
+            if (!silent) {
+                setFdrActionBtnState(saveBtn, 'loading', '', false);
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            } else if (saveBtn) saveBtn.disabled = true;
 
             const origIdx = Math.max(0, state.activeIndex);
             try {

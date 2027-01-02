@@ -1640,14 +1640,26 @@
             color: #FFD85E !important;
         }
 
-        /* Reduce Motion Preference */
-        html[data-reduce-motion="true"] *,
+        /* Reduce Motion Preference (Keep functional button loading spinners rotating smoothly on all devices!) */
+        html[data-reduce-motion="true"] *:not(.auth-btn-spinner):not(.fdr-btn-spinner):not(.animate-spin),
         html[data-reduce-motion="true"] *::before,
         html[data-reduce-motion="true"] *::after {
             animation-duration: 0.001ms !important;
             animation-iteration-count: 1 !important;
             transition-duration: 0.001ms !important;
             scroll-behavior: auto !important;
+        }
+        html[data-reduce-motion="true"] .auth-btn-spinner,
+        html[data-reduce-motion="true"] .fdr-btn-spinner,
+        html[data-reduce-motion="true"] .animate-spin {
+            -webkit-animation-duration: 0.72s !important;
+            animation-duration: 0.72s !important;
+            -webkit-animation-iteration-count: infinite !important;
+            animation-iteration-count: infinite !important;
+            -webkit-animation-timing-function: linear !important;
+            animation-timing-function: linear !important;
+            -webkit-animation-play-state: running !important;
+            animation-play-state: running !important;
         }
 
         /* Keep header crisp & unclipped when user selects Large / Extra Large font sizes */
@@ -2378,8 +2390,13 @@
             transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease !important;
         }
         /* Auth Submit Button: Smooth Loading Spinner -> Flat Emerald Green Success State */
+        @-webkit-keyframes authBtnSpin {
+            0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
+        }
         @keyframes authBtnSpin {
-            to { transform: rotate(360deg); }
+            0% { -webkit-transform: rotate(0deg); transform: rotate(0deg); }
+            100% { -webkit-transform: rotate(360deg); transform: rotate(360deg); }
         }
         @keyframes authBtnCheckPop {
             0% { opacity: 0; transform: scale(0.65); }
@@ -2388,11 +2405,22 @@
         .auth-btn-spinner {
             width: 22px;
             height: 22px;
+            min-width: 16px;
+            min-height: 16px;
+            box-sizing: border-box;
+            flex-shrink: 0;
             border-radius: 9999px;
-            border: 2.5px solid rgba(255, 255, 255, 0.3);
+            border: 2.5px solid rgba(255, 255, 255, 0.30);
             border-top-color: #FFFFFF;
-            animation: authBtnSpin 0.72s linear infinite;
+            -webkit-animation: authBtnSpin 0.72s linear infinite !important;
+            animation: authBtnSpin 0.72s linear infinite !important;
+            -webkit-animation-play-state: running !important;
+            animation-play-state: running !important;
             display: inline-block;
+            vertical-align: middle;
+            transform-origin: center center;
+            will-change: transform;
+            pointer-events: none;
         }
         .auth-btn-success-wrap {
             display: inline-flex;
@@ -2406,6 +2434,9 @@
         #registerSubmitBtn.is-auth-success,
         #emailLoginSubmitBtn.is-auth-success,
         #emailRegisterSubmitBtn.is-auth-success,
+        #fpSendOtpBtn.is-auth-success,
+        #fpVerifyOtpBtn.is-auth-success,
+        #fpResetSubmitBtn.is-auth-success,
         #sendChatBtn.is-auth-success {
             background: #16A34A !important;
             background-color: #16A34A !important;
@@ -2423,9 +2454,16 @@
         #sendChatBtn.is-auth-success svg {
             color: #FFFFFF !important;
         }
+        html[data-theme="charcoal-lime"] #loginSubmitBtn:not(.is-auth-success) .auth-btn-spinner,
+        html[data-theme="charcoal-lime"] #registerSubmitBtn:not(.is-auth-success) .auth-btn-spinner,
+        html[data-theme="charcoal-lime"] #emailLoginSubmitBtn:not(.is-auth-success) .auth-btn-spinner,
+        html[data-theme="charcoal-lime"] #emailRegisterSubmitBtn:not(.is-auth-success) .auth-btn-spinner,
+        html[data-theme="charcoal-lime"] #fpSendOtpBtn:not(.is-auth-success) .auth-btn-spinner,
+        html[data-theme="charcoal-lime"] #fpVerifyOtpBtn:not(.is-auth-success) .auth-btn-spinner,
+        html[data-theme="charcoal-lime"] #fpResetSubmitBtn:not(.is-auth-success) .auth-btn-spinner,
         html[data-theme="charcoal-lime"] #sendChatBtn:not(.is-auth-success) .auth-btn-spinner {
-            border-color: rgba(17, 24, 39, 0.28);
-            border-top-color: #111827;
+            border-color: rgba(17, 24, 39, 0.25) !important;
+            border-top-color: #111827 !important;
         }
         /* Smooth Tactile Press Feedback Across All Standard Buttons */
         #mainAppShell button:not(:disabled):active,
@@ -4654,7 +4692,7 @@
             <!-- Full-Bleed Edge-to-Edge Fujifilm FDR Console Workstation -->
             <div id="fdrEmbedContainer" class="flex-1 w-full min-h-0 flex flex-col">
                 <iframe id="fdrConsoleFrame"
-                        src="/fujifilm?embed=1&v=20270102beam"
+                        src="/fujifilm?embed=1&v=20270102spin"
                         onload="syncThemeToFdrFrame()"
                         title="Viewer Console Advance — Bone Detect AI Digital Radiography Viewer"
                         class="w-full h-full flex-1 min-h-0 block border-0"></iframe>
@@ -7740,8 +7778,12 @@
                 btn.innerHTML = `<span class="auth-btn-success-wrap"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>${label}</span></span>`;
             } else {
                 btn.disabled = false;
+                btn.style.minWidth = '';
                 btn.innerHTML = btn.dataset.origHtml;
                 if (window.lucide) lucide.createIcons();
+                if (typeof _i18nRunFullPass === 'function' && typeof appSettings !== 'undefined') {
+                    _i18nRunFullPass(appSettings.language || 'th');
+                }
             }
         }
 
@@ -8054,7 +8096,8 @@
                 return;
             }
             const btn = document.getElementById('fpSendOtpBtn');
-            btn.disabled = true;
+            const startedAt = Date.now();
+            setAuthSubmitBtnState(btn, 'loading');
             try {
                 const res = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
                     method: 'POST',
@@ -8068,6 +8111,8 @@
                     }
                     throw new Error(data.detail || 'ไม่สามารถส่งรหัส OTP ได้');
                 }
+                const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
                 fpState.email = email;
                 fpState.otp = '';
                 clearOtpInputs();
@@ -8078,7 +8123,7 @@
             } catch (err) {
                 showFpAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
-                btn.disabled = false;
+                setAuthSubmitBtnState(btn, 'idle');
             }
         }
 
@@ -8114,7 +8159,8 @@
                 return;
             }
             const btn = document.getElementById('fpVerifyOtpBtn');
-            btn.disabled = true;
+            const startedAt = Date.now();
+            setAuthSubmitBtnState(btn, 'loading');
             try {
                 const res = await fetch(`${API_BASE_URL}/auth/verify-reset-otp`, {
                     method: 'POST',
@@ -8123,13 +8169,15 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'รหัส OTP ไม่ถูกต้อง');
+                const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
                 fpState.otp = otp;
                 setForgotPasswordStep(3);
                 showFpAlert('ยืนยันรหัส OTP สำเร็จ กรุณาตั้งรหัสผ่านใหม่', 'success');
             } catch (err) {
                 showFpAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
-                btn.disabled = false;
+                setAuthSubmitBtnState(btn, 'idle');
             }
         }
 
@@ -8150,7 +8198,8 @@
                 return;
             }
             const btn = document.getElementById('fpResetSubmitBtn');
-            btn.disabled = true;
+            const startedAt = Date.now();
+            setAuthSubmitBtnState(btn, 'loading');
             try {
                 const res = await fetch(`${API_BASE_URL}/auth/reset-password`, {
                     method: 'POST',
@@ -8159,6 +8208,8 @@
                 });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.detail || 'รีเซ็ตรหัสผ่านไม่สำเร็จ');
+                const waitSpin = Math.max(0, 260 - (Date.now() - startedAt));
+                if (waitSpin > 0) await new Promise(r => setTimeout(r, waitSpin));
                 const targetEmail = fpState.email;
                 closeForgotPasswordModal();
                 switchAuthTab('login');
@@ -8170,7 +8221,7 @@
             } catch (err) {
                 showFpAlert(err.message === 'Failed to fetch' ? 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ Backend ได้' : err.message);
             } finally {
-                btn.disabled = false;
+                setAuthSubmitBtnState(btn, 'idle');
             }
         }
 
