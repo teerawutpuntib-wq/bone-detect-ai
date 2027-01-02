@@ -761,17 +761,29 @@
             0% { opacity: 0; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
             100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
         }
+        @-webkit-keyframes authFormEnterRight {
+            0% { opacity: 0; -webkit-transform: translate3d(12px, 0, 0); transform: translate3d(12px, 0, 0); }
+            100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+        }
         @keyframes authFormEnterRight {
-            0% { opacity: 0; transform: translateY(4px); }
-            100% { opacity: 1; transform: translateY(0); }
+            0% { opacity: 0; -webkit-transform: translate3d(12px, 0, 0); transform: translate3d(12px, 0, 0); }
+            100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+        }
+        @-webkit-keyframes authFormEnterLeft {
+            0% { opacity: 0; -webkit-transform: translate3d(-12px, 0, 0); transform: translate3d(-12px, 0, 0); }
+            100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
         }
         @keyframes authFormEnterLeft {
-            0% { opacity: 0; transform: translateY(4px); }
-            100% { opacity: 1; transform: translateY(0); }
+            0% { opacity: 0; -webkit-transform: translate3d(-12px, 0, 0); transform: translate3d(-12px, 0, 0); }
+            100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); }
+        }
+        @-webkit-keyframes modalCardPopIn {
+            0% { opacity: 0; -webkit-transform: translate3d(0, 10px, 0) scale(0.97); transform: translate3d(0, 10px, 0) scale(0.97); }
+            100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0) scale(1); transform: translate3d(0, 0, 0) scale(1); }
         }
         @keyframes modalCardPopIn {
-            0% { opacity: 0; transform: translateY(12px) scale(0.96); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
+            0% { opacity: 0; -webkit-transform: translate3d(0, 10px, 0) scale(0.97); transform: translate3d(0, 10px, 0) scale(0.97); }
+            100% { opacity: 1; -webkit-transform: translate3d(0, 0, 0) scale(1); transform: translate3d(0, 0, 0) scale(1); }
         }
         .view-fade-smooth {
             will-change: opacity;
@@ -902,13 +914,35 @@
             }
         }
         .auth-form-enter-right {
-            animation: authFormEnterRight 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: opacity, transform;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-animation: authFormEnterRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: authFormEnterRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .auth-form-enter-left {
-            animation: authFormEnterLeft 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: opacity, transform;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-animation: authFormEnterLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: authFormEnterLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .modal-card-pop {
-            animation: modalCardPopIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+            will-change: opacity, transform;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-animation: modalCardPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+            animation: modalCardPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        #authScreen {
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: contain;
+        }
+        #authMinimalWrap {
+            contain: layout style;
+            transform: translate3d(0, 0, 0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
         }
         .auth-tab-slider {
             position: absolute;
@@ -919,16 +953,28 @@
             border-radius: 9999px;
             background: #000000;
             box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            -webkit-transform: translate3d(0, 0, 0);
+            transform: translate3d(0, 0, 0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            -webkit-transition: -webkit-transform 0.30s cubic-bezier(0.25, 1, 0.5, 1);
+            transition: transform 0.30s cubic-bezier(0.25, 1, 0.5, 1);
             pointer-events: none;
             z-index: 0;
             will-change: transform;
         }
         .auth-tab-slider.is-register {
-            transform: translateX(100%);
+            -webkit-transform: translate3d(100%, 0, 0);
+            transform: translate3d(100%, 0, 0);
         }
         .auth-form-stage {
-            transition: height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            contain: layout style;
+            transform: translate3d(0, 0, 0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            will-change: height;
+            -webkit-transition: height 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+            transition: height 0.28s cubic-bezier(0.25, 1, 0.5, 1);
             overflow: hidden;
         }
         html[data-reduce-motion="true"] .view-fade-smooth,
@@ -2440,6 +2486,25 @@
         #mainAppShell #desktopNavBar {
             contain: layout;
             transform: translate3d(0, 0, 0);
+        }
+        /* Restore smooth tactile transitions on auth screen controls (tabs, circles, top-right switches) */
+        #authScreen #tabLoginBtn,
+        #authScreen #tabRegisterBtn,
+        #authScreen .auth-circle-chip,
+        #authScreen #authLangBtn,
+        #authScreen #authThemeBtn {
+            transform: translate3d(0, 0, 0);
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            transition: background-color 0.22s cubic-bezier(0.25, 1, 0.5, 1),
+                        border-color 0.22s cubic-bezier(0.25, 1, 0.5, 1),
+                        color 0.20s ease,
+                        transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        #authScreen .auth-circle-chip:active,
+        #authScreen #authLangBtn:active,
+        #authScreen #authThemeBtn:active {
+            transform: scale(0.94) !important;
         }
         /* Auth Submit Button: Smooth Loading Spinner -> Flat Emerald Green Success State */
         @-webkit-keyframes authBtnSpin {
@@ -9065,14 +9130,16 @@ html[data-theme="astral-obsidian"] .chat-bubble-mine > p {
             const endH = showForm.offsetHeight;
             if (Math.abs(endH - startH) > 1) {
                 requestAnimationFrame(() => {
-                    stageEl.style.height = `${endH}px`;
+                    requestAnimationFrame(() => {
+                        stageEl.style.height = `${endH}px`;
+                    });
                 });
             }
 
             const timer = setTimeout(() => {
                 stageEl.style.height = '';
                 showForm.classList.remove('auth-form-enter-right', 'auth-form-enter-left');
-            }, 280);
+            }, 340);
             _stageHeightTimers.set(stageEl, timer);
         }
 
