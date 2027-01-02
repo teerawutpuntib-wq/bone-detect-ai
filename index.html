@@ -3449,6 +3449,44 @@
         html[data-theme="charcoal-lime"] #headerThemeBtn .theme-icon-moon {
             color: #A3E635;
         }
+        /* Incoming Chat Bubble with LINE-Style Speech Tail & Dark-Mode Sent Bubble Contrast */
+        .chat-bubble-in {
+            position: relative;
+        }
+        .chat-bubble-in::before {
+            content: '';
+            position: absolute;
+            top: 11px;
+            left: -5.5px;
+            width: 10px;
+            height: 10px;
+            background-color: inherit;
+            border-left: 1px solid #E5E3DA;
+            border-bottom: 1px solid #E5E3DA;
+            transform: rotate(45deg);
+            border-bottom-left-radius: 2px;
+        }
+        .chat-bubble-in > * {
+            position: relative;
+            z-index: 1;
+        }
+        html[data-theme="charcoal-lime"] .chat-bubble-in {
+            background-color: #1F2937 !important;
+            border-color: #374151 !important;
+            color: #F3F4F6 !important;
+        }
+        html[data-theme="charcoal-lime"] .chat-bubble-in::before {
+            background-color: #1F2937 !important;
+            border-left-color: #374151 !important;
+            border-bottom-color: #374151 !important;
+        }
+        html[data-theme="charcoal-lime"] .chat-bubble-mine {
+            background-color: #A3E635 !important;
+            color: #111827 !important;
+        }
+        html[data-theme="charcoal-lime"] .chat-bubble-mine > p {
+            color: #111827 !important;
+        }
         /* Keep #authScreen positioning context for absolute top-right controls */
         #authScreen {
             position: relative;
@@ -12096,15 +12134,16 @@
                 return;
             }
 
+            const peerObj = state.activeChatFriend || { username: '?', full_name: '?' };
             messages.forEach(msg => {
                 const row = document.createElement('div');
                 row.className = `flex flex-col ${msg.is_mine ? 'items-end' : 'items-start'}`;
 
                 const bubble = document.createElement('div');
-                bubble.className = `max-w-[85%] sm:max-w-[75%] rounded-2xl px-3.5 py-2.5 shadow-2xs space-y-2 ${
+                bubble.className = `rounded-2xl px-3.5 py-2.5 shadow-2xs space-y-2 ${
                     msg.is_mine
-                        ? 'bg-medical-600 text-white rounded-br-sm'
-                        : 'bg-white text-slate-800 border border-slate-200 rounded-bl-sm'
+                        ? 'chat-bubble-mine max-w-[85%] sm:max-w-[75%] bg-medical-600 text-white rounded-br-sm'
+                        : 'chat-bubble-in min-w-0 max-w-full bg-white text-slate-800 border border-slate-200 rounded-tl-md'
                 }`;
 
                 if (msg.shared_record) {
@@ -12162,10 +12201,21 @@
                 }
 
                 const timeEl = document.createElement('span');
-                timeEl.className = 'text-[10px] text-slate-400 mt-1 px-1 font-mono';
+                timeEl.className = `text-[10px] text-slate-400 mt-1 px-1 font-mono ${msg.is_mine ? '' : 'pl-[44px]'}`;
                 timeEl.textContent = formatThaiDateTime(msg.created_at);
 
-                row.appendChild(bubble);
+                if (msg.is_mine) {
+                    row.appendChild(bubble);
+                } else {
+                    const msgLine = document.createElement('div');
+                    msgLine.className = 'flex items-start gap-2.5 max-w-[88%] sm:max-w-[78%]';
+                    const avEl = buildAvatarElement(peerObj, 'w-8 h-8');
+                    avEl.classList.add('shrink-0', 'mt-0.5');
+                    avEl.setAttribute('title', peerObj.full_name || peerObj.username || '');
+                    msgLine.appendChild(avEl);
+                    msgLine.appendChild(bubble);
+                    row.appendChild(msgLine);
+                }
                 row.appendChild(timeEl);
                 box.appendChild(row);
             });
