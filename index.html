@@ -3338,6 +3338,67 @@
             background-color: rgba(245, 158, 11, 0.20) !important;
             color: #FCD34D !important;
         }
+        /* Admin KPI Pill Breakdown Chips (Clean, Scannable — Light & Dark Theme) */
+        .admin-kpi-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 14px;
+            font-size: 12px;
+            line-height: 1.25;
+            font-weight: 700;
+            border: 1px solid #E5E3DA;
+            background-color: #F6F6F4;
+            color: #1A1A19;
+        }
+        .admin-kpi-chip.is-online {
+            background-color: #ECFDF5;
+            border-color: #A7F3D0;
+            color: #047857;
+        }
+        .admin-kpi-chip.is-normal {
+            background-color: #FEF9E7;
+            border-color: #EED47A;
+            color: #1A1A19;
+        }
+        .admin-kpi-chip.is-fracture {
+            background-color: #FFF1F2;
+            border-color: #FECDD3;
+            color: #BE123C;
+        }
+        .admin-kpi-chip-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 9999px;
+            flex-shrink: 0;
+        }
+        .admin-kpi-chip.is-online .admin-kpi-chip-dot { background-color: #10B981; }
+        .admin-kpi-chip.is-normal .admin-kpi-chip-dot { background-color: #FFD85E; box-shadow: inset 0 0 0 1px #C99B10; }
+        .admin-kpi-chip.is-fracture .admin-kpi-chip-dot { background-color: #E11D48; }
+        html[data-theme="charcoal-lime"] .admin-kpi-chip {
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+            color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] .admin-kpi-chip.is-online {
+            background-color: rgba(16, 185, 129, 0.14) !important;
+            border-color: rgba(52, 211, 153, 0.35) !important;
+            color: #6EE7B7 !important;
+        }
+        html[data-theme="charcoal-lime"] .admin-kpi-chip.is-normal {
+            background-color: rgba(163, 230, 53, 0.12) !important;
+            border-color: rgba(163, 230, 53, 0.35) !important;
+            color: #E5E7EB !important;
+        }
+        html[data-theme="charcoal-lime"] .admin-kpi-chip.is-fracture {
+            background-color: rgba(225, 29, 72, 0.16) !important;
+            border-color: rgba(251, 113, 133, 0.38) !important;
+            color: #FDA4AF !important;
+        }
+        html[data-theme="charcoal-lime"] .admin-kpi-chip.is-online .admin-kpi-chip-dot { background-color: #34D399 !important; }
+        html[data-theme="charcoal-lime"] .admin-kpi-chip.is-normal .admin-kpi-chip-dot { background-color: #A3E635 !important; box-shadow: none !important; }
+        html[data-theme="charcoal-lime"] .admin-kpi-chip.is-fracture .admin-kpi-chip-dot { background-color: #FB7185 !important; }
         /* Keep Admin role & KPI charts distinct in Dark Mode (Soft Gray vs Lime) */
         html[data-theme="charcoal-lime"] #infogRoleAdminBar,
         html[data-theme="charcoal-lime"] #adminKpiUsersBar,
@@ -5147,9 +5208,9 @@
                 </button>
             </div>
 
-            <!-- Infographic KPI Cards -->
+            <!-- Infographic KPI Cards (Clean Pill-Chip Breakdowns — Easy to Scan on Every Device) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3">
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3.5">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <span class="text-xs font-semibold text-slate-500">ผู้ใช้งานทั้งหมด</span>
@@ -5159,15 +5220,21 @@
                             <i data-lucide="users" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="admin-kpi-bar-track">
-                            <div id="adminKpiUsersBar" class="admin-kpi-bar-fill bg-[#000000]" style="width: 0%"></div>
-                        </div>
-                        <p id="statActiveUsers" class="text-xs text-emerald-700 font-semibold">ใช้งานอยู่ 0 บัญชี</p>
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                        <span id="adminKpiOnlineChip" class="admin-kpi-chip is-online">
+                            <span class="admin-kpi-chip-dot"></span>
+                            <span id="adminKpiOnlineText">ออนไลน์ 0 คน</span>
+                        </span>
+                        <span id="adminKpiActiveChip" class="admin-kpi-chip">
+                            <span id="adminKpiActiveText">ปกติ 0 บัญชี</span>
+                        </span>
+                        <span id="adminKpiSuspendedChip" class="admin-kpi-chip is-fracture hidden">
+                            <span id="adminKpiSuspendedText">ระงับ 0</span>
+                        </span>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3">
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3.5">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <span class="text-xs font-semibold text-slate-500">ภาพที่วิเคราะห์ทั้งหมด</span>
@@ -5177,33 +5244,40 @@
                             <i data-lucide="scan-line" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="admin-kpi-bar-track flex overflow-hidden">
-                            <div id="adminKpiScansNormalBar" class="admin-kpi-bar-fill bg-[#FFD85E]" style="width: 0%; border-radius: 0"></div>
-                            <div id="adminKpiScansFractureBar" class="admin-kpi-bar-fill bg-[#E11D48]" style="width: 0%; border-radius: 0"></div>
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100">
+                        <div class="admin-kpi-chip is-normal justify-between w-full">
+                            <span class="inline-flex items-center gap-1.5 min-w-0">
+                                <span class="admin-kpi-chip-dot"></span>
+                                <span id="adminKpiNormalLabel" class="truncate">ปกติ</span>
+                            </span>
+                            <span class="font-mono whitespace-nowrap"><span id="adminKpiNormalCount">0</span></span>
                         </div>
-                        <p id="statNormalScansText" class="text-xs text-slate-500 font-medium">บันทึกจากผู้ใช้งานในระบบ</p>
+                        <div class="admin-kpi-chip is-fracture justify-between w-full">
+                            <span class="inline-flex items-center gap-1.5 min-w-0">
+                                <span class="admin-kpi-chip-dot"></span>
+                                <span id="adminKpiFractureLabel" class="truncate">พบหัก</span>
+                            </span>
+                            <span class="font-mono whitespace-nowrap"><span id="adminKpiFractureCount">0</span></span>
+                        </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3">
+                <div class="bg-white rounded-3xl border border-[#E6E4DC] p-5 shadow-xs flex flex-col justify-between gap-3.5">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <span class="text-xs font-semibold text-slate-500">เคสที่พบรอยกระดูกหัก</span>
-                            <div class="flex items-baseline gap-2 mt-1">
+                            <div class="flex items-center gap-2 mt-1">
                                 <p id="statFractureScans" class="text-3xl font-extrabold text-[#E11D48] font-mono leading-none">0</p>
-                                <span id="statFracturePctPill" class="px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[#E11D48] font-mono text-[11px] font-bold">0%</span>
+                                <span id="statFracturePctPill" class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-[#E11D48] font-mono text-xs font-extrabold">0%</span>
                             </div>
                         </div>
                         <div class="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200 text-[#E11D48] flex items-center justify-center shrink-0">
                             <i data-lucide="alert-triangle" class="w-5 h-5"></i>
                         </div>
                     </div>
-                    <div class="space-y-1.5">
-                        <div class="admin-kpi-bar-track">
-                            <div id="adminKpiFractureBar" class="admin-kpi-bar-fill bg-[#E11D48]" style="width: 0%"></div>
-                        </div>
-                        <p class="text-xs text-slate-500 font-medium">ตรวจพบอย่างน้อย 1 ตำแหน่ง</p>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <span id="adminKpiFractureRatio" class="admin-kpi-chip is-fracture font-mono">0 / 0 ภาพ</span>
+                        <span id="adminKpiFractureHint" class="text-xs text-slate-500 font-medium">ตรวจพบอย่างน้อย 1 ตำแหน่ง</span>
                     </div>
                 </div>
 
@@ -11160,23 +11234,38 @@
             const normalPct = totalScans > 0 ? Math.max(0, 100 - fracturePct) : 0;
             const activePct = totalUsers > 0 ? Math.round((activeUsers / totalUsers) * 100) : 0;
 
-            // KPI Mini Bars & Pills
-            const usersBar = document.getElementById('adminKpiUsersBar');
-            if (usersBar) usersBar.style.width = `${activePct}%`;
-            const scansNormBar = document.getElementById('adminKpiScansNormalBar');
-            const scansFracBar = document.getElementById('adminKpiScansFractureBar');
-            if (scansNormBar && scansFracBar) {
-                scansNormBar.style.width = `${normalPct}%`;
-                scansFracBar.style.width = `${fracturePct}%`;
+            // KPI Clean Pill Chips
+            const suspendedUsers = Math.max(0, totalUsers - activeUsers);
+            const onlineTextEl = document.getElementById('adminKpiOnlineText');
+            if (onlineTextEl) {
+                onlineTextEl.textContent = isEn ? `${onlineUsers} online` : `ออนไลน์ ${onlineUsers} คน`;
             }
-            const normalSub = document.getElementById('statNormalScansText');
-            if (normalSub) {
-                normalSub.textContent = isEn
-                    ? `${normalScans} normal • ${fractureScans} fracture`
-                    : `ปกติ ${normalScans} ภาพ • พบหัก ${fractureScans} ภาพ`;
+            const activeTextEl = document.getElementById('adminKpiActiveText');
+            if (activeTextEl) {
+                activeTextEl.textContent = isEn ? `${activeUsers} active` : `ปกติ ${activeUsers} บัญชี`;
             }
-            const fracBar = document.getElementById('adminKpiFractureBar');
-            if (fracBar) fracBar.style.width = `${fracturePct}%`;
+            const suspendedChip = document.getElementById('adminKpiSuspendedChip');
+            const suspendedText = document.getElementById('adminKpiSuspendedText');
+            if (suspendedChip && suspendedText) {
+                suspendedChip.classList.toggle('hidden', suspendedUsers <= 0);
+                suspendedText.textContent = isEn ? `${suspendedUsers} suspended` : `ระงับ ${suspendedUsers}`;
+            }
+            const normLabelEl = document.getElementById('adminKpiNormalLabel');
+            if (normLabelEl) normLabelEl.textContent = isEn ? 'Normal' : 'ปกติ';
+            const fracLabelEl = document.getElementById('adminKpiFractureLabel');
+            if (fracLabelEl) fracLabelEl.textContent = isEn ? 'Fracture' : 'พบหัก';
+            const normCountEl = document.getElementById('adminKpiNormalCount');
+            if (normCountEl) normCountEl.textContent = `${normalScans}`;
+            const fracCountEl = document.getElementById('adminKpiFractureCount');
+            if (fracCountEl) fracCountEl.textContent = `${fractureScans}`;
+            const fracRatioEl = document.getElementById('adminKpiFractureRatio');
+            if (fracRatioEl) {
+                fracRatioEl.textContent = isEn ? `${fractureScans} / ${totalScans} scans` : `${fractureScans} / ${totalScans} ภาพ`;
+            }
+            const fracHintEl = document.getElementById('adminKpiFractureHint');
+            if (fracHintEl) {
+                fracHintEl.textContent = isEn ? 'At least 1 finding' : 'ตรวจพบอย่างน้อย 1 ตำแหน่ง';
+            }
             const fracPill = document.getElementById('statFracturePctPill');
             if (fracPill) fracPill.textContent = `${fracturePct}%`;
 
@@ -11330,9 +11419,12 @@
                         }
                     };
                     setKpi('statTotalUsers', sys.total_users ?? 0);
-                    document.getElementById('statActiveUsers').textContent = appSettings.language === 'en'
-                        ? `${sys.online_users ?? 0} online • ${sys.active_users ?? 0} active accounts`
-                        : `ออนไลน์อยู่ ${sys.online_users ?? 0} คน • ใช้งานปกติ ${sys.active_users ?? 0} บัญชี`;
+                    const legacyActiveEl = document.getElementById('statActiveUsers');
+                    if (legacyActiveEl) {
+                        legacyActiveEl.textContent = appSettings.language === 'en'
+                            ? `${sys.online_users ?? 0} online • ${sys.active_users ?? 0} active accounts`
+                            : `ออนไลน์อยู่ ${sys.online_users ?? 0} คน • ใช้งานปกติ ${sys.active_users ?? 0} บัญชี`;
+                    }
                     setKpi('statTotalScans', sys.total_scans ?? 0);
                     setKpi('statFractureScans', sys.fracture_scans ?? 0);
                     setKpi('statModelStatus', sys.model_loaded ? 'Online (Ready)' : 'Offline');
